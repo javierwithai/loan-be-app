@@ -1,19 +1,35 @@
 This is going to be a Backend service.
 
-* Language: Java
+* Language: Java 25 (LTS)
 * Programming style: imperative, blocking. virtual threads must be used instead of platform threads when possible.
 
 * Dependency and project management: Maven
-* This is a Spring Boot app.
+  * The project includes the Maven Wrapper (mvnw), so Maven does not need to be installed.
+* This is a Spring Boot app (latest stable version).
   * Controllers can be defined statically.
     
+* Security: authentication is not done by this service. It belongs to a separate service (e.g. an API gateway) in
+  front of it. This service trusts the caller identity that the gateway passes along.
+
 * Database: Mysql
+  * Access: Spring Data JPA (Hibernate).
+  * The project provides a Docker Compose file to start a MySQL container for local development.
+  * We do not build a Docker image for the service itself. It runs from the IDE or via Maven.
 * Schema management: Flyway
+  * On startup (from the IDE or Maven), Flyway checks the database's schema history and applies any pending migrations.
+
+* Validation and errors
+  * Input is validated by our own validation components, not Bean Validation annotations.
+  * When validation fails, those components produce our own custom failure responses.
+  * HTTP responses use the matching HTTP error status code.
+
+* API documentation: springdoc OpenAPI (OpenAPI spec + Swagger UI).
 
 * Tests: JUnit
 * Containers for tests: TestContainers
 * Mocks: Mockito
 * No AOP
+  * Meaning: we don't write our own aspects. Spring's built-in proxy-based annotations (e.g. @Transactional) are fine.
 * Container technology: Docker
 * JSON: Jackson
 

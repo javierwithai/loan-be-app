@@ -9,7 +9,9 @@ This is going to be a Backend service.
   * Controllers can be defined statically.
     
 * Security: authentication is not done by this service. It belongs to a separate service (e.g. an API gateway) in
-  front of it. This service trusts the caller identity that the gateway passes along.
+  front of it. This service trusts the caller identity that the gateway passes along in the Requesting-User-Id header.
+  Authentication is not done here, but authorization is: this service checks that the requesting user has permission
+  for each operation.
 
 * Database: Mysql
   * Access: Spring Data JPA (Hibernate).

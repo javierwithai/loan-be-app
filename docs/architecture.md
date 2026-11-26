@@ -13,6 +13,8 @@ APP STRUCTURE
       within this package goes the services implementations.
       * inports (interface definition)
       * outports (interface definition)
+    * authorization
+      within this package go the components with the authorization rules that are injected into the services.
   * configuration
   * repository
     * repository A
@@ -44,7 +46,8 @@ DOMAIN
   
   SERVICES
   * Services are at the core of that architecture and they implement the business logic of the app. No other component
-    can implement the business logic.
+    can implement the business logic, except the authorization components in domain/authorization, which the
+    services use.
   * Services can use Spring annotations (e.g. @Service, @Transactional). The transaction boundary is defined in the
     services.
   * They have IN port and OUT ports.
@@ -150,3 +153,57 @@ DOCUMENTATION
 
 REUSABILITY
 * We favor code that can be reusable. Favor generality and parameterization over copy/paste with different values.
+
+ROUTE DEFINITION
+* We must follow a RESTful approach.
+* Root path
+  * It is set once in the application properties via server.servlet.context-path. Controllers do not repeat it.
+  * Everything the app serves (Swagger UI and the API docs included) lives under it.
+* Version
+  * Paths will always have after the root path the version path which has the form "v<number>" (e.g. v1).
+  * The version only goes up on breaking changes (e.g. removing or renaming a field, or changing its meaning).
+    Adding optional fields or new endpoints does not change it.
+  * When a new version is introduced, the previous one keeps working until callers have migrated. Then, it is removed.
+  * Each controller declares the version and the resource, e.g. @RequestMapping("/v1/tasks").
+* Path segments are lowercase kebab-case.
+* Resources
+  * Resources are plural nouns, with no verbs: /v1/tasks
+  * A single item is addressed by its id in the path: /v1/tasks/{taskId}
+  * Filtering, sorting and pagination use query parameters: /v1/tasks?status=done
+  * User-owned resources carry the user id in the path: /v1/users/{userId}/tasks
+    {userId} is the user being acted on. The user performing the request comes in the Requesting-User-Id header, and
+    the service checks that they have permission for the operation (see AUTHORIZATION).
+* Methods
+  * GET reads and never changes anything.
+  * POST creates and returns 201 with a Location header.
+  * PUT replaces the whole item.
+  * PATCH updates part of it.
+  * DELETE removes it and returns 204.
+* Status codes
+  * 200 for a successful read or update.
+  * 400 when validation fails.
+  * 403 when the requesting user is not allowed to perform the operation.
+  * 404 when the item does not exist.
+  * 409 when a request conflicts with business rules or the item's current state.
+  * Error bodies use our own failure format, produced by the @RestControllerAdvice.
+
+AUTHORIZATION
+* This service does not authenticate users (the gateway does), but it does check authorization: that the requesting
+  user has the permissions to perform the operation they want to do.
+* Requesting user
+  * The user performing the request comes in the Requesting-User-Id header, filled in by the gateway.
+  * If the header is missing or invalid, the controller's validator rejects the request with 400.
+  * The controller passes the id to the service inside the IN port's input object.
+* Target user
+  * The {userId} in the path is the user being acted on.
+* Where the check lives
+  * Authorization is checked in the services, as plain code (no Spring Security).
+  * When it fails, the service throws a domain exception, which the @RestControllerAdvice maps to 403.
+* Permission data
+  * Simple checks (e.g. requesting user == target user) are written directly in the service.
+  * Complex checks
+    * If the checks are complex but static (or it is not explicitly said that they have to go to the database), we
+      create a new component with the authorization rules and inject it into the service. This component lives in
+      domain/authorization.
+    * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
+      feature's spec and the permission data is obtained through OUT ports.

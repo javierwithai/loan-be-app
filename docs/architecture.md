@@ -2,35 +2,55 @@
 
 APP STRUCTURE
 * root (it doesn't have to be called "root". It will just the top level package)
-  * 
-
-MODELS
-* They represent the entities of our app. They are completely decoupled of any kind of Framework. Only language level
-  constructs and annotations are allowed here.
-  
-SERVICES
-* Services are at the core of that architecture and they implement the business logic of the app. No other component
-  can implement the business logic.
-* They have IN port and OUT ports.
-  * IN ports defines the interface they provide to be used.
-  * OUT ports defines the interface the dependencies must fulfill in order to be used.
-  * Both ports will have just one input parameter object and one output object that will hold all the necessary data.
-  * Objects coming to services, via IN ports or via OUT ports, must be models. Meaning, it is the responsibility of 
-    those ports to convert their objects to models.
-* Services can use other services via their interfaces. In this particular scenario, it is not necessary to create an 
-  OUT port to use that service from another service. We just use the IN port interface.
+  * controller
+    * dto
+  * domain
+    * model
+    * exception
+    * services
+      within this package goes the services definition.
+      * inports (interface definition)
+      * outports (interface definition)
+  * configuration
+  * repository
+    * repository A
+      * dto
+      * adapter
+  * shared
 
 CONTROLLERS
-* They are the bridge with the outside world. 
+* They are the bridge with the outside world.
 * They receive the incoming request, validate it, convert to a model. Then, they receive the output from the service,
   create an HTTP response and send it.
+* dto inside controller allow us to read what is coming from the outside.
+
+DOMAIN
+  MODELS
+  * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only language level
+  constructs and annotations are allowed here.
+  
+  SERVICES
+  * Services are at the core of that architecture and they implement the business logic of the app. No other component
+    can implement the business logic.
+  * They have IN port and OUT ports.
+    * IN ports defines the interface they provide to be used.
+    * OUT ports defines the interface the dependencies must fulfill in order to be used.
+    * Both ports will have just one input parameter object and one output object that will hold all the necessary data. These objects (in and out objects can be defined in the very same interface that defines the port).
+    * Objects coming to services, via IN ports or via OUT ports, must be models. Meaning, it is the responsibility of 
+      those ports to convert their objects to models.
+  * Services can use other services via their interfaces. In this particular scenario, it is not necessary to create an 
+    OUT port to use that service from another service. We just use the IN port interface.
 
 CONFIGURATION
 * Configuration classes are the way we create component or services and compose them when it is not possible to be 
   done via annotations.
 
-REPOSITORIES
+REPOSITORY
 * They access the database or external services.
+* For each of the repositories, we put it in its own directory. Also, if it needs prepare output data to be sent, via parameters, body or headers, we favor creating DTOs for those things via separate components. Those components are the adapters.
+
+SHARED
+* Any other component that is not business logic, doesn't fit in any of the other concepts and can be used from all the other places.
 
 DEPENDENCIES
 * We favor composition of objects via injection of dependencies using the Spring framework.

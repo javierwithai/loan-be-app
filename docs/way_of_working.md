@@ -31,4 +31,8 @@ HOW WE COLLABORATE
 * No code is written until it is explicitly requested.
 * When a document is reviewed, suggestions are discussed one at a time. Then, a summary is made. Only after the
   summary is approved, the results are written back to the document, keeping the original wording where possible.
+  * In reviews, functional topics (spec.md) and technical topics (stack.md, architecture.md) are kept separate.
+* When a decision is stated directly (not as a review of suggestions), it is written straight into the docs, without
+  the review cycle. Any choice that had to be made while writing it (e.g. where something goes) and any contradiction
+  with the existing text are pointed out instead of being resolved silently.
 * Agreed decisions are recorded in the docs folder.

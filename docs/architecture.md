@@ -117,7 +117,8 @@ TESTS
 
 * Controllers are tested with @WebMvcTest slice tests, mocking the IN ports.
 
-* The architecture rules (package structure, dependency rule, framework-free models) are enforced with ArchUnit tests.
+* The architecture rules (package structure, dependency rule, framework-free models, OpenAPI annotations only in
+  controller) are enforced with ArchUnit tests.
 
 * For repositories, we have to do tests with TestContainers instead of unit tests. Meaning, we have to start a 
   MySQL container and use the actual MySQL for the tests. We have to go through and test all the possible important
@@ -131,6 +132,21 @@ TESTS
     * the user has 2 or more tasks but other users have as well.
   * Limit cases (like 0 or 1) are a hard rule. Beyond that, it depends on the context: sometimes it is useful to test
     with 2, sometimes 3 is more relevant, sometimes both.
+
+DOCUMENTATION
+* We only create documentation for the controllers.
+* It is generated automatically at runtime by springdoc OpenAPI from the controllers' code.
+* Where it goes:
+  * The OpenAPI spec is served by the running app at /v3/api-docs. For now, nothing is stored in the repository.
+  * Swagger UI, the web page where we can see and execute the endpoints, is served at /swagger-ui.html.
+* OpenAPI annotations (@Tag, @Operation, @ApiResponse, @Schema) are only allowed in the controller package
+  (controllers and controller/dto).
+* Every endpoint documents all its possible responses, including the error ones produced by the validators and the
+  @RestControllerAdvice.
+* Configuration is done via the application properties files:
+  * Only the controller package is scanned: springdoc.packages-to-scan=<root>.controller
+  * Swagger UI and the API docs are enabled locally and in dev/test environments, and disabled in production
+    (springdoc.swagger-ui.enabled=false and springdoc.api-docs.enabled=false in the production properties).
 
 REUSABILITY
 * We favor code that can be reusable. Favor generality and parameterization over copy/paste with different values.

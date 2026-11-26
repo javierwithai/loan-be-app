@@ -3,58 +3,87 @@
 APP STRUCTURE
 * root (it doesn't have to be called "root". It will just the top level package)
   * controller
+    * validator
     * dto
+    * adapter
   * domain
     * model
     * exception
     * services
-      within this package goes the services definition.
+      within this package goes the services implementations.
       * inports (interface definition)
       * outports (interface definition)
   * configuration
   * repository
     * repository A
       * dto
+      * entity (only for repositories backed by a database)
       * adapter
   * shared
+
+ADAPTERS
+* Adapters are the components inside controllers or repositories that do the mapping between their objects
+  (dto, entity) and models, in both directions.
+* Controllers and repositories themselves are not adapters.
 
 CONTROLLERS
 * They are the bridge with the outside world.
 * They receive the incoming request, validate it, convert to a model. Then, they receive the output from the service,
   create an HTTP response and send it.
 * dto inside controller allow us to read what is coming from the outside.
+* adapter inside controller converts dto -> model and model -> dto.
+* validator inside controller holds the validation components that check the shape of the incoming request (dto),
+  before the adapter converts it to a model.
+* A single @RestControllerAdvice in the controller package maps exceptions (validation failures and domain exceptions)
+  to HTTP responses.
 
 DOMAIN
   MODELS
-  * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only language level
-  constructs and annotations are allowed here.
+  * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK types and
+    JDK annotations are allowed here. No Spring, JPA, Jackson or any other framework.
   
   SERVICES
   * Services are at the core of that architecture and they implement the business logic of the app. No other component
     can implement the business logic.
+  * Services can use Spring annotations (e.g. @Service, @Transactional). The transaction boundary is defined in the
+    services.
   * They have IN port and OUT ports.
     * IN ports defines the interface they provide to be used.
     * OUT ports defines the interface the dependencies must fulfill in order to be used.
     * Both ports will have just one input parameter object and one output object that will hold all the necessary data. These objects (in and out objects can be defined in the very same interface that defines the port).
-    * Objects coming to services, via IN ports or via OUT ports, must be models. Meaning, it is the responsibility of 
-      those ports to convert their objects to models.
+    * These in and out objects are domain types: plain records built only from models and JDK types, with no framework
+      annotations.
+    * Objects coming to services, via IN ports or via OUT ports, must be models. Ports are just interfaces, so it is the
+      responsibility of the adapters (inside controllers and repositories) to convert their objects to models.
   * Services can use other services via their interfaces. In this particular scenario, it is not necessary to create an 
     OUT port to use that service from another service. We just use the IN port interface.
+  * Services using other services must not create cycles.
 
 CONFIGURATION
 * Configuration classes are the way we create component or services and compose them when it is not possible to be 
   done via annotations.
+* Application properties are bound into typed @ConfigurationProperties records in the configuration package and passed
+  to the components through their constructors. Components do not read properties themselves (no @Value).
 
 REPOSITORY
-* They access the database or external services.
+* They access the database or external services (e.g. an external REST service).
 * For each of the repositories, we put it in its own directory. Also, if it needs prepare output data to be sent, via parameters, body or headers, we favor creating DTOs for those things via separate components. Those components are the adapters.
+* JPA entities live in the entity package of their repository. They never leave the repository.
 
 SHARED
 * Any other component that is not business logic, doesn't fit in any of the other concepts and can be used from all the other places.
 
 DEPENDENCIES
 * We favor composition of objects via injection of dependencies using the Spring framework.
-* Creation of services or functional components should be done in configuration files.
+* Dependency rule:
+  * controller -> domain
+  * repository -> domain
+  * domain never depends on controller, repository or configuration.
+  * models depend only on the JDK.
+  * configuration -> anything.
+  * shared can be used by all the others and does not depend on any of them.
+* Creation of services or functional components is preferably done via annotations (e.g. @Service, @Component). If for
+  some reason it is better to do it in configuration files, we do it there.
 * Configuration of components should be done via the application properties files.
 * The app has to be testable. Meaning, avoid placing in services or components indeterministic components that cannot
   be replaced at test time. For example, instead of 
@@ -63,20 +92,32 @@ DEPENDENCIES
     ```
   in the middle of a function, that component should have a dependency to get the current date and time. Then, in tests, 
   that component can be changed by a component that retrieves a fixed date.
+  * For the current date and time we use an injected java.time.Clock (Clock.fixed(...) in tests).
+  * The same applies to anything else indeterministic (e.g. ID/UUID generation, randomness): it comes from an injected
+    dependency.
 
 TESTS
-* All the tests have to be independent of one another so that the way they are run does not interfere with the results.
-  We want to be able to run them in parallel.
+* Non-database tests have to be independent of one another so that the way they are run does not interfere with the
+  results. We want to be able to run them in parallel.
+* Database tests have to be independent of one another (no interference), but they can run sequentially so that each
+  test can use a transaction to roll back its modifications.
+  * Migrations run just once per suite.
+  * If possible, the data setup is reused for the whole suite.
 
 * Every functionality we implement has to
   * pass all the tests we already had in place.
-  * failing tests cannot be modified under no circumstance.
+  * existing tests must not be modified to make new code pass. A test may only change when the requirement it covers
+    changes, and only with explicit approval.
   * adds new tests that test the functionality we are currently implementing.
 
 * We favor unit tests where we test components or services in isolation. Meaning
   * we inject mocks of their dependencies.
   * then, globally or for each test, we change the behavior of those dependencies to return exactly what we want.
   * then, we check that what we expect is what we got.
+
+* Controllers are tested with @WebMvcTest slice tests, mocking the IN ports.
+
+* The architecture rules (package structure, dependency rule, framework-free models) are enforced with ArchUnit tests.
 
 * For repositories, we have to do tests with TestContainers instead of unit tests. Meaning, we have to start a 
   MySQL container and use the actual MySQL for the tests. We have to go through and test all the possible important
@@ -86,8 +127,10 @@ TESTS
     * database is not empty, but the user has not tasks.
     * the user has tasks, but only 1 and no other user has tasks.
     * the user has tasks, but only 1 and other users have tasks.
-    * the user has more than 2 tasks but no other user has.
-    * the user has more than 2 tasks but other users have as well.
+    * the user has 2 or more tasks but no other user has.
+    * the user has 2 or more tasks but other users have as well.
+  * Limit cases (like 0 or 1) are a hard rule. Beyond that, it depends on the context: sometimes it is useful to test
+    with 2, sometimes 3 is more relevant, sometimes both.
 
 REUSABILITY
 * We favor code that can be reusable. Favor generality and parameterization over copy/paste with different values.

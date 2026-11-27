@@ -1,13 +1,10 @@
 package com.javiermediavillavegas.todo.repository.smoke;
 
-import com.javiermediavillavegas.todo.TestcontainersConfiguration;
+import com.javiermediavillavegas.todo.DatabaseTest;
 import com.javiermediavillavegas.todo.repository.smoke.entity.SmokeEntity;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.transaction.TestTransaction;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,9 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * then insert a row. Whichever runs second would find the first one's row if it had not been rolled back, so the check
  * does not depend on the order the repetitions run in.
  */
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-@Transactional
+@DatabaseTest
 class SmokeRollbackTest {
 
     @Autowired

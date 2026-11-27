@@ -1,5 +1,9 @@
 package com.javiermediavillavegas.todo;
 
+import java.util.ArrayList;
+import java.util.List;
+import org.flywaydb.core.api.Location;
+import org.springframework.boot.flyway.autoconfigure.FlywayConfigurationCustomizer;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -23,9 +27,28 @@ public class TestcontainersConfiguration {
 
     static final DockerImageName MYSQL_IMAGE = DockerImageName.parse("mysql:8.4");
 
+    /** Test-only migrations (e.g. the smoke table). Never part of the production schema. */
+    static final String TEST_MIGRATIONS = "classpath:db/testmigration";
+
     @Bean
     @ServiceConnection
     MySQLContainer mysqlContainer() {
         return new MySQLContainer(MYSQL_IMAGE);
+    }
+
+    /**
+     * Adds the test-only migrations on top of the production ones. Done here, not with a property on each test, so
+     * every test importing this configuration keeps the same setup and shares the same cached context and container.
+     */
+    @Bean
+    FlywayConfigurationCustomizer testMigrations() {
+        return configuration -> {
+            List<String> locations = new ArrayList<>();
+            for (Location location : configuration.getLocations()) {
+                locations.add(location.getDescriptor());
+            }
+            locations.add(TEST_MIGRATIONS);
+            configuration.locations(locations.toArray(String[]::new));
+        };
     }
 }

@@ -60,6 +60,19 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- TestContainers (STACK.md): repository tests run against a real MySQL in Docker. Versions come from Spring
+             Boot's dependency management (Testcontainers 2.x module names). -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Architecture rules as tests (ARCHITECTURE.md). Core library used from plain JUnit tests. -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>

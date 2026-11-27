@@ -19,6 +19,7 @@
     <properties>
         <!-- Spring Boot uses java.version to set maven.compiler.release: we build on JDK 27 but target Java 25. -->
         <java.version>25</java.version>
+        <archunit.version>1.5.1</archunit.version>
     </properties>
 
     <dependencies>
@@ -32,6 +33,14 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Architecture rules as tests (ARCHITECTURE.md). Core library used from plain JUnit tests. -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

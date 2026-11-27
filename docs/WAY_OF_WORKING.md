@@ -7,7 +7,7 @@ BRANCHES
   <keyword>-<number>_<short-description>
   For example: TODO-12_add-due-date
   * Branch names cannot contain spaces.
-  * <keyword> is given in the file docs/project_name.md. If it is not provided, ask for it before doing anything.
+  * <keyword> is given in the file docs/PROJECT_NAME.md. If it is not provided, ask for it before doing anything.
   * <number> will be per feature. It will be given in the spec of the feature. Before implementing anything, check
     that it is present. If it is not, stop and ask for it.
 
@@ -23,7 +23,7 @@ COMMITS
 DEFINITION OF DONE
 Before merging a feature branch into main:
 * All the tests we already had in place pass.
-* New tests that test the feature have been added (see the TESTS section in docs/architecture.md).
+* New tests that test the feature have been added (see the TESTS section in docs/ARCHITECTURE.md).
 * Docs are updated if any decision changed.
 
 HOW WE COLLABORATE
@@ -31,7 +31,7 @@ HOW WE COLLABORATE
 * No code is written until it is explicitly requested.
 * When a document is reviewed, suggestions are discussed one at a time. Then, a summary is made. Only after the
   summary is approved, the results are written back to the document, keeping the original wording where possible.
-  * In reviews, functional topics (spec.md) and technical topics (stack.md, architecture.md) are kept separate.
+  * In reviews, functional topics (SPEC.md) and technical topics (STACK.md, ARCHITECTURE.md) are kept separate.
 * When a decision is stated directly (not as a review of suggestions), it is written straight into the docs, without
   the review cycle. Any choice that had to be made while writing it (e.g. where something goes) and any contradiction
   with the existing text are pointed out instead of being resolved silently.

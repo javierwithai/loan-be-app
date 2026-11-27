@@ -22,6 +22,8 @@
         <archunit.version>1.5.1</archunit.version>
         <!-- Not managed by Spring Boot. 3.2.x is built against Spring Boot 4.2. -->
         <springdoc.version>3.2.1</springdoc.version>
+        <!-- Not managed by Spring Boot. Must match the mockserver/mockserver image version used in the tests. -->
+        <mockserver.version>9.4.0</mockserver.version>
     </properties>
 
     <dependencies>
@@ -79,6 +81,19 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- MockServer (STACK.md) for repositories that call HTTP services: the server runs as a TestContainers
+             container; only its client (to set expectations and verify requests) is on the test classpath. -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mockserver</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mock-server</groupId>
+            <artifactId>mockserver-client-java</artifactId>
+            <version>${mockserver.version}</version>
             <scope>test</scope>
         </dependency>
         <!-- @ServiceConnection: Spring connects the datasource to the container without any properties. -->

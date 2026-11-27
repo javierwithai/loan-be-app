@@ -1,0 +1,24 @@
+# Local development database (STACK.md). Start it with: docker compose up -d
+# Only for local development: the credentials below are not used in any other environment.
+services:
+  mysql:
+    # 8.4 is MySQL's current LTS line. The TestContainers tests should use the same image.
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: todo
+      MYSQL_USER: todo
+      MYSQL_PASSWORD: todo
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      # Named volume so the data survives stopping or recreating the container.
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:

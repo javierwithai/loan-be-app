@@ -1,0 +1,24 @@
+package com.javiermediavillavegas.todo.controller.validator;
+
+import java.util.List;
+
+/**
+ * Thrown by validators when a request is not valid. Carries every problem found, not only the first one. Mapped to a
+ * 400 VALIDATION_FAILED response by the controller's exception handler.
+ */
+public class ValidationException extends RuntimeException {
+
+    private final List<FieldViolation> violations;
+
+    public ValidationException(List<FieldViolation> violations) {
+        super("Invalid request: " + violations);
+        if (violations.isEmpty()) {
+            throw new IllegalArgumentException("A validation failure needs at least one violation");
+        }
+        this.violations = List.copyOf(violations);
+    }
+
+    public List<FieldViolation> violations() {
+        return violations;
+    }
+}

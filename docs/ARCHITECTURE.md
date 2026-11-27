@@ -185,7 +185,7 @@ ROUTE DEFINITION
   * 403 when the requesting user is not allowed to perform the operation.
   * 404 when the item does not exist.
   * 409 when a request conflicts with business rules or the item's current state.
-  * Error bodies use our own failure format, produced by the @RestControllerAdvice.
+  * Error bodies use our own failure format, produced by the @RestControllerAdvice (see ERRORS).
 
 AUTHORIZATION
 * This service does not authenticate users (the gateway does), but it does check authorization: that the requesting
@@ -207,3 +207,30 @@ AUTHORIZATION
       domain/authorization.
     * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
       feature's spec and the permission data is obtained through OUT ports.
+ERRORS
+* Format
+  * Error bodies follow Problem Details (RFC 9457), using Spring's ProblemDetail, served as application/problem+json.
+  * "type" is left out, which RFC 9457 defines as "about:blank" (Spring does the same for its own errors).
+  * "code" is a single specific code from the ProblemCode enum (e.g. VALIDATION_FAILED, USER_ALREADY_EXISTS). Each
+    value of the enum carries its HTTP status: the status is the general category and the code is the precise reason.
+  * "detail" is for humans and may change. Clients must not rely on it.
+* Validation errors (400)
+  * code: VALIDATION_FAILED, with an "errors" list that reports all the problems at once, not only the first one.
+  * Each entry has
+    * "field": the name as the client sent it (a JSON property, a query parameter or a header such as
+      Requesting-User-Id).
+    * "code": from an enum (e.g. REQUIRED, INVALID).
+    * "message": for humans.
+  * Validators throw a ValidationException (controller/validator) with that list.
+* Who knows what
+  * Domain exceptions carry business information (e.g. the limit, the user id) but no HTTP information.
+  * ProblemCode lives in the controller package. The single @RestControllerAdvice maps each exception to a code and
+    a status, and builds the detail from the exception's data.
+  * New error cases (e.g. 403, 404, 409) are added by the features that need them: their domain exception, their
+    handler in the advice and their ProblemCode value.
+* Spring's own request errors (malformed JSON, unknown route, wrong HTTP method...) keep Spring's Problem Details with
+  no "code": a "code" means it is one of our app's errors.
+* Unexpected errors
+  * Any unhandled exception becomes a 500 with code INTERNAL_ERROR and a generic detail.
+  * The body never contains the exception's message or stack trace.
+  * The full exception is logged at ERROR level.

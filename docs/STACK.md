@@ -25,7 +25,8 @@ This is going to be a Backend service.
 
 * Validation and errors
   * Input is validated by our own validation components, not Bean Validation annotations.
-  * When validation fails, those components produce our own custom failure responses.
+  * When validation fails, those components produce our own custom failure responses, in the Problem Details format
+    (RFC 9457). See ERRORS in ARCHITECTURE.md.
   * HTTP responses use the matching HTTP error status code.
 
 * API documentation: springdoc OpenAPI (OpenAPI spec + Swagger UI).

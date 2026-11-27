@@ -21,7 +21,7 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 6. Create the Spring Boot main class in `com.javiermediavillavegas.todo`.
 7. Add the web and test starters. Together they bring Jackson, SLF4J, JUnit 5 and Mockito.
 8. Create `application.properties`: virtual threads enabled and the context path.
-9. Create the profile property files: local, dev, test and prod.
+9. Create the profile property files: local and prod (dev/test only once those environments exist).
 10. Add a context-load test that proves the app starts.
 11. Create the package structure from ARCHITECTURE, with a `package-info.java` in each package.
 12. Add ArchUnit tests:

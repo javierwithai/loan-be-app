@@ -22,9 +22,17 @@
     </properties>
 
     <dependencies>
+        <!-- Spring MVC + embedded Tomcat + Jackson. Also brings spring-boot-starter (core + SLF4J/Logback). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- JUnit 5, Mockito, AssertJ (via spring-boot-starter-test) plus the Spring MVC test support (@WebMvcTest). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

@@ -7,6 +7,9 @@ This is going to be a Backend service.
   * The project includes the Maven Wrapper (mvnw), so Maven does not need to be installed.
 * This is a Spring Boot app (latest stable version).
   * Controllers can be defined statically.
+  * Centralize shared dependency versions in <dependencyManagement>. Inherit them from a parent POM or import a BOM for 
+    a framework or library family. In module POMs, declare the dependencies each module uses and omit <version> when 
+    it’s already managed.
     
 * Security: authentication is not done by this service. It belongs to a separate service (e.g. an API gateway) in
   front of it. This service trusts the caller identity that the gateway passes along in the Requesting-User-Id header.

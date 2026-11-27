@@ -1,0 +1,58 @@
+# Initial plan: working project skeleton
+
+## Goal
+Before building any feature, set up everything from `docs/STACK.md` and `docs/ARCHITECTURE.md` and prove it works
+with tests. The final proof is a test that saves an entity to a real MySQL database and reads it back.
+
+## Decisions
+* Root package: `com.javiermediavillavegas.todo`.
+* The DB smoke test uses a test-only entity and migration, so nothing reaches the production schema.
+* Steps are done one at a time, and only when requested.
+* JDK: we use the installed JDK 27 and compile for Java 25 (`release 25`).
+* Branches and commits: the step number is used as `<number>`. For example, step 4 is done in the branch
+  `TODO_APP-4_add-maven-wrapper`, with commits like `[TODO_APP-4] Add Maven Wrapper`.
+
+## Steps
+1. Install Docker (done by you). TestContainers and Docker Compose need it.
+2. Decide the JDK. Done: JDK 27, compiling for Java 25 (see Decisions).
+3. Agree on the branch/number for the skeleton. Done: the step number is the `<number>` (see Decisions).
+4. Add the Maven Wrapper (`mvnw`).
+5. Set up `pom.xml`: Spring Boot parent (latest stable), Java 25, groupId `com.javiermediavillavegas`.
+6. Create the Spring Boot main class in `com.javiermediavillavegas.todo`.
+7. Add the web and test starters. Together they bring Jackson, SLF4J, JUnit 5 and Mockito.
+8. Create `application.properties`: virtual threads enabled and the context path.
+9. Create the profile property files: local, dev, test and prod.
+10. Add a context-load test that proves the app starts.
+11. Create the package structure from ARCHITECTURE, with a `package-info.java` in each package.
+12. Add ArchUnit tests:
+    * the dependency rule
+    * models use only the JDK
+    * OpenAPI annotations only in controller
+    * no cycles between services
+13. Add Docker Compose with MySQL for local development.
+14. Add local datasource properties pointing to the Compose MySQL.
+15. Add Spring Data JPA and the MySQL driver. Set `ddl-auto=validate`.
+16. Add Flyway with an initial baseline migration.
+17. Check the app starts against local MySQL and Flyway applies the migrations.
+18. Add TestContainers (JUnit + MySQL).
+19. Set up a shared MySQL container per test suite, with migrations run once and `@ServiceConnection`.
+20. Create the test-only smoke table, entity and repository.
+21. Add the smoke test: save the entity and read it back, rolling back with a transaction.
+22. Add a test proving the rollback isolates DB tests from each other.
+23. Configure JUnit: non-DB tests in parallel, DB tests sequentially.
+24. Add a `Clock` bean (UTC) in configuration, with a fixed-clock unit test.
+25. Add the `@ConfigurationProperties` record pattern, with one example and a binding test.
+26. Add springdoc OpenAPI: scan only the controller package, disabled in prod.
+27. Create a minimal `@RestControllerAdvice` shell in controller.
+28. Add a `@WebMvcTest` slice test that proves the controller test setup works.
+29. Check Swagger UI and `/v3/api-docs` respond under the context path, and are off with the prod profile.
+30. Run `./mvnw verify` from a clean clone, and update the docs (e.g. how to start the local DB).
+
+## Out of scope
+* User/Task entities, endpoints and business logic. Those are features with their own spec numbers.
+* The error-body format. It will be defined with the first feature that returns errors.
+
+## Verification
+* From a clean clone, `./mvnw verify` passes.
+* `docker compose up` + `./mvnw spring-boot:run` starts the app, applies the migrations, and serves Swagger UI under
+  the context path.

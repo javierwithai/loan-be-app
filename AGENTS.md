@@ -22,6 +22,7 @@ what to read and when. Do not duplicate their content here.
   - `docs/ARCHITECTURE.md`: package structure, layering, dependency rules,
     authorization, routes, documentation and testing rules. Read it before
     writing any code.
+- How to build, run and test the project: `README.md`.
 
 ## When a decision changes
 Record it in the matching doc in `docs/`, keeping the existing wording where

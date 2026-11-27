@@ -20,6 +20,8 @@
         <!-- Spring Boot uses java.version to set maven.compiler.release: we build on JDK 27 but target Java 25. -->
         <java.version>25</java.version>
         <archunit.version>1.5.1</archunit.version>
+        <!-- Not managed by Spring Boot. 3.2.x is built against Spring Boot 4.2. -->
+        <springdoc.version>3.2.1</springdoc.version>
     </properties>
 
     <dependencies>
@@ -27,6 +29,13 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- API documentation (STACK.md): OpenAPI spec at /v3/api-docs and Swagger UI, generated from the controllers. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
 
         <!-- Spring Data JPA with Hibernate (STACK.md). Also brings JDBC and the HikariCP connection pool. -->

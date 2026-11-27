@@ -19,7 +19,7 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 4. Add the Maven Wrapper (`mvnw`).
 5. Set up `pom.xml`: Spring Boot parent (latest stable), Java 25, groupId `com.javiermediavillavegas`.
 6. Create the Spring Boot main class in `com.javiermediavillavegas.todo`.
-7. Add the web and test starters. Together they bring Jackson, SLF4J, JUnit 5 and Mockito.
+7. Add the web and test starters. Together they bring Jackson, SLF4J, JUnit (6, the version Spring Boot 4.2 ships) and Mockito.
 8. Create `application.properties`: virtual threads enabled and the context path.
 9. Create the profile property files: local and prod (dev/test only once those environments exist).
 10. Add a context-load test that proves the app starts.

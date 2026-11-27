@@ -34,6 +34,7 @@ This is going to be a Backend service.
   * Meaning: we don't write our own aspects. Spring's built-in proxy-based annotations (e.g. @Transactional) are fine.
 * Container technology: Docker
 * JSON: Jackson
+* Logging: SLF4J
 
 
 * Favor already available annotations and implementations over custom code.

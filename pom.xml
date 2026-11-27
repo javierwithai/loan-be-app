@@ -29,6 +29,19 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
+        <!-- Spring Data JPA with Hibernate (STACK.md). Also brings JDBC and the HikariCP connection pool. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- MySQL JDBC driver: only needed at runtime, the code never uses it directly. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- JUnit 5, Mockito, AssertJ (via spring-boot-starter-test) plus the Spring MVC test support (@WebMvcTest). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

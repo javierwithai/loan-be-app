@@ -43,14 +43,13 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 24. Add a `Clock` bean (UTC) in configuration, with a fixed-clock unit test.
 25. Add the `@ConfigurationProperties` record pattern, with one example and a binding test.
 26. Add springdoc OpenAPI: scan only the controller package, disabled in prod.
-27. Create a minimal `@RestControllerAdvice` shell in controller.
-28. Add a `@WebMvcTest` slice test that proves the controller test setup works.
+27. Add the `@RestControllerAdvice` with the error format (see ERRORS in ARCHITECTURE.md), tested with `@WebMvcTest`.
+28. Add a `@WebMvcTest` slice test that proves the controller test setup works. Covered by step 27.
 29. Check Swagger UI and `/v3/api-docs` respond under the context path, and are off with the prod profile.
 30. Run `./mvnw verify` from a clean clone, and update the docs (e.g. how to start the local DB).
 
 ## Out of scope
 * User/Task entities, endpoints and business logic. Those are features with their own spec numbers.
-* The error-body format. It will be defined with the first feature that returns errors.
 
 ## Verification
 * From a clean clone, `./mvnw verify` passes.

@@ -35,6 +35,17 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
+        <!-- Flyway (STACK.md): applies pending migrations from classpath:db/migration on startup. In Spring Boot 4
+             the auto-configuration lives in its own starter; flyway-mysql adds MySQL support to Flyway itself. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+
         <!-- MySQL JDBC driver: only needed at runtime, the code never uses it directly. -->
         <dependency>
             <groupId>com.mysql</groupId>

@@ -1,0 +1,3 @@
+-- Baseline migration: intentionally creates nothing.
+-- It marks the starting point of the schema history so Flyway has a first version to record. Every schema change
+-- from now on is a new migration (V2__..., V3__...). Applied migrations are never edited.

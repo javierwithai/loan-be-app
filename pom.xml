@@ -72,6 +72,12 @@
             <artifactId>testcontainers-mysql</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- @ServiceConnection: Spring connects the datasource to the container without any properties. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
 
         <!-- Architecture rules as tests (ARCHITECTURE.md). Core library used from plain JUnit tests. -->
         <dependency>

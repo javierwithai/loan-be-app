@@ -47,6 +47,9 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 28. Add a `@WebMvcTest` slice test that proves the controller test setup works. Covered by step 27.
 29. Check Swagger UI and `/v3/api-docs` respond under the context path, and are off with the prod profile.
 30. Run `./mvnw verify` from a clean clone, and update the docs (e.g. how to start the local DB).
+31. Add the MockServer test dependencies (TestContainers module + client).
+32. Add the shared MockServer container and `@MockServerTest` (exclusive lock + reset before each test).
+33. Add the MockServer smoke test: record a request -> response, make that request and verify the response.
 
 ## Out of scope
 * User/Task entities, endpoints and business logic. Those are features with their own spec numbers.

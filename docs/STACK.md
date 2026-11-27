@@ -33,11 +33,13 @@ This is going to be a Backend service.
 
 * Tests: JUnit
 * Containers for tests: TestContainers
+* Repository tests that call external HTTP services: Mockserver (mock-server.com), run with TestContainers
 * Mocks: Mockito
 * No AOP
   * Meaning: we don't write our own aspects. Spring's built-in proxy-based annotations (e.g. @Transactional) are fine.
 * Container technology: Docker
 * JSON: Jackson
+* HTTP client (repositories calling external services): Spring RestClient
 * Logging: SLF4J
 
 

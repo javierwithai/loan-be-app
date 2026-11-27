@@ -72,6 +72,13 @@ REPOSITORY
 * They access the database or external services (e.g. an external REST service).
 * For each of the repositories, we put it in its own directory. Also, if it needs prepare output data to be sent, via parameters, body or headers, we favor creating DTOs for those things via separate components. Those components are the adapters.
 * JPA entities live in the entity package of their repository. They never leave the repository.
+* Repositories that call HTTP services use Spring's RestClient, built in the configuration package from Spring's
+  auto-configured builder and passed to the repository through its constructor.
+  * Each external service has its own property record: todo.clients.<service>.base-url, connect-timeout and
+    read-timeout. Timeouts are required (no infinite default).
+  * In tests, the base URL points at MockServer and the read timeout is short.
+* How HTTP failures (error responses, timeouts, unexpected bodies...) become domain errors is decided by each
+  repository. HTTP details (status codes, client exceptions) never leak past the repository.
 
 SHARED
 * Any other component that is not business logic, doesn't fit in any of the other concepts and can be used from all the other places.
@@ -135,6 +142,19 @@ TESTS
     * the user has 2 or more tasks but other users have as well.
   * Limit cases (like 0 or 1) are a hard rule. Beyond that, it depends on the context: sometimes it is useful to test
     with 2, sometimes 3 is more relevant, sometimes both.
+
+* For repositories that call external services, we perform tests using the mockserver. We try all the usual suspects.
+  * Ok response.
+  * Error response (usual ones).
+  * Timeout.
+  * Response shape that doesn't match the expected shape.
+    * Within this one, there could be: missing fields, extra fields, expected fields but with wrong type...
+  * Service unreachable (nothing listening: connection refused).
+  * Body that is not JSON at all, or empty.
+  * The request we send: method, path, query parameters, headers and body are the expected ones.
+* MockServer runs as a TestContainers container, one shared by the whole suite.
+* MockServer tests use @MockServerTest: it holds an exclusive lock and resets MockServer before each test, so they run
+  one after another (they may still overlap with the other tests).
 
 DOCUMENTATION
 * We only create documentation for the controllers.
@@ -207,6 +227,7 @@ AUTHORIZATION
       domain/authorization.
     * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
       feature's spec and the permission data is obtained through OUT ports.
+
 ERRORS
 * Format
   * Error bodies follow Problem Details (RFC 9457), using Spring's ProblemDetail, served as application/problem+json.

@@ -36,3 +36,16 @@ HOW WE COLLABORATE
   the review cycle. Any choice that had to be made while writing it (e.g. where something goes) and any contradiction
   with the existing text are pointed out instead of being resolved silently.
 * Agreed decisions are recorded in the docs folder.
+
+ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
+* Usually, new features need to add files and code in different layers of the app. We will go layer by layer always.
+* We follow this order:
+  * Domain
+  * Repositories
+  * Controller
+  * End-to-end tests (see TESTS in ARCHITECTURE.md)
+* A layer is finished when its code and its tests are written and the whole build passes (./mvnw verify). Only then
+  do we start the next one. A layer can have one or several commits, depending on whether its changes belong
+  semantically to different commits.
+* Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
+  and client configuration in Repositories, or a configuration class that creates a service in Domain).

@@ -127,6 +127,12 @@ TESTS
 
 * Controllers are tested with @WebMvcTest slice tests, mocking the IN ports.
 
+* When a feature is finished, it gets end-to-end tests: one per use case.
+  * They go through the whole app: an HTTP request -> controller -> service -> repository -> the TestContainers MySQL,
+    with MockServer for external services. They check the response and, where relevant, the database.
+  * They cover the happy path and the most important error. The detailed cases stay in the layer tests.
+  * Why: the layer tests mock the layer below, so only these tests check that the layers fit together.
+
 * The architecture rules (package structure, dependency rule, framework-free models, OpenAPI annotations only in
   controller) are enforced with ArchUnit tests.
 

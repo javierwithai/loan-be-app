@@ -133,6 +133,11 @@ TESTS
   * Why: the layer tests mock the layer below, so only these tests check that the layers fit together.
   * They live in their own package (com.javiermediavillavegas.todo.e2e), separate from the other tests.
   * The other tests can be run without them, and they can be run without the other tests (see README.md).
+  * They cannot roll back: the app handles each request in its own transaction. Instead, before each end-to-end test,
+    everything it uses is cleaned: the database tables are emptied (except Flyway's schema history), MockServer is
+    reset (expectations and recorded requests) and, if they are used in the future, queues and topics are deleted.
+    Anything that cannot be cleaned is restarted clean.
+  * Because they share that cleanup, end-to-end tests run one after another.
 
 * The architecture rules (package structure, dependency rule, framework-free models, OpenAPI annotations only in
   controller) are enforced with ArchUnit tests.

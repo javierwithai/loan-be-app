@@ -42,6 +42,18 @@
             <version>${springdoc.version}</version>
         </dependency>
 
+        <!-- Tracing (STACK.md, ARCHITECTURE.md TRACING): Micrometer Tracing with the OpenTelemetry bridge, W3C
+             traceparent. Only these two pieces, not spring-boot-starter-opentelemetry: that starter also brings OTLP
+             exporters, and traces are not sent to any backend. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-micrometer-tracing-opentelemetry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+        </dependency>
+
         <!-- Spring Data JPA with Hibernate (STACK.md). Also brings JDBC and the HikariCP connection pool. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

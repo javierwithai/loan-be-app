@@ -65,15 +65,23 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
-    void springRequestErrorHasNoCode() {
+    void malformedJsonIsAValidationFailure() {
         assertThat(mvc.post().uri("/test-errors/body")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{ this is not json"))
                 .hasStatus(400)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .doesNotHavePath("$.code")
-                .hasPathSatisfying("$.status", status -> status.assertThat().isEqualTo(400));
+                .bodyJson().isStrictlyEqualTo("""
+                        {
+                          "title": "Bad Request",
+                          "status": 400,
+                          "detail": "The request has 1 invalid field.",
+                          "code": "VALIDATION_FAILED",
+                          "errors": [
+                            { "field": "<body>", "code": "MALFORMED", "message": "Request body is not valid JSON." }
+                          ]
+                        }
+                        """);
     }
 
     @Test

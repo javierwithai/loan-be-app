@@ -24,6 +24,8 @@
         <springdoc.version>3.2.1</springdoc.version>
         <!-- Not managed by Spring Boot. Must match the mockserver/mockserver image version used in the tests. -->
         <mockserver.version>9.4.0</mockserver.version>
+        <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
+        <skipUTs>false</skipUTs>
     </properties>
 
     <dependencies>
@@ -129,6 +131,28 @@
                         <arg>-Xlint:all,-processing</arg>
                         <arg>-Werror</arg>
                     </compilerArgs>
+                </configuration>
+            </plugin>
+            <!-- Normal tests (ARCHITECTURE.md, TESTS): everything except the end-to-end tests. Run by ./mvnw test. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>**/e2e/**</exclude>
+                    </excludes>
+                    <skip>${skipUTs}</skip>
+                </configuration>
+            </plugin>
+            <!-- End-to-end tests: only the e2e package. They run in ./mvnw verify, after the normal tests and the
+                 packaging, so only when everything before them passed. Spring Boot's parent sets up the goals. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <includes>
+                        <include>**/e2e/**/*Test.java</include>
+                    </includes>
                 </configuration>
             </plugin>
         </plugins>

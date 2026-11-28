@@ -12,6 +12,8 @@ public record FieldViolation(String field, Code code, String message) {
     /** What is wrong with a field. Validators add codes here when they need new ones. */
     public enum Code {
         REQUIRED,
-        INVALID
+        INVALID,
+        /** The value could not even be read, e.g. a request body that is not valid JSON. */
+        MALFORMED
     }
 }

@@ -25,7 +25,8 @@ COMMITS
 * Commit discipline
   * Use small, frequent commits rather than large, infrequent ones.
   * Only commit when:
-    1. ALL tests are passing.
+    1. ALL tests are passing: the normal tests (./mvnw test) on every commit, and the end-to-end tests too (./mvnw
+       verify) at the end of the feature.
     2. The build has no warnings (they fail it).
     3. The change represents a single logical unit of work.
     4. The commit message states whether the commit contains structural or behavioral changes, with a trailer at
@@ -48,6 +49,7 @@ REFACTORING
 DEFINITION OF DONE
 Before merging a feature branch into main:
 * All the tests we already had in place pass.
+* The full build (./mvnw verify), end-to-end tests included, passes.
 * New tests that test the feature have been added (see the TESTS section in docs/ARCHITECTURE.md).
 * Docs are updated if any decision changed.
 
@@ -69,8 +71,10 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   * Repositories
   * Controller
   * End-to-end tests (see TESTS in ARCHITECTURE.md)
-* A layer is finished when its code and its tests are written and the whole build passes (./mvnw verify). Only then
-  do we start the next one. A layer can have one or several commits, depending on whether its changes belong
-  semantically to different commits.
+* A layer is finished when its code and its tests are written and the build with the normal tests passes
+  (./mvnw test, end-to-end tests not included). Only then do we start the next one. A layer can have one or
+  several commits, depending on whether its changes belong semantically to different commits.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
+* End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs
+  them last, only when everything before them passed.

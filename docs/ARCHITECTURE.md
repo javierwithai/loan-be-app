@@ -131,6 +131,8 @@ TESTS
     with MockServer for external services. They check the response and, where relevant, the database.
   * They cover the happy path and the most important error. The detailed cases stay in the layer tests.
   * Why: the layer tests mock the layer below, so only these tests check that the layers fit together.
+  * They live in their own package (com.javiermediavillavegas.todo.e2e), separate from the other tests.
+  * The other tests can be run without them, and they can be run without the other tests (see README.md).
 
 * The architecture rules (package structure, dependency rule, framework-free models, OpenAPI annotations only in
   controller) are enforced with ArchUnit tests.

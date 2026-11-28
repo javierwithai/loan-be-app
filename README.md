@@ -25,9 +25,14 @@ structure and rules in `docs/ARCHITECTURE.md`.
 Stop the database with `docker compose stop` (keeps the data) or `docker compose down -v` (deletes the data).
 
 ## Test
-```
-./mvnw verify
-```
+| What to run | Command |
+|-------------|---------|
+| Normal tests only | `./mvnw test` |
+| End-to-end tests only | `./mvnw verify -DskipUTs` |
+| Everything (normal tests first, end-to-end tests last) | `./mvnw verify` |
+
+* End-to-end tests live in `src/test/java/.../todo/e2e` and only run in `./mvnw verify`, after the normal tests
+  passed.
 * Docker must be running because the tests use TestContainers: it starts a MySQL container for the test run by
   itself and removes it afterwards. You don't have to start any container to run the tests.
 * Database tests use that container, never the local database, which does not need to be running.

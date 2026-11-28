@@ -53,6 +53,12 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 34. Make compiler warnings fail the build (`-Xlint:all,-processing` + `-Werror`) and resolve the existing ones.
 35. Convert Spring's request-content errors to VALIDATION_FAILED (see ERRORS in ARCHITECTURE.md).
 36. Run end-to-end tests (package `e2e`) separately from the normal tests, after them, with a smoke end-to-end test.
+37. Add Micrometer Tracing (OpenTelemetry bridge, W3C traceparent): incoming traces are continued or created, and the
+    trace id appears in every log line.
+38. Create a unique X-Request-Id per request: in the request context, in every log line, in the X-Request-Id response
+    header and in the 500 body.
+39. Forward both ids on outgoing HTTP calls: a MockServer test checks that a call made with a RestClient from the
+    auto-configured builder carries traceparent (same trace id as the incoming request) and X-Request-Id.
 
 ## Out of scope
 * User/Task entities, endpoints and business logic. Those are features with their own spec numbers.

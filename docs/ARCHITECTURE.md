@@ -74,6 +74,7 @@ REPOSITORY
 * JPA entities live in the entity package of their repository. They never leave the repository.
 * Repositories that call HTTP services use Spring's RestClient, built in the configuration package from Spring's
   auto-configured builder and passed to the repository through its constructor.
+  * Building it from that builder is also what forwards the trace and request ids automatically (see TRACING).
   * Each external service has its own property record: todo.clients.<service>.base-url, connect-timeout and
     read-timeout. Timeouts are required (no infinite default).
   * In tests, the base URL points at MockServer and the read timeout is short.
@@ -269,3 +270,20 @@ ERRORS
   * Any unhandled exception becomes a 500 with code INTERNAL_ERROR and a generic detail.
   * The body never contains the exception's message or stack trace.
   * The full exception is logged at ERROR level.
+  * The body includes "requestId" (see TRACING), so a caller can quote it and we can find the log line.
+
+TRACING
+* Trace id
+  * If a request comes with a traceparent header (W3C Trace Context), its trace is continued. Otherwise a new trace
+    with a unique trace id is started.
+* Request id
+  * A unique request id (UUID) is created for every request, even if the caller sends one.
+  * It is returned in the X-Request-Id response header.
+* Forwarding
+  * Both ids are always forwarded on outgoing calls: traceparent and X-Request-Id headers to external HTTP services,
+    and as message headers to queues and topics when we have them.
+  * Database statements do not carry them (not worth the cost: it would defeat prepared-statement caching).
+* Where they live
+  * Both ids live in the request's context: kept per thread, and carried over by Spring's context propagation if work
+    changes thread.
+  * They are never passed as method parameters nor stored in models.

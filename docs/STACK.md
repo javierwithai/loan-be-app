@@ -43,6 +43,8 @@ This is going to be a Backend service.
 * JSON: Jackson
 * HTTP client (repositories calling external services): Spring RestClient
 * Logging: SLF4J
+* Tracing: Micrometer Tracing with the OpenTelemetry bridge, using W3C Trace Context (the traceparent header). Traces
+  are not sent to any tracing backend for now: only the ids and their propagation are needed.
 
 
 * Favor already available annotations and implementations over custom code.

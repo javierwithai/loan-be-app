@@ -60,6 +60,8 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
 * No sensitive data in logs: no personal data (e.g. names and surnames), credentials, tokens or full request/response
   bodies. Use ids instead.
 * One logger per class: private static final Logger LOG = LoggerFactory.getLogger(MyClass.class).
+* Trace and request ids are in every log line automatically (see TRACING in ARCHITECTURE.md). They are never added to
+  log messages by hand.
 * An exception is logged once, where it is handled, never at every layer it passes through (see EXCEPTION HANDLING).
 
 # EXCEPTION HANDLING

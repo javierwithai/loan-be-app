@@ -116,8 +116,7 @@ TESTS
 
 * Every functionality we implement has to
   * pass all the tests we already had in place.
-  * existing tests must not be modified to make new code pass. A test may only change when the requirement it covers
-    changes, and only with explicit approval.
+  * never change an existing test without permission (see the GOLDEN RULE in CODE_QUALITY.md).
   * adds new tests that test the functionality we are currently implementing.
 
 * We favor unit tests where we test components or services in isolation. Meaning
@@ -176,9 +175,6 @@ DOCUMENTATION
   * Only the controller package is scanned: springdoc.packages-to-scan=<root>.controller
   * Swagger UI and the API docs are enabled locally and in dev/test environments, and disabled in production
     (springdoc.swagger-ui.enabled=false and springdoc.api-docs.enabled=false in the production properties).
-
-REUSABILITY
-* We favor code that can be reusable. Favor generality and parameterization over copy/paste with different values.
 
 ROUTE DEFINITION
 * We must follow a RESTful approach.
@@ -261,25 +257,3 @@ ERRORS
   * Any unhandled exception becomes a 500 with code INTERNAL_ERROR and a generic detail.
   * The body never contains the exception's message or stack trace.
   * The full exception is logged at ERROR level.
-
-EXCEPTION HANDLING
-* Resources (connections, streams, anything AutoCloseable) are always closed with try-with-resources.
-* We only catch an exception where we can actually react to it (recover, translate it, add context). Otherwise we
-  let it propagate: unexpected exceptions reach the @RestControllerAdvice, which logs them once and answers 500.
-* We catch the most specific exception type we can react to (e.g. DataIntegrityViolationException, not Exception).
-  * Exception is only caught at the boundary (the @RestControllerAdvice).
-  * Error (e.g. OutOfMemoryError, StackOverflowError) is never caught: the app cannot recover from it.
-* When we catch an exception we have two options. Either we log the exception and act upon it, or we rethrow (or
-  wrap and rethrow) the exception. I would say it will be unusual to do both (log + rethrow), although I wouldn't
-  rule it out always.
-  * We can act by returning a value that makes the app continue as normal, but only for expected outcomes that the
-    method's contract defines (e.g. an external service answering 404 for a user that does not exist -> the OUT port
-    returns an empty result). We never return null, an empty list or a default value to hide a real failure: if the
-    call failed, the caller must know.
-  * When wrapping, the original exception is always passed as the cause (new SomeException("...", e)), never just its
-    message.
-* Our own exceptions (domain exceptions, ValidationException) are unchecked (they extend RuntimeException). Checked
-  exceptions from libraries (e.g. IOException) are caught where they appear and wrapped in an unchecked exception,
-  unless they can be handled right there.
-* When InterruptedException is caught, the thread's interrupt flag is restored (Thread.currentThread().interrupt())
-  before rethrowing or returning. It is never swallowed.

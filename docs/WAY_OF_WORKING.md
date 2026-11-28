@@ -1,3 +1,6 @@
+How we produce or change the code: branches, commits, order of work, refactoring. What the code looks like (anything
+you can check by reading it) is in CODE_QUALITY.md.
+
 BRANCHES
 * We work with feature branches from main.
 * The idea is to keep them short-lived.
@@ -19,6 +22,28 @@ COMMITS
   * Keep it short (around 50 characters at most).
 * The body of the commit message has to include the reason (why) we do things. Listing which things we do without a
   why is not really necessary. For that, we already have `git show <commit>`.
+* Commit discipline
+  * Use small, frequent commits rather than large, infrequent ones.
+  * Only commit when:
+    1. ALL tests are passing.
+    2. The build has no warnings (they fail it).
+    3. The change represents a single logical unit of work.
+    4. The commit message states whether the commit contains structural or behavioral changes, with a trailer at
+       the end of the body: "Change-Type: structural" or "Change-Type: behavioral". Commits that change no code
+       (e.g. docs only) leave it out.
+* Tidy development
+  1. STRUCTURAL CHANGES: Rearranging code without changing behavior (renaming, extracting methods, moving code)
+  2. BEHAVIORAL CHANGES: Adding or modifying actual functionality
+  * Never mix structural and behavioral changes in the same commit.
+  * Always make structural changes first when both are needed.
+  * Validate structural changes do not alter behavior by running tests before and after.
+
+REFACTORING
+* Refactor only when all tests are passing.
+* Use established refactoring patterns with their proper names
+* Make one refactoring change at a time
+* Run tests after each refactoring step
+* Prioritize refactorings that remove duplication or improve clarity
 
 DEFINITION OF DONE
 Before merging a feature branch into main:

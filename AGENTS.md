@@ -12,6 +12,8 @@ what to read and when. Do not duplicate their content here.
      to the docs after the summary is approved.
 2. Check `docs/PROJECT_NAME.md` for the keyword used in branch names and commit
    subjects. If it is missing, ask for it before doing anything.
+3. Read `docs/CODE_QUALITY.md` and follow it. Above everything else, its GOLDEN
+   RULE: never change an existing test without asking for permission first.
 
 ## Before implementing a feature
 - Check that the feature's spec includes its number. If it does not, stop and
@@ -23,6 +25,11 @@ what to read and when. Do not duplicate their content here.
     authorization, routes, documentation and testing rules. Read it before
     writing any code.
 - How to build, run and test the project: `README.md`.
+
+## Before continuing planned technical work
+- `dev_specs/` holds the plans for technical work that is not a feature, e.g.
+  `dev_specs/init_plan.md` (the project skeleton, done step by step). Check the
+  plan and its next step before continuing that work.
 
 ## When a decision changes
 Record it in the matching doc in `docs/`, keeping the existing wording where

@@ -51,6 +51,7 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 32. Add the shared MockServer container and `@MockServerTest` (exclusive lock + reset before each test).
 33. Add the MockServer smoke test: record a request -> response, make that request and verify the response.
 34. Make compiler warnings fail the build (`-Xlint:all,-processing` + `-Werror`) and resolve the existing ones.
+35. Convert Spring's request-content errors to VALIDATION_FAILED (see ERRORS in ARCHITECTURE.md).
 
 ## Out of scope
 * User/Task entities, endpoints and business logic. Those are features with their own spec numbers.

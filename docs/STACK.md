@@ -25,6 +25,8 @@ This is going to be a Backend service.
 
 * Validation and errors
   * Input is validated by our own validation components, not Bean Validation annotations.
+  * Presence and type (missing required values, wrong types, unreadable body) are checked by Spring and converted to
+    the same failure format (see ERRORS in ARCHITECTURE.md).
   * When validation fails, those components produce our own custom failure responses, in the Problem Details format
     (RFC 9457). See ERRORS in ARCHITECTURE.md.
   * HTTP responses use the matching HTTP error status code.

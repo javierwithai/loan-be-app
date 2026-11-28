@@ -214,7 +214,9 @@ AUTHORIZATION
   user has the permissions to perform the operation they want to do.
 * Requesting user
   * The user performing the request comes in the Requesting-User-Id header, filled in by the gateway.
-  * If the header is missing or invalid, the controller's validator rejects the request with 400.
+  * If the header is missing or not a valid id, the request is rejected with 400 VALIDATION_FAILED: presence and type
+    are checked by Spring and converted by the advice; any other check on its value is done by the controller's
+    validator.
   * The controller passes the id to the service inside the IN port's input object.
 * Target user
   * The {userId} in the path is the user being acted on.
@@ -240,9 +242,9 @@ ERRORS
 * Validation errors (400)
   * code: VALIDATION_FAILED, with an "errors" list that reports all the problems at once, not only the first one.
   * Each entry has
-    * "field": the name as the client sent it (a JSON property, a query parameter or a header such as
-      Requesting-User-Id).
-    * "code": from an enum (e.g. REQUIRED, INVALID).
+    * "field": the name as the client sent it (a JSON property or path such as items[0].quantity, a query parameter, a
+      path variable, or a header such as Requesting-User-Id), or <body> for the request body as a whole.
+    * "code": from an enum (e.g. REQUIRED, INVALID, MALFORMED).
     * "message": for humans.
   * Validators throw a ValidationException (controller/validator) with that list.
 * Who knows what
@@ -251,8 +253,11 @@ ERRORS
     a status, and builds the detail from the exception's data.
   * New error cases (e.g. 403, 404, 409) are added by the features that need them: their domain exception, their
     handler in the advice and their ProblemCode value.
-* Spring's own request errors (malformed JSON, unknown route, wrong HTTP method...) keep Spring's Problem Details with
-  no "code": a "code" means it is one of our app's errors.
+* Problems with the content of the request detected by Spring before our validators run (a missing header or query
+  parameter, a value of the wrong type, a missing or unreadable body) are converted by the advice to
+  VALIDATION_FAILED, in the same format as our validators' errors.
+* Spring's other request errors (unknown route 404, wrong HTTP method 405, unsupported content type 415...) keep
+  Spring's Problem Details with no "code": a "code" means it is one of our app's errors.
 * Unexpected errors
   * Any unhandled exception becomes a 500 with code INTERNAL_ERROR and a generic detail.
   * The body never contains the exception's message or stack trace.

@@ -7,6 +7,8 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   to change it. A test may only change when the requirement it covers changes (with permission only).
 * Changing a test means: editing, renaming, moving or deleting it, changing its annotations, or changing shared test
   code (test helpers, test configuration, test resources such as test-only migrations).
+* The same applies to the SonarQube rules (the quality profile), the quality gates and the JaCoCo configuration (e.g.
+  coverage exclusions): none of them changes without asking for permission first, explaining why.
 
 # OTHER
 * Maintain high code quality throughout development.
@@ -16,6 +18,10 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
 * Make test failures clear and informative.
 
 # TESTS
+* We aim at 100% real coverage: all the code tested in a meaningful way, lines and branches.
+  * Enforced by the SonarQube quality gate ("Coverage on New Code" = 100%).
+  * Measured with the normal tests only, so end-to-end tests cannot make up for missing layer tests.
+  * The only exclusion is TodoApplication (its main method is never run by tests).
 * Each test has three visible parts: given (set up the situation), when (the one action being tested) and then (check
   the result). A blank line between the parts is enough; comments are optional.
 * One behavior per test. A test can have several assertions, but all of them check the same behavior. If its name
@@ -26,6 +32,7 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   assertTrue(...), so a failure shows the actual value.
 
 # CODE QUALITY STANDARDS
+* The active SonarQube rules are the ones in the committed quality profile export (sonar/). Code follows them.
 * Eliminate duplication ruthlessly: we favor code that can be reused. Favor generality and parameterization over
   copy/paste with different values.
 * Express intent clearly through naming and structure

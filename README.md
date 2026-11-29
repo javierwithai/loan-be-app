@@ -39,6 +39,21 @@ Stop the database with `docker compose stop` (keeps the data) or `docker compose
 * Non-database tests run in parallel; database tests run one after another and roll back their changes.
 * `ArchitectureTest` fails the build when a rule from `docs/ARCHITECTURE.md` is broken.
 
+## Code quality (SonarQube)
+SonarQube runs locally in its own Compose project, separate from the app's database. You start and stop it:
+```
+docker compose -f compose.sonar.yaml up -d     # then open http://localhost:9000
+docker compose -f compose.sonar.yaml down      # its data is kept (named volumes)
+```
+* It needs about 2 GB of RAM while running: give Docker Desktop enough memory.
+* First login: admin / admin (SonarQube asks you to change the password).
+* Token for the analysis: in SonarQube, My Account -> Security -> generate a token, and export it as `SONAR_TOKEN`.
+  It is a secret: never commit it.
+* Analysis, at the end of every layer: `./mvnw test jacoco:report sonar:sonar`
+* Restore the rules and the quality gate on a fresh server: `sonar/restore.sh` (see `sonar/`).
+* IDE (optional): install SonarQube for IDE in IntelliJ, add a connection to http://localhost:9000 with a token and
+  bind this project (connected mode). Issues then show up while you type.
+
 ## Profiles
 * `local` (default): the developer's machine, with the MySQL from `compose.yaml`.
 * `prod`: API docs and Swagger UI are disabled. The datasource must be provided by the environment.

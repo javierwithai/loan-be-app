@@ -50,6 +50,9 @@ DEFINITION OF DONE
 Before merging a feature branch into main:
 * All the tests we already had in place pass.
 * The full build (./mvnw verify), end-to-end tests included, passes.
+* The SonarQube quality gate passes.
+* Whenever a SonarQube rule or quality gate changes (with permission), its export in sonar/ is updated in the same
+  change.
 * New tests that test the feature have been added (see the TESTS section in docs/ARCHITECTURE.md).
 * Docs are updated if any decision changed.
 
@@ -71,8 +74,9 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   * Repositories
   * Controller
   * End-to-end tests (see TESTS in ARCHITECTURE.md)
-* A layer is finished when its code and its tests are written and the build with the normal tests passes
-  (./mvnw test, end-to-end tests not included). Only then do we start the next one. A layer can have one or
+* A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
+  quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included).
+  Only then do we start the next one. A layer can have one or
   several commits, depending on whether its changes belong semantically to different commits.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
   and client configuration in Repositories, or a configuration class that creates a service in Domain).

@@ -4,6 +4,7 @@ import com.javiermediavillavegas.todo.controller.validator.FieldViolation;
 import com.javiermediavillavegas.todo.controller.validator.ValidationException;
 import java.util.List;
 import java.util.Optional;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -46,11 +47,19 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return validationProblem(exception.violations());
     }
 
-    /** Anything nobody planned for. The body never reveals the exception: it may contain internals. */
+    /**
+     * Anything nobody planned for. The body never reveals the exception: it may contain internals. It carries the
+     * request id instead (when the {@link RequestIdFilter} set one), so the caller can quote it and we can find the log
+     * line.
+     */
     @ExceptionHandler(Exception.class)
-    ProblemDetail unexpected(Exception exception) {
+    ProblemDetail unexpected(Exception exception, HttpServletRequest request) {
         LOG.error("Unexpected error while handling a request", exception);
-        return problem(ProblemCode.INTERNAL_ERROR, "An unexpected error occurred.");
+        ProblemDetail problem = problem(ProblemCode.INTERNAL_ERROR, "An unexpected error occurred.");
+        if (request.getAttribute(RequestIdFilter.ATTRIBUTE) instanceof String requestId) {
+            problem.setProperty("requestId", requestId);
+        }
+        return problem;
     }
 
     @Override

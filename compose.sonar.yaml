@@ -1,6 +1,6 @@
-# Local SonarQube for code quality (STACK.md, README.md). Started and stopped by the developer:
-#   docker compose -f compose.sonar.yaml up -d     # then open http://localhost:9000
-#   docker compose -f compose.sonar.yaml down      # data is kept in the named volumes
+# Local SonarQube for code quality (STACK.md, README.md). Started and stopped by the developer with
+# ./sonar up|down|status (a shortcut for docker compose -f compose.sonar.yaml up -d|down). Data is kept in the named
+# volumes.
 # Its own Compose project, so it never touches the app's database from compose.yaml (and neither sees the other's
 # containers as orphans). Needs about 2 GB of RAM while running. Local-only credentials.
 name: todo-sonar

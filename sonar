@@ -1,0 +1,44 @@
+#!/bin/sh
+# Starts and stops the local SonarQube (compose.sonar.yaml). See README.md, "Code quality (SonarQube)".
+#   ./sonar up       start it and wait until it is ready
+#   ./sonar down     stop it (its data is kept in the named volumes)
+#   ./sonar status   tell whether it is running and ready
+set -eu
+
+cd "$(dirname "$0")"
+URL="http://localhost:9000"
+COMPOSE="docker compose -f compose.sonar.yaml"
+
+# SonarQube's own status endpoint: UP when ready, STARTING while it boots, nothing when it is not running.
+status() {
+    curl -s "$URL/api/system/status" 2>/dev/null | sed -n 's/.*"status":"\([A-Z_]*\)".*/\1/p'
+}
+
+case "${1:-}" in
+    up)
+        $COMPOSE up -d
+        printf 'Waiting for SonarQube to be ready'
+        attempts=0
+        until [ "$(status)" = "UP" ]; do
+            attempts=$((attempts + 1))
+            if [ "$attempts" -gt 90 ]; then
+                printf '\nSonarQube is not ready after 3 minutes. Check: %s logs sonarqube\n' "$COMPOSE" >&2
+                exit 1
+            fi
+            printf '.'
+            sleep 2
+        done
+        printf '\nSonarQube is ready: %s\n' "$URL"
+        ;;
+    down)
+        $COMPOSE down
+        ;;
+    status)
+        current="$(status)"
+        echo "SonarQube: ${current:-not running} ($URL)"
+        ;;
+    *)
+        echo "Usage: ./sonar up|down|status" >&2
+        exit 2
+        ;;
+esac

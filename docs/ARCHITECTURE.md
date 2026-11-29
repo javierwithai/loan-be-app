@@ -282,6 +282,8 @@ TRACING
 * Forwarding
   * Both ids are always forwarded on outgoing calls: traceparent and X-Request-Id headers to external HTTP services,
     and as message headers to queues and topics when we have them.
+  * The request id also travels in the standard W3C baggage header (baggage: X-Request-Id=<id>), added by tracing
+    together with X-Request-Id.
   * Database statements do not carry them (not worth the cost: it would defeat prepared-statement caching).
 * Where they live
   * Both ids live in the request's context: kept per thread, and carried over by Spring's context propagation if work

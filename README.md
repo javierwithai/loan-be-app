@@ -40,10 +40,12 @@ Stop the database with `docker compose stop` (keeps the data) or `docker compose
 * `ArchitectureTest` fails the build when a rule from `docs/ARCHITECTURE.md` is broken.
 
 ## Code quality (SonarQube)
-SonarQube runs locally in its own Compose project, separate from the app's database. You start and stop it:
+SonarQube runs locally in its own Compose project (compose.sonar.yaml), separate from the app's database. You start
+and stop it:
 ```
-docker compose -f compose.sonar.yaml up -d     # then open http://localhost:9000
-docker compose -f compose.sonar.yaml down      # its data is kept (named volumes)
+./sonar up       # starts it and waits until it is ready: http://localhost:9000
+./sonar down     # stops it (its data is kept in named volumes)
+./sonar status   # tells whether it is running and ready
 ```
 * It needs about 2 GB of RAM while running: give Docker Desktop enough memory.
 * First login: admin / admin (SonarQube asks you to change the password).

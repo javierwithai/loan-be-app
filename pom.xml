@@ -42,6 +42,13 @@
             <version>${springdoc.version}</version>
         </dependency>
 
+        <!-- Spring's auto-configured RestClient.Builder (ARCHITECTURE.md, REPOSITORY). HTTP repositories build their
+             clients from it; it is instrumented by tracing, so outgoing calls carry the trace and request ids. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
+
         <!-- Tracing (STACK.md, ARCHITECTURE.md TRACING): Micrometer Tracing with the OpenTelemetry bridge, W3C
              traceparent. Only these two pieces, not spring-boot-starter-opentelemetry: that starter also brings OTLP
              exporters, and traces are not sent to any backend. -->

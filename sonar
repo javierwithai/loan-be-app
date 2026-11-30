@@ -13,10 +13,7 @@ cd "$(dirname "$0")"
 URL="${SONAR_URL:-http://localhost:9000}"
 COMPOSE="docker compose -f compose.sonar.yaml"
 DIR="sonarqube"
-PROJECT="todo"
-PROFILE="todo way"
 PARENT="Sonar way"
-GATE="todo gate"
 
 fail() {
     echo "$*" >&2
@@ -33,6 +30,12 @@ connect() {
     [ "$(status)" = "UP" ] || fail "SonarQube is not running. Start it with ./sonar up"
     command -v jq >/dev/null || fail "jq is needed (https://jqlang.org)"
     command -v xmllint >/dev/null || fail "xmllint is needed (part of libxml2)"
+    # The SonarQube project is named after the Maven artifactId (set by ./init-project from PROJECT_ID in .env), and so
+    # are its quality profile and gate, so projects sharing one server never clash.
+    PROJECT="$(xmllint --xpath "/*[local-name()='project']/*[local-name()='artifactId']/text()" pom.xml)"
+    [ -n "$PROJECT" ] || fail "No artifactId found in pom.xml"
+    PROFILE="$PROJECT way"
+    GATE="$PROJECT gate"
     TOKEN="${SONAR_TOKEN:-$(./mvnw -q help:evaluate -Dexpression=sonar.token -DforceStdout 2>/dev/null || true)}"
     [ -n "$TOKEN" ] && [ "$TOKEN" != "null" ] || fail "No token: set SONAR_TOKEN or sonar.token in ~/.m2/settings.xml"
 }

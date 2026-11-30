@@ -20,8 +20,9 @@ import org.springframework.context.annotation.Import;
  *
  * <ul>
  *   <li>End-to-end tests live in this package and only run in {@code ./mvnw verify}, after the normal tests
- *       (README.md). The test receives the port with {@code @LocalServerPort}; requests go to
- *       {@code http://localhost:<port>/todo-app/...} since the context path applies.</li>
+ *       (README.md). The test receives the port with {@code @LocalServerPort} and the context path with
+ *       {@code @Value("${server.servlet.context-path}")}: requests go to
+ *       {@code http://localhost:<port><context path>/...}.</li>
  *   <li>There is no rollback: the server handles each request on another thread, in its own transaction. Instead,
  *       {@link DatabaseCleanupExtension} empties the tables before each test.</li>
  *   <li>A test that also uses MockServer adds {@code @MockServerTest}, which resets MockServer before each test.</li>

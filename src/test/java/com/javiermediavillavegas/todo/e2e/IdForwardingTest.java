@@ -5,6 +5,7 @@ import com.javiermediavillavegas.todo.MockServerTest;
 import org.junit.jupiter.api.Test;
 import org.mockserver.model.HttpRequest;
 import org.mockserver.model.HttpResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.ResponseEntity;
@@ -31,11 +32,14 @@ class IdForwardingTest {
     @LocalServerPort
     private int port;
 
+    @Value("${server.servlet.context-path}")
+    private String contextPath;
+
     @Test
     void forwardsTheTraceAndTheRequestIdToExternalServices(MockServerConnection mockServer) {
         mockServer.client().when(HttpRequest.request("/downstream")).respond(HttpResponse.response("ok"));
 
-        ResponseEntity<Void> response = RestClient.create("http://localhost:" + port + "/todo-app")
+        ResponseEntity<Void> response = RestClient.create("http://localhost:" + port + contextPath)
                 .get().uri("/forwarding-test/call?target={target}", mockServer.baseUrl())
                 .header("traceparent", "00-" + INCOMING_TRACE_ID + "-" + INCOMING_SPAN_ID + "-01")
                 .retrieve().toBodilessEntity();

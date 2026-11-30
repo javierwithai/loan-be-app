@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.todo.e2e;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +19,19 @@ class ApplicationSmokeTest {
     @LocalServerPort
     private int port;
 
+    @Value("${server.servlet.context-path}")
+    private String contextPath;
+
+    @Value("${app.api-docs.title}")
+    private String apiTitle;
+
     @Test
     void servesTheApiDocumentationOverHttp() {
-        RestClient client = RestClient.create("http://localhost:" + port + "/todo-app");
+        RestClient client = RestClient.create("http://localhost:" + port + contextPath);
 
         ResponseEntity<String> response = client.get().uri("/v3/api-docs").retrieve().toEntity(String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).contains("\"title\":\"Todo App API\"");
+        assertThat(response.getBody()).contains("\"title\":\"" + apiTitle + "\"");
     }
 }

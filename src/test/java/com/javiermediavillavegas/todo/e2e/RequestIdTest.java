@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,9 @@ class RequestIdTest {
 
     @LocalServerPort
     private int port;
+
+    @Value("${server.servlet.context-path}")
+    private String contextPath;
 
     @Test
     void everyRequestGetsItsOwnRequestId() {
@@ -72,7 +76,7 @@ class RequestIdTest {
     }
 
     private RestClient client() {
-        return RestClient.create("http://localhost:" + port + "/todo-app");
+        return RestClient.create("http://localhost:" + port + contextPath);
     }
 
     /** Test-only endpoints. Imported only by this test. */

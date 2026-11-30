@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,6 +31,9 @@ class TracingTest {
 
     @LocalServerPort
     private int port;
+
+    @Value("${server.servlet.context-path}")
+    private String contextPath;
 
     @Test
     void continuesTheTraceOfAnIncomingTraceparent() {
@@ -60,7 +64,7 @@ class TracingTest {
     }
 
     private RestClient client() {
-        return RestClient.create("http://localhost:" + port + "/todo-app");
+        return RestClient.create("http://localhost:" + port + contextPath);
     }
 
     /** Test-only endpoint: logs a line and answers the current trace id. Imported only by this test. */

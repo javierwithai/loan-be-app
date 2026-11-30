@@ -30,10 +30,18 @@ public class TestcontainersConfiguration {
     /** Test-only migrations (e.g. the smoke table). Never part of the production schema. */
     static final String TEST_MIGRATIONS = "classpath:db/testmigration";
 
+    /**
+     * The timeouts stop a startup race from hanging the build: Docker Desktop's port forwarding can accept the
+     * driver's connection before MySQL is listening, and without a read timeout the driver then waits forever for
+     * MySQL's greeting. With them, such an attempt fails and TestContainers simply tries again until MySQL is ready.
+     * Test queries take milliseconds, far below 30 seconds.
+     */
     @Bean
     @ServiceConnection
     MySQLContainer mysqlContainer() {
-        return new MySQLContainer(MYSQL_IMAGE);
+        return new MySQLContainer(MYSQL_IMAGE)
+                .withUrlParam("connectTimeout", "10000")
+                .withUrlParam("socketTimeout", "30000");
     }
 
     /**

@@ -112,6 +112,7 @@ class ApiExceptionHandlerTest {
 
         @PostMapping("/body")
         void body(@RequestBody Body body) {
+            // Empty on purpose: only Spring's binding of the JSON body is under test.
         }
 
         record Body(String name) {

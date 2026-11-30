@@ -48,10 +48,8 @@ DOMAIN
   MODELS
   * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK types and
     JDK annotations are allowed here. No Spring, JPA, Jackson or any other framework.
-  * An invalid model can never exist, wherever it is created from (e.g. a user's name and surname cannot be blank):
-    * A model's constructors are private. The only way to create one is its creation method (e.g.
-      User.create(name, surname)), which first calls the model's validator (see VALIDATORS) and only then builds it.
-    * Models contain no validation logic themselves: their creation method only calls their validator.
+  * Models contain no validation logic and do not depend on validators: the services validate the values (see
+    VALIDATORS) before creating a model.
 
   VALIDATORS
   * One validator per model, in domain/validators (e.g. UserValidator). It holds every rule about that model's values
@@ -59,6 +57,9 @@ DOMAIN
   * It checks every value and reports all the problems at once: it throws a single domain exception listing them in
     domain terms (which property, what is wrong).
   * It only needs the values it receives: no dependencies, no repositories.
+  * A service always calls the model's validator before creating the model (e.g. UserValidator.validate(name,
+    surname), then new User(...)). That is what makes the rules hold wherever the domain is called from: every service
+    that creates a model validates it first.
   * Rules that need more than the values themselves (uniqueness, current state, permissions) are checked by the
     services, which can use OUT ports (see AUTHORIZATION for permissions).
   

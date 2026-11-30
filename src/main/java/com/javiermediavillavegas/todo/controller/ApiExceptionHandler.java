@@ -126,7 +126,10 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return Optional.empty();
     }
 
-    /** The field as the client wrote it in the JSON, e.g. "title" or "items[0].quantity". */
+    /**
+     * The field as the client wrote it in the JSON, e.g. "title" or "items[0].quantity". Jackson gives every step of the
+     * path either a property name or, inside an array, an index.
+     */
     private static String jsonPath(List<JacksonException.Reference> references) {
         StringBuilder path = new StringBuilder();
         for (JacksonException.Reference reference : references) {
@@ -135,7 +138,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     path.append('.');
                 }
                 path.append(reference.getPropertyName());
-            } else if (reference.getIndex() >= 0) {
+            } else {
                 path.append('[').append(reference.getIndex()).append(']');
             }
         }

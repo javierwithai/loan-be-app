@@ -73,7 +73,8 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
 42. Add the sonar-maven-plugin and run the first analysis with the layer command.
 43. Baseline review: go through the findings one rule at a time; rules change only with permission. Quality gate with
     "Coverage on New Code" = 100%.
-44. Export the quality profile and the quality gate conditions to sonar/, with a restore script, and commit them.
+44. Export the quality profile, quality gate and won't-fix decisions to sonarqube/ with `./sonar export`, add
+    `./sonar restore` to recreate them on a fresh server, and commit them.
 
 ## Later
 * Mutation testing (PIT): checks that tests fail when the code is changed on purpose, i.e. that coverage is meaningful.

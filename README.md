@@ -52,7 +52,8 @@ and stop it (an agent finishing a layer starts it if it is not running, and says
 * Token for the analysis: in SonarQube, My Account -> Security -> generate a token, and export it as `SONAR_TOKEN`.
   It is a secret: never commit it.
 * Analysis, at the end of every layer: `./mvnw test jacoco:report sonar:sonar`
-* Restore the rules and the quality gate on a fresh server: `sonar/restore.sh` (see `sonar/`).
+* Rules, quality gate and won't-fix decisions are exported to `sonarqube/` (`./sonar export`) and restored on a fresh
+  server with `./sonar restore`. See `sonarqube/README.md`.
 * IDE (optional): install SonarQube for IDE in IntelliJ, add a connection to http://localhost:9000 with a token and
   bind this project (connected mode). Issues then show up while you type.
 

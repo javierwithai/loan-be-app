@@ -51,8 +51,8 @@ Before merging a feature branch into main:
 * All the tests we already had in place pass.
 * The full build (./mvnw verify), end-to-end tests included, passes.
 * The SonarQube quality gate passes.
-* Whenever a SonarQube rule or quality gate changes (with permission), its export in sonar/ is updated in the same
-  change.
+* Whenever a SonarQube rule, quality gate or won't-fix decision changes (with permission), its export in sonarqube/
+  is updated in the same change (./sonar export).
 * New tests that test the feature have been added (see the TESTS section in docs/ARCHITECTURE.md).
 * Docs are updated if any decision changed.
 

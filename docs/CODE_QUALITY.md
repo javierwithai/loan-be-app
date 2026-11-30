@@ -32,7 +32,9 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   assertTrue(...), so a failure shows the actual value.
 
 # CODE QUALITY STANDARDS
-* The active SonarQube rules are the ones in the committed quality profile export (sonar/). Code follows them.
+* Code follows the active SonarQube rules. They are checked by the analysis run before finishing every layer
+  (WAY_OF_WORKING.md), not read up front. A rule is looked up in SonarQube when needed;
+  sonarqube/quality-profile.xml is the exact backup of the active ones.
 * Eliminate duplication ruthlessly: we favor code that can be reused. Favor generality and parameterization over
   copy/paste with different values.
 * Express intent clearly through naming and structure

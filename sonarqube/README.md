@@ -7,7 +7,7 @@ by hand. Changing a rule, the quality gate or a won't-fix decision needs permiss
 
 | File | Content |
 |------|---------|
-| `quality-profile.xml` | Backup of the `todo way` quality profile: every active rule and its parameters. The rules code follows. |
+| `quality-profile.xml` | Backup of the `todo way` quality profile: every active rule and its parameters. Exact and restorable; rules appear by key (look one up in SonarQube when needed). |
 | `deactivated-rules.txt` | The rules of `Sonar way` that `todo way` deactivates. Used by `./sonar restore`. |
 | `quality-gate.json` | The conditions of the `todo gate` quality gate. Used by `./sonar restore`. |
 | `wontfix.json` | Issues marked as won't fix, with their reason. Used by `./sonar restore`. |

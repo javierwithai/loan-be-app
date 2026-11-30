@@ -34,8 +34,11 @@ CONTROLLERS
   create an HTTP response and send it.
 * dto inside controller allow us to read what is coming from the outside.
 * adapter inside controller converts dto -> model and model -> dto.
-* validator inside controller holds the validation components that check the shape of the incoming request (dto),
-  before the adapter converts it to a model.
+* validator inside controller holds the validation components that check the request can be read: the required
+  fields, headers and parameters are present (wrong types and unreadable bodies are already detected by Spring). It
+  runs before the adapter converts the request to a model.
+* Every rule about the values themselves (not blank, lengths, formats, uniqueness...) belongs to the domain (see
+  DOMAIN), so it holds wherever the domain is called from (an HTTP request, a message, a scheduled job...).
 * A single @RestControllerAdvice in the controller package maps exceptions (validation failures and domain exceptions)
   to HTTP responses.
 
@@ -43,6 +46,13 @@ DOMAIN
   MODELS
   * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK types and
     JDK annotations are allowed here. No Spring, JPA, Jackson or any other framework.
+  * Models enforce the rules about their own values (e.g. a user's name and surname cannot be blank), so an invalid
+    model can never exist, wherever it is created from.
+  * They check every value and report all the problems at once, in domain terms (which property, what is wrong), with
+    a domain exception. That is why a model is created through a method that validates all its values first (e.g.
+    User.create(name, surname)) rather than a constructor that stops at the first problem.
+  * Rules that need more than the values themselves (uniqueness, current state, permissions) are checked by the
+    services.
   
   SERVICES
   * Services are at the core of that architecture and they implement the business logic of the app. No other component
@@ -223,8 +233,7 @@ AUTHORIZATION
 * Requesting user
   * The user performing the request comes in the Requesting-User-Id header, filled in by the gateway.
   * If the header is missing or not a valid id, the request is rejected with 400 VALIDATION_FAILED: presence and type
-    are checked by Spring and converted by the advice; any other check on its value is done by the controller's
-    validator.
+    are checked by Spring and converted by the advice; any other rule about its value belongs to the domain.
   * The controller passes the id to the service inside the IN port's input object.
 * Target user
   * The {userId} in the path is the user being acted on.
@@ -254,7 +263,15 @@ ERRORS
       path variable, or a header such as Requesting-User-Id), or <body> for the request body as a whole.
     * "code": from an enum (e.g. REQUIRED, INVALID, MALFORMED).
     * "message": for humans.
-  * Validators throw a ValidationException (controller/validator) with that list.
+  * Two sources produce them, in the same format:
+    * The controller, for a request that cannot be read: its validators (a missing field, header or parameter) throw a
+      ValidationException (controller/validator) with that list, and Spring detects wrong types and unreadable
+      bodies.
+    * The domain, for a value that breaks a business rule (e.g. a blank name): a domain exception lists the problems
+      in domain terms, and the advice maps it to VALIDATION_FAILED, translating each property to the field name the
+      client sent.
+  * Each layer reports all its own problems at once. A request with problems of both kinds gets the controller's
+    first: a client that sends a missing name and a blank surname learns about the surname on the next attempt.
 * Who knows what
   * Domain exceptions carry business information (e.g. the limit, the user id) but no HTTP information.
   * ProblemCode lives in the controller package. The single @RestControllerAdvice maps each exception to a code and

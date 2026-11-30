@@ -25,6 +25,9 @@ This is going to be a Backend service.
 
 * Validation and errors
   * Input is validated by our own validation components, not Bean Validation annotations.
+  * Reading the request (missing fields, headers or parameters) is checked in the controller; every rule about the
+    values (not blank, lengths, formats...) in the domain, so it holds wherever the domain is called from (see
+    ARCHITECTURE.md).
   * Presence and type (missing required values, wrong types, unreadable body) are checked by Spring and converted to
     the same failure format (see ERRORS in ARCHITECTURE.md).
   * When validation fails, those components produce our own custom failure responses, in the Problem Details format

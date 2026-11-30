@@ -76,8 +76,10 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   * End-to-end tests (see TESTS in ARCHITECTURE.md)
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
   quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included).
-  Only then do we start the next one. A layer can have one or
-  several commits, depending on whether its changes belong semantically to different commits.
+  Only then do we start the next one. A layer can have one or several commits, depending on whether its changes belong
+  semantically to different commits.
+  * The analysis (SonarQube and JaCoCo) is always run before a layer is finished. If SonarQube is not running, the
+    agent starts it (./sonar up) and says so. Stopping it is left to the developer.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
 * End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs

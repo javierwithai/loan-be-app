@@ -41,7 +41,7 @@ Stop the database with `docker compose stop` (keeps the data) or `docker compose
 
 ## Code quality (SonarQube)
 SonarQube runs locally in its own Compose project (compose.sonar.yaml), separate from the app's database. You start
-and stop it:
+and stop it (an agent finishing a layer starts it if it is not running, and says so):
 ```
 ./sonar up       # starts it and waits until it is ready: http://localhost:9000
 ./sonar down     # stops it (its data is kept in named volumes)

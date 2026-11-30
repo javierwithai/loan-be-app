@@ -11,8 +11,8 @@ BRANCHES
   For example: TODO-12_add-due-date
   * Branch names cannot contain spaces.
   * <keyword> is PROJECT_ID in .env. If it is not provided, ask for it before doing anything.
-  * <number> will be per feature. It will be given in the spec of the feature. Before implementing anything, check
-    that it is present. If it is not, stop and ask for it.
+  * <number> is per ticket (a feature or technical work). It is part of the ticket's folder name in specs/ (see
+    TICKETS). Before implementing anything, check that the folder and its number exist. If not, stop and ask for them.
 
 COMMITS
 * The subject of the commit message must be like
@@ -61,11 +61,22 @@ HOW WE COLLABORATE
 * No code is written until it is explicitly requested.
 * When a document is reviewed, suggestions are discussed one at a time. Then, a summary is made. Only after the
   summary is approved, the results are written back to the document, keeping the original wording where possible.
-  * In reviews, functional topics (SPEC.md) and technical topics (STACK.md, ARCHITECTURE.md) are kept separate.
+  * In reviews, functional topics (the ticket's spec.md) and technical topics (STACK.md, ARCHITECTURE.md) are kept
+    separate.
 * When a decision is stated directly (not as a review of suggestions), it is written straight into the docs, without
   the review cycle. Any choice that had to be made while writing it (e.g. where something goes) and any contradiction
   with the existing text are pointed out instead of being resolved silently.
 * Agreed decisions are recorded in the docs folder.
+
+TICKETS
+* Every piece of work (a feature or technical work) is a ticket, with its own folder in specs/, named exactly like its
+  branch: specs/<keyword>-<number>_<short-description>/ (e.g. specs/TODO_APP-12_add-due-date/). It contains:
+  * spec.md: what it does, its acceptance criteria, what is out of scope, and examples (concrete inputs and the
+    expected result, e.g. a request and its response).
+  * design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
+  * tasks.md: the numbered tasks to implement it, done one at a time and in order.
+* spec.md, design.md and tasks.md are written and agreed before the implementation starts.
+* template_init_spec/ is not a ticket: it is the record of how this project's template was built.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
 * Usually, new features need to add files and code in different layers of the app. We will go layer by layer always.

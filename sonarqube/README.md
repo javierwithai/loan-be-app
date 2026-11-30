@@ -32,7 +32,7 @@ SonarQube updates. These are its only deviations.
 ### Deactivated rules
 | Rule | Why |
 |------|-----|
-| `java:S4032` Packages containing only package-info.java should be removed | `docs/ARCHITECTURE.md` creates the packages ahead of their code (`dev_specs/init_plan.md`, step 11), each documented by its `package-info.java`. |
+| `java:S4032` Packages containing only package-info.java should be removed | `docs/ARCHITECTURE.md` creates the packages ahead of their code (`template_init_spec/init_plan.md`, step 11), each documented by its `package-info.java`. |
 | `java:S1135` Track uses of "TODO" tags | `docs/CODE_QUALITY.md` already governs TODOs: they must reference where the work is tracked, and this rule flags every TODO, even a correct one. It also gave false positives on the original project's name ("todo"). |
 | `java:S1948` Fields in a "Serializable" class should be transient or serializable | The app never uses Java serialization; exceptions are `Serializable` only because `Throwable` is (step 34). |
 

@@ -238,7 +238,7 @@ AUTHORIZATION
       create a new component with the authorization rules and inject it into the service. This component lives in
       domain/authorization.
     * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
-      feature's spec and the permission data is obtained through OUT ports.
+      ticket's spec.md and the permission data is obtained through OUT ports.
 
 ERRORS
 * Format

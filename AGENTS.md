@@ -15,21 +15,21 @@ what to read and when. Do not duplicate their content here.
 3. Read `docs/CODE_QUALITY.md` and follow it. Above everything else, its GOLDEN
    RULE: never change an existing test without asking for permission first.
 
-## Before implementing a feature
-- Check that the feature's spec includes its number. If it does not, stop and
-  ask for it.
+## Before implementing a ticket
+- Find the ticket's folder in `specs/` (named like its branch, with its number):
+  `spec.md`, `design.md` and `tasks.md`. If it is missing or has no number, stop
+  and ask for it. Follow `tasks.md` one task at a time.
 - Read the docs relevant to the task:
-  - `docs/SPEC.md`: what the app does (functionality).
   - `docs/STACK.md`: technologies and tools.
   - `docs/ARCHITECTURE.md`: package structure, layering, dependency rules,
     authorization, routes, documentation and testing rules. Read it before
     writing any code.
 - How to build, run and test the project: `README.md`.
 
-## Before continuing planned technical work
-- `dev_specs/` holds the plans for technical work that is not a feature, e.g.
-  `dev_specs/init_plan.md` (the project skeleton, done step by step). Check the
-  plan and its next step before continuing that work.
+## About template_init_spec/
+- `template_init_spec/init_plan.md` is the record of how this project's template
+  was built, step by step. It is not where new work goes: every new piece of
+  work, a feature or technical, is a ticket in `specs/` (docs/WAY_OF_WORKING.md).
 
 ## When a decision changes
 Record it in the matching doc in `docs/`, keeping the existing wording where

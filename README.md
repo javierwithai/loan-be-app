@@ -1,7 +1,11 @@
 # todo
 
-Backend service for a todo app. What it does is in `docs/SPEC.md`, the technologies in `docs/STACK.md`, and the
-structure and rules in `docs/ARCHITECTURE.md`.
+A backend service that helps people remember things to do. Users register, then create their tasks, list them, look
+one up and mark it as completed; each user only sees their own tasks. It is a REST API behind a gateway that
+authenticates users.
+
+The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHITECTURE.md`, and how we work in
+`docs/WAY_OF_WORKING.md`. Each piece of work is a ticket in `specs/`.
 
 ## Starting a new project from this template
 This project doubles as a template. Its identity (id, Maven groupId, context path, API title) lives in `.env`, and
@@ -11,7 +15,7 @@ every place that needs it reads it from there or from Maven's artifactId.
 3. Run `./init-project` once. It applies what cannot be a variable: the Maven groupId and artifactId in `pom.xml`, and
    the root Java package (folders, `package`/`import` lines and `springdoc.packages-to-scan`). Running it again
    changes nothing.
-4. Replace `docs/SPEC.md` with the new project's functional spec.
+4. Rewrite the description at the top of this README: what the new service is and why it exists.
 5. Run `./mvnw verify`.
 6. With SonarQube running (`./sonar up`): `./sonar restore`, run the analysis, then `./sonar restore` again (see
    "Code quality" below).

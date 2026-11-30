@@ -75,6 +75,12 @@ TICKETS
     expected result, e.g. a request and its response).
   * design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
   * tasks.md: the numbered tasks to implement it, done one at a time and in order.
+    * Each task starts with a mark of its state, before its number:
+      * []1. Add the user model -> not started
+      * [IN PROGRESS]1. Add the user model -> in progress
+      * [x]1. Add the user model -> finished
+    * The mark is updated as the work goes: [IN PROGRESS] when the task starts, [x] when it is finished, in the same
+      commit as the task's last change.
 * spec.md, design.md and tasks.md are written and agreed before the implementation starts.
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
 

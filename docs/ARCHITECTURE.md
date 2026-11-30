@@ -15,6 +15,8 @@ APP STRUCTURE
       * outports (interface definition)
     * authorization
       within this package go the components with the authorization rules that are injected into the services.
+    * validators
+      within this package go the validators: the rules about the models' values, one validator per model.
   * configuration
   * repository
     * repository A
@@ -46,13 +48,19 @@ DOMAIN
   MODELS
   * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK types and
     JDK annotations are allowed here. No Spring, JPA, Jackson or any other framework.
-  * Models enforce the rules about their own values (e.g. a user's name and surname cannot be blank), so an invalid
-    model can never exist, wherever it is created from.
-  * They check every value and report all the problems at once, in domain terms (which property, what is wrong), with
-    a domain exception. That is why a model is created through a method that validates all its values first (e.g.
-    User.create(name, surname)) rather than a constructor that stops at the first problem.
+  * An invalid model can never exist, wherever it is created from (e.g. a user's name and surname cannot be blank):
+    * A model's constructors are private. The only way to create one is its creation method (e.g.
+      User.create(name, surname)), which first calls the model's validator (see VALIDATORS) and only then builds it.
+    * Models contain no validation logic themselves: their creation method only calls their validator.
+
+  VALIDATORS
+  * One validator per model, in domain/validators (e.g. UserValidator). It holds every rule about that model's values
+    (not blank, lengths, formats...), so validation logic is never spread across the domain.
+  * It checks every value and reports all the problems at once: it throws a single domain exception listing them in
+    domain terms (which property, what is wrong).
+  * It only needs the values it receives: no dependencies, no repositories.
   * Rules that need more than the values themselves (uniqueness, current state, permissions) are checked by the
-    services.
+    services, which can use OUT ports (see AUTHORIZATION for permissions).
   
   SERVICES
   * Services are at the core of that architecture and they implement the business logic of the app. No other component

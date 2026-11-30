@@ -26,6 +26,18 @@
         <mockserver.version>9.4.0</mockserver.version>
         <!-- Not managed by Spring Boot. -->
         <jacoco.version>0.8.16</jacoco.version>
+        <!-- Not managed by Spring Boot. -->
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+        <!-- SonarQube analysis (README.md, "Code quality"): ./mvnw test jacoco:report sonar:sonar, with SonarQube
+             running (./sonar up). The token is never here: it comes from sonar.token in the developer's
+             ~/.m2/settings.xml. The report path is explicit so only the normal tests' coverage is read (SonarQube's
+             default list would also pick up an end-to-end report). -->
+        <sonar.host.url>http://localhost:9000</sonar.host.url>
+        <sonar.projectKey>todo</sonar.projectKey>
+        <sonar.projectName>todo</sonar.projectName>
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- Same exclusion as JaCoCo's: a file missing from the coverage report would count as 0% covered. -->
+        <sonar.coverage.exclusions>**/TodoApplication.java</sonar.coverage.exclusions>
         <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
         <skipUTs>false</skipUTs>
     </properties>
@@ -192,6 +204,13 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- SonarQube analysis. Not bound to any phase: run explicitly with sonar:sonar (see the properties above).
+                 Declared here to pin its version and so the "sonar" prefix resolves. -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>${sonar-maven-plugin.version}</version>
             </plugin>
             <!-- End-to-end tests: only the e2e package. They run in ./mvnw verify, after the normal tests and the
                  packaging, so only when everything before them passed. Spring Boot's parent sets up the goals. -->

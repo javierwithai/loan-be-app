@@ -13,7 +13,9 @@ cd "$(dirname "$0")"
 URL="${SONAR_URL:-http://localhost:9000}"
 COMPOSE="docker compose -f compose.sonar.yaml"
 DIR="sonarqube"
-PARENT="Sonar way"
+# SonarQube split its built-in Java "Sonar way" into tiers: "Sonar way comprehensive" is the old "Sonar way".
+# Its 608 rules are the base this project's profile extends.
+PARENT="Sonar way comprehensive"
 
 fail() {
     echo "$*" >&2

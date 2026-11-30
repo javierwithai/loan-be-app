@@ -1,5 +1,5 @@
 {
-  "name": "todo gate",
+  "name": "todo-app gate",
   "conditions": [
     {
       "metric": "new_coverage",

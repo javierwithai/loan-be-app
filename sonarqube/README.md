@@ -11,7 +11,7 @@ by hand. Changing a rule, the quality gate or a won't-fix decision needs permiss
 | File | Content |
 |------|---------|
 | `quality-profile.xml` | Backup of the `<name> way` quality profile: every active rule and its parameters. Exact and restorable; rules appear by key (look one up in SonarQube when needed). |
-| `deactivated-rules.txt` | The rules of `Sonar way` that `<name> way` deactivates. Used by `./sonar restore`. |
+| `deactivated-rules.txt` | The rules of `Sonar way comprehensive` that `<name> way` deactivates. Used by `./sonar restore`. |
 | `quality-gate.json` | The conditions of the `<name> gate` quality gate. Used by `./sonar restore`. |
 | `wontfix.json` | Issues marked as won't fix, with their reason. Used by `./sonar restore`. |
 
@@ -19,14 +19,15 @@ by hand. Changing a rule, the quality gate or a won't-fix decision needs permiss
 Both need SonarQube running (`./sonar up`) and the token (`sonar.token` in `~/.m2/settings.xml`, or `SONAR_TOKEN`).
 * `./sonar export`: writes the four files above from the server. Run it after any (permitted) change made in
   SonarQube, and commit the result with the change.
-* `./sonar restore`: recreates the project, the `<name> way` profile (extending `Sonar way`, with the deactivations) and
-  the `<name> gate` quality gate, and assigns them to the project. A profile or gate that already exists is left as it
-  is. Won't-fix decisions need the issues to exist, so on a fresh server: `./sonar restore`, run the analysis
-  (`./mvnw test jacoco:report sonar:sonar`), then `./sonar restore` again.
+* `./sonar restore`: recreates the project, the `<name> way` profile (extending `Sonar way comprehensive`, with the
+  deactivations) and the `<name> gate` quality gate, and assigns them to the project. A profile or gate that already
+  exists is left as it is. Won't-fix decisions need the issues to exist, so on a fresh server: `./sonar restore`, run
+  the analysis (`./mvnw test jacoco:report sonar:sonar`), then `./sonar restore` again.
 
 ## Decisions
-`<name> way` extends `Sonar way` (SonarSource's default) instead of copying it, so it keeps the rule improvements that
-come with SonarQube updates. These are its only deviations.
+`<name> way` extends `Sonar way comprehensive` (SonarSource's most complete built-in profile; it was called `Sonar way`
+until SonarQube split it into tiers) instead of copying it, so it keeps the rule improvements that come with
+SonarQube updates. These are its only deviations.
 
 ### Deactivated rules
 | Rule | Why |

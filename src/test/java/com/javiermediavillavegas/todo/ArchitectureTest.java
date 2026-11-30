@@ -19,7 +19,8 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
  */
 class ArchitectureTest {
 
-    private static final String ROOT = "com.javiermediavillavegas.todo";
+    // The root package, taken from the main class so it follows when ./init-project moves the package.
+    private static final String ROOT = Application.class.getPackageName();
 
     private static final JavaClasses CLASSES = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)

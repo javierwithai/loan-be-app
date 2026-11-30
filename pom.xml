@@ -37,7 +37,7 @@
         <sonar.projectName>todo</sonar.projectName>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <!-- Same exclusion as JaCoCo's: a file missing from the coverage report would count as 0% covered. -->
-        <sonar.coverage.exclusions>**/TodoApplication.java</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/Application.java</sonar.coverage.exclusions>
         <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
         <skipUTs>false</skipUTs>
     </properties>
@@ -203,7 +203,7 @@
                 <configuration>
                     <excludes>
                         <!-- Its main method is never run by tests: they start the app through Spring. -->
-                        <exclude>com/javiermediavillavegas/todo/TodoApplication.class</exclude>
+                        <exclude>com/javiermediavillavegas/todo/Application.class</exclude>
                     </excludes>
                 </configuration>
                 <executions>

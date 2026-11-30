@@ -12,10 +12,10 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>Example:
  * <pre>{@code
- * @ConfigurationProperties("todo.tasks")
+ * @ConfigurationProperties("app.tasks")
  * public record TaskProperties(int maxTitleLength) {}
  * }</pre>
- * bound from {@code todo.tasks.max-title-length=100}.
+ * bound from {@code app.tasks.max-title-length=100}.
  */
 @Configuration(proxyBeanMethods = false)
 @ConfigurationPropertiesScan

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
  * shared TestContainers MySQL, not the local Compose one.
  */
 @DatabaseTest
-class TodoApplicationTests {
+class ApplicationTests {
 
     @Test
     void contextLoads() {

@@ -12,7 +12,7 @@
 
     <!-- groupId and artifactId are set by ./init-project from .env (Maven does not allow variables in them). -->
     <groupId>com.javiermediavillavegas</groupId>
-    <artifactId>todo</artifactId>
+    <artifactId>todo-app</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>${project.artifactId}</name>
 

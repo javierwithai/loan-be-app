@@ -10,11 +10,11 @@
         <relativePath/>
     </parent>
 
+    <!-- groupId and artifactId are set by ./init-project from .env (Maven does not allow variables in them). -->
     <groupId>com.javiermediavillavegas</groupId>
-    <artifactId>todo</artifactId>
+    <artifactId>todo-app</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>todo</name>
-    <description>Backend service for a todo app</description>
+    <name>${project.artifactId}</name>
 
     <properties>
         <!-- Spring Boot uses java.version to set maven.compiler.release: we build on JDK 27 but target Java 25. -->
@@ -28,16 +28,18 @@
         <jacoco.version>0.8.16</jacoco.version>
         <!-- Not managed by Spring Boot. -->
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+        <!-- Not managed by Spring Boot. -->
+        <properties-maven-plugin.version>1.4.0</properties-maven-plugin.version>
         <!-- SonarQube analysis (README.md, "Code quality"): ./mvnw test jacoco:report sonar:sonar, with SonarQube
              running (./sonar up). The token is never here: it comes from sonar.token in the developer's
              ~/.m2/settings.xml. The report path is explicit so only the normal tests' coverage is read (SonarQube's
              default list would also pick up an end-to-end report). -->
         <sonar.host.url>http://localhost:9000</sonar.host.url>
-        <sonar.projectKey>todo</sonar.projectKey>
-        <sonar.projectName>todo</sonar.projectName>
+        <sonar.projectKey>${project.artifactId}</sonar.projectKey>
+        <sonar.projectName>${project.artifactId}</sonar.projectName>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <!-- Same exclusion as JaCoCo's: a file missing from the coverage report would count as 0% covered. -->
-        <sonar.coverage.exclusions>**/TodoApplication.java</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/Application.java</sonar.coverage.exclusions>
         <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
         <skipUTs>false</skipUTs>
     </properties>
@@ -153,6 +155,27 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- Loads the project identity from .env at the start of every build, so application.properties can
+                 use @PROJECT_CONTEXT_PATH@, @PROJECT_TITLE@ and @PROJECT_DESCRIPTION@ (README.md, "Starting a new
+                 project from this template"). -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>properties-maven-plugin</artifactId>
+                <version>${properties-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>read-project-properties</goal>
+                        </goals>
+                        <configuration>
+                            <files>
+                                <file>${project.basedir}/.env</file>
+                            </files>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- WAY_OF_WORKING.md (commit discipline): the build has no warnings. All compiler warnings are on and any
                  warning fails the build (main and test code). Only "processing" is off: it is about annotation
                  processors, which we don't write. -->
@@ -203,7 +226,7 @@
                 <configuration>
                     <excludes>
                         <!-- Its main method is never run by tests: they start the app through Spring. -->
-                        <exclude>com/javiermediavillavegas/todo/TodoApplication.class</exclude>
+                        <exclude>**/Application.class</exclude>
                     </excludes>
                 </configuration>
                 <executions>

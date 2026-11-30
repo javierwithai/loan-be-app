@@ -1,7 +1,7 @@
 [
   {
     "rule": "java:S2699",
-    "file": "src/test/java/com/javiermediavillavegas/todo/TodoApplicationTests.java",
+    "file": "src/test/java/com/javiermediavillavegas/todoapp/ApplicationTests.java",
     "reason": "Won't fix: contextLoads() has no assertion on purpose. It fails when the Spring application context cannot start (a bean that cannot be created, invalid configuration...), and that is the behaviour it checks. Decided in the SonarQube baseline review (init_plan.md, step 43)."
   }
 ]

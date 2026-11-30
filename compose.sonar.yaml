@@ -2,8 +2,9 @@
 # ./sonar up|down|status (a shortcut for docker compose -f compose.sonar.yaml up -d|down). Data is kept in the named
 # volumes.
 # Its own Compose project, so it never touches the app's database from compose.yaml (and neither sees the other's
-# containers as orphans). Needs about 2 GB of RAM while running. Local-only credentials.
-name: todo-sonar
+# containers as orphans). The name is fixed on purpose: every project made from this template uses this same server,
+# each as its own SonarQube project. Needs about 2 GB of RAM while running. Local-only credentials.
+name: sonarqube
 
 services:
   sonarqube:

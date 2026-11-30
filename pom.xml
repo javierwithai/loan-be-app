@@ -24,6 +24,8 @@
         <springdoc.version>3.2.1</springdoc.version>
         <!-- Not managed by Spring Boot. Must match the mockserver/mockserver image version used in the tests. -->
         <mockserver.version>9.4.0</mockserver.version>
+        <!-- Not managed by Spring Boot. -->
+        <jacoco.version>0.8.16</jacoco.version>
         <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
         <skipUTs>false</skipUTs>
     </properties>
@@ -161,7 +163,35 @@
                         <exclude>**/e2e/**</exclude>
                     </excludes>
                     <skip>${skipUTs}</skip>
+                    <!-- JaCoCo's agent, prepared below. Only the normal tests get it. -->
+                    <argLine>@{jacocoArgLine}</argLine>
                 </configuration>
+            </plugin>
+            <!-- Coverage (CODE_QUALITY.md, TESTS): measured with the normal tests only, so end-to-end tests cannot make
+                 up for missing layer tests. The agent goes into its own property (not the default "argLine", which
+                 Failsafe would also use) and only Surefire passes it on. The report is created on demand
+                 (./mvnw test jacoco:report), at target/site/jacoco. Its configuration changes only with permission. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <excludes>
+                        <!-- Its main method is never run by tests: they start the app through Spring. -->
+                        <exclude>com/javiermediavillavegas/todo/TodoApplication.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                        <configuration>
+                            <propertyName>jacocoArgLine</propertyName>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <!-- End-to-end tests: only the e2e package. They run in ./mvnw verify, after the normal tests and the
                  packaging, so only when everything before them passed. Spring Boot's parent sets up the goals. -->

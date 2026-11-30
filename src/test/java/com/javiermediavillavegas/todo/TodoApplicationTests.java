@@ -12,5 +12,6 @@ class TodoApplicationTests {
 
     @Test
     void contextLoads() {
+        // Empty on purpose: the test passes when the application context starts, and fails when it cannot.
     }
 }

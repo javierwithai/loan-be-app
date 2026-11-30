@@ -175,9 +175,22 @@
                         <exclude>**/e2e/**</exclude>
                     </excludes>
                     <skip>${skipUTs}</skip>
-                    <!-- JaCoCo's agent, prepared below. Only the normal tests get it. -->
-                    <argLine>@{jacocoArgLine}</argLine>
+                    <!-- JaCoCo's agent, prepared below: only the normal tests get it. Mockito's agent, loaded explicitly
+                         because newer JDKs stop allowing Mockito to attach itself at runtime. -->
+                    <argLine>@{jacocoArgLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
                 </configuration>
+            </plugin>
+            <!-- Sets ${org.mockito:mockito-core:jar} (the path of Mockito's jar) for the Mockito agent above. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <!-- Coverage (CODE_QUALITY.md, TESTS): measured with the normal tests only, so end-to-end tests cannot make
                  up for missing layer tests. The agent goes into its own property (not the default "argLine", which

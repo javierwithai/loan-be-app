@@ -14,10 +14,10 @@ public class ValidationException extends RuntimeException {
     private final List<FieldViolation> violations;
 
     public ValidationException(List<FieldViolation> violations) {
-        super("Invalid request: " + violations);
         if (violations.isEmpty()) {
             throw new IllegalArgumentException("A validation failure needs at least one violation");
         }
+        super("Invalid request: " + violations);
         this.violations = List.copyOf(violations);
     }
 

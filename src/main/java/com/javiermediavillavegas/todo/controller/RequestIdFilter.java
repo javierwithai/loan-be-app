@@ -1,6 +1,5 @@
 package com.javiermediavillavegas.todo.controller;
 
-import io.micrometer.tracing.BaggageInScope;
 import io.micrometer.tracing.Tracer;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -46,7 +45,7 @@ public class RequestIdFilter extends OncePerRequestFilter {
         request.setAttribute(ATTRIBUTE, requestId);
         response.setHeader(HEADER, requestId);
         // The baggage only has to be in scope while the rest of the chain handles the request; closing it ends that.
-        try (BaggageInScope _ = tracer.createBaggageInScope(HEADER, requestId)) {
+        try (var _ = tracer.createBaggageInScope(HEADER, requestId)) {
             chain.doFilter(request, response);
         }
     }

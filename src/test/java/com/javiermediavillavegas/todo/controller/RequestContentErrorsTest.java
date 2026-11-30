@@ -138,10 +138,12 @@ class RequestContentErrorsTest {
         void tasks(@RequestHeader("Requesting-User-Id") long requestingUserId,
                    @PathVariable long userId,
                    @RequestParam int page) {
+            // Empty on purpose: only Spring's binding of the header, path variable and parameter is under test.
         }
 
         @PostMapping("/orders")
         void orders(@RequestBody Order order) {
+            // Empty on purpose: only Spring's binding of the JSON body is under test.
         }
 
         record Order(String title, int count, List<Line> lines) {

@@ -21,7 +21,7 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
 * We aim at 100% real coverage: all the code tested in a meaningful way, lines and branches.
   * Enforced by the SonarQube quality gate ("Coverage on New Code" = 100%).
   * Measured with the normal tests only, so end-to-end tests cannot make up for missing layer tests.
-  * The only exclusion is TodoApplication (its main method is never run by tests).
+  * The only exclusion is Application (its main method is never run by tests).
 * Each test has three visible parts: given (set up the situation), when (the one action being tested) and then (check
   the result). A blank line between the parts is enough; comments are optional.
 * One behavior per test. A test can have several assertions, but all of them check the same behavior. If its name

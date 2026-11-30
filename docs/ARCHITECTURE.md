@@ -75,7 +75,7 @@ REPOSITORY
 * Repositories that call HTTP services use Spring's RestClient, built in the configuration package from Spring's
   auto-configured builder and passed to the repository through its constructor.
   * Building it from that builder is also what forwards the trace and request ids automatically (see TRACING).
-  * Each external service has its own property record: todo.clients.<service>.base-url, connect-timeout and
+  * Each external service has its own property record: app.clients.<service>.base-url, connect-timeout and
     read-timeout. Timeouts are required (no infinite default).
   * In tests, the base URL points at MockServer and the read timeout is short.
 * How HTTP failures (error responses, timeouts, unexpected bodies...) become domain errors is decided by each
@@ -132,7 +132,7 @@ TESTS
     with MockServer for external services. They check the response and, where relevant, the database.
   * They cover the happy path and the most important error. The detailed cases stay in the layer tests.
   * Why: the layer tests mock the layer below, so only these tests check that the layers fit together.
-  * They live in their own package (com.javiermediavillavegas.todo.e2e), separate from the other tests.
+  * They live in their own package (<root package>.e2e), separate from the other tests.
   * The other tests can be run without them, and they can be run without the other tests (see README.md).
   * They cannot roll back: the app handles each request in its own transaction. Instead, before each end-to-end test,
     everything it uses is cleaned: the database tables are emptied (except Flyway's schema history), MockServer is

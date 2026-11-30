@@ -3,6 +3,19 @@
 Backend service for a todo app. What it does is in `docs/SPEC.md`, the technologies in `docs/STACK.md`, and the
 structure and rules in `docs/ARCHITECTURE.md`.
 
+## Starting a new project from this template
+This project doubles as a template. Its identity (id, Maven groupId, context path, API title) lives in `.env`, and
+every place that needs it reads it from there or from Maven's artifactId.
+1. Copy the project. Optionally remove `.git` and run `git init`, to start with a fresh history.
+2. Edit `.env`. Each variable says what it changes and when it takes effect.
+3. Run `./init-project` once. It applies what cannot be a variable: the Maven groupId and artifactId in `pom.xml`, and
+   the root Java package (folders, `package`/`import` lines and `springdoc.packages-to-scan`). Running it again
+   changes nothing.
+4. Replace `docs/SPEC.md` with the new project's functional spec.
+5. Run `./mvnw verify`.
+6. With SonarQube running (`./sonar up`): `./sonar restore`, run the analysis, then `./sonar restore` again (see
+   "Code quality" below).
+
 ## Prerequisites
 * A JDK 25 or newer (the code is compiled for Java 25).
 * Docker, running. It is used for the local database and by the tests (through TestContainers, see Test).
@@ -22,6 +35,8 @@ structure and rules in `docs/ARCHITECTURE.md`.
    * Swagger UI: http://localhost:8080/todo-app/swagger-ui.html
    * OpenAPI spec: http://localhost:8080/todo-app/v3/api-docs
 
+   (`/todo-app` is `PROJECT_CONTEXT_PATH` in `.env`.)
+
 Stop the database with `docker compose stop` (keeps the data) or `docker compose down -v` (deletes the data).
 
 ## Test
@@ -31,8 +46,8 @@ Stop the database with `docker compose stop` (keeps the data) or `docker compose
 | End-to-end tests only | `./mvnw verify -DskipUTs` |
 | Everything (normal tests first, end-to-end tests last) | `./mvnw verify` |
 
-* End-to-end tests live in `src/test/java/.../todo/e2e` and only run in `./mvnw verify`, after the normal tests
-  passed.
+* End-to-end tests live in the `e2e` package under the root package and only run in `./mvnw verify`, after the
+  normal tests passed.
 * Docker must be running because the tests use TestContainers: it starts a MySQL container for the test run by
   itself and removes it afterwards. You don't have to start any container to run the tests.
 * Database tests use that container, never the local database, which does not need to be running.
@@ -40,17 +55,21 @@ Stop the database with `docker compose stop` (keeps the data) or `docker compose
 * `ArchitectureTest` fails the build when a rule from `docs/ARCHITECTURE.md` is broken.
 
 ## Code quality (SonarQube)
-SonarQube runs locally in its own Compose project (compose.sonar.yaml), separate from the app's database. You start
-and stop it (an agent finishing a layer starts it if it is not running, and says so):
+SonarQube runs locally in its own Compose project, "sonarqube" (compose.sonar.yaml), separate from the app's database.
+Every project made from this template uses that same server, each as its own SonarQube project (keyed by the
+technical name derived from `PROJECT_ID`, which must therefore be unique). You start and stop it (an agent finishing a
+layer starts it if it is not running, and says so):
 ```
 ./sonar up       # starts it and waits until it is ready: http://localhost:9000
-./sonar down     # stops it (its data is kept in named volumes)
+./sonar down     # stops it for every project (its data is kept in named volumes)
 ./sonar status   # tells whether it is running and ready
 ```
 * It needs about 2 GB of RAM while running: give Docker Desktop enough memory.
 * First login: admin / admin (SonarQube asks you to change the password).
-* Token for the analysis: in SonarQube, My Account -> Security -> generate a token, and export it as `SONAR_TOKEN`.
-  It is a secret: never commit it.
+* Token for the analysis: in SonarQube, My Account -> Security -> generate a token, and put it in `sonar.token` in
+  `~/.m2/settings.xml` (or export it as `SONAR_TOKEN`). It is a secret: never commit it.
+* The SonarQube version in `compose.sonar.yaml` is shared too: upgrading it in one project upgrades the server for
+  all of them, so keep it the same in every copy.
 * Analysis, at the end of every layer: `./mvnw test jacoco:report sonar:sonar`
 * Rules, quality gate and won't-fix decisions are exported to `sonarqube/` (`./sonar export`) and restored on a fresh
   server with `./sonar restore`. See `sonarqube/README.md`.
@@ -58,5 +77,5 @@ and stop it (an agent finishing a layer starts it if it is not running, and says
   bind this project (connected mode). Issues then show up while you type.
 
 ## Profiles
-* `local` (default): the developer's machine, with the MySQL from `compose.yaml`.
+* `local` (default): the developer's machine, with the MySQL from `compose.yaml` (database, user and password: `app`).
 * `prod`: API docs and Swagger UI are disabled. The datasource must be provided by the environment.

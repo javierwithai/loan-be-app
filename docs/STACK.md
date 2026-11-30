@@ -46,7 +46,8 @@ This is going to be a Backend service.
 * Tracing: Micrometer Tracing with the OpenTelemetry bridge, using W3C Trace Context (the traceparent header). Traces
   are not sent to any tracing backend for now: only the ids and their propagation are needed.
 * Code quality: SonarQube (Community Build) as a local server with PostgreSQL, in compose.sonar.yaml (its own Compose
-  project, todo-sonar), started and stopped by the developer. Analysis through the sonar-maven-plugin.
+  project, "sonarqube", shared by every project made from this template), started and stopped by the developer.
+  Analysis through the sonar-maven-plugin.
   * Coverage: JaCoCo.
   * Optional: SonarQube for IDE (IntelliJ), in connected mode with the local server.
 

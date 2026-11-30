@@ -75,6 +75,11 @@ with tests. The final proof is a test that saves an entity to a real MySQL datab
     "Coverage on New Code" = 100%.
 44. Export the quality profile, quality gate and won't-fix decisions to sonarqube/ with `./sonar export`, add
     `./sonar restore` to recreate them on a fresh server, and commit them.
+45. Make the project a template: its identity in .env (PROJECT_ID, PROJECT_GROUP_ID, PROJECT_CONTEXT_PATH,
+    PROJECT_TITLE, PROJECT_DESCRIPTION), read by Maven, Compose and ./sonar; ./init-project for what cannot be a
+    variable (groupId, artifactId, root Java package). TodoApplication becomes Application, the property prefix
+    todo. becomes app., the local database is "app" and the SonarQube Compose project "sonarqube" (shared by every
+    project made from the template). Applied to this project: technical name todo-app, package ...todoapp.
 
 ## Later
 * Mutation testing (PIT): checks that tests fail when the code is changed on purpose, i.e. that coverage is meaningful.

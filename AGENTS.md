@@ -10,8 +10,8 @@ what to read and when. Do not duplicate their content here.
    - We work incrementally. Do not write code until it is explicitly requested.
    - Reviews: discuss suggestions one at a time, then summarize, and only write
      to the docs after the summary is approved.
-2. Check `docs/PROJECT_NAME.md` for the keyword used in branch names and commit
-   subjects. If it is missing, ask for it before doing anything.
+2. Check `PROJECT_ID` in `.env`: the keyword used in branch names and commit subjects.
+   If it is missing, ask for it before doing anything.
 3. Read `docs/CODE_QUALITY.md` and follow it. Above everything else, its GOLDEN
    RULE: never change an existing test without asking for permission first.
 

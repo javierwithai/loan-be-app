@@ -10,7 +10,7 @@ BRANCHES
   <keyword>-<number>_<short-description>
   For example: TODO-12_add-due-date
   * Branch names cannot contain spaces.
-  * <keyword> is given in the file docs/PROJECT_NAME.md. If it is not provided, ask for it before doing anything.
+  * <keyword> is PROJECT_ID in .env. If it is not provided, ask for it before doing anything.
   * <number> will be per feature. It will be given in the spec of the feature. Before implementing anything, check
     that it is present. If it is not, stop and ask for it.
 

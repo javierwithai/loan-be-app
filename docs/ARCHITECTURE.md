@@ -131,6 +131,8 @@ DEPENDENCIES
 TESTS
 * Non-database tests have to be independent of one another so that the way they are run does not interfere with the
   results. We want to be able to run them in parallel.
+  * Tests that share a mock (e.g. a @MockitoBean of a slice test) are not independent in parallel: one test's stubbing
+    can answer another's call. Their class runs its tests one after another (@Execution(ExecutionMode.SAME_THREAD)).
 * Database tests have to be independent of one another (no interference), but they can run sequentially so that each
   test can use a transaction to roll back its modifications.
   * Migrations run just once per suite.

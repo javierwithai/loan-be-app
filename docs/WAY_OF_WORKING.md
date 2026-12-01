@@ -75,6 +75,7 @@ TICKETS
     expected result, e.g. a request and its response).
   * design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
   * tasks.md: the numbered tasks to implement it, done one at a time and in order.
+    * Each task adds a piece of code together with its tests (see ADDING NEW FUNCTIONALITY).
     * Each task starts with a mark of its state, before its number:
       * []1. Add the user model -> not started
       * [IN PROGRESS]1. Add the user model -> in progress
@@ -97,6 +98,8 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   semantically to different commits.
   * The analysis (SonarQube and JaCoCo) is always run before a layer is finished. If SonarQube is not running, the
     agent starts it (./sonar up) and says so. Stopping it is left to the developer.
+* Tests are written together with the code they test, never afterwards: a component and its tests are one step.
+  We do "add X and its tests, add Y and its tests, add Z and its tests", never "add X, Y and Z, then their tests".
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
 * End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs

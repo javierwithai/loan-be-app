@@ -50,6 +50,8 @@ DOMAIN
     JDK annotations are allowed here. No Spring, JPA, Jackson or any other framework.
   * Models contain no validation logic and do not depend on validators: the services validate the values (see
     VALIDATORS) before creating a model.
+  * Null checks in constructors (Objects.requireNonNull, docs/CODE_QUALITY.md) are not validation: they catch
+    programming errors, not business rules, and stay in the models.
 
   VALIDATORS
   * One validator per model, in domain/validators (e.g. UserValidator). It holds every rule about that model's values

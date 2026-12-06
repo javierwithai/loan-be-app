@@ -56,6 +56,7 @@ Before merging a feature branch into main:
 * Whenever a SonarQube rule, quality gate or won't-fix decision changes (with permission), its export in sonarqube/
   is updated in the same change (./sonar export).
 * New tests that test the feature have been added (see docs/TESTING.md).
+* Every TODO the ticket introduced is implemented. The last task checks that none is left.
 * Docs are updated if any decision changed.
 
 HOW WE COLLABORATE
@@ -101,6 +102,12 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   semantically to different commits.
   * The analysis (SonarQube and JaCoCo) is always run before a layer is finished. If SonarQube is not running, the
     agent starts it (./sonar up) and says so. Stopping it is left to the developer.
+* When a task has to add a method to an OUT port that already has an implementation, the build cannot compile until
+  the implementation has the method. The port method goes in Domain together with a placeholder implementation: it
+  throws UnsupportedOperationException, carries a `// TODO <ticket>: implemented in Repositories` comment, and has a
+  test that expects the exception. Repositories replaces the placeholder with the real implementation and removes that
+  test. That test exists only to be removed, so removing it needs no permission (see the GOLDEN RULE in
+  CODE_QUALITY.md).
 * Tests are written together with the code they test, never afterwards: a component and its tests are one step.
   We do "add X and its tests, add Y and its tests, add Z and its tests", never "add X, Y and Z, then their tests".
 * Within a task, the tests come first and are approved before the implementation:

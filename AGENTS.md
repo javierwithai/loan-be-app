@@ -17,8 +17,8 @@ what to read and when. Do not duplicate their content here.
 
 ## Before implementing a ticket
 - Find the ticket's folder in `specs/` (named like its branch, with its number):
-  `spec.md`, `design.md` and `tasks.md`. If it is missing or has no number, stop
-  and ask for it. Follow `tasks.md` one task at a time, keeping each task's state
+  `1_spec.md`, `2_design.md` and `3_tasks.md`. If it is missing or has no number, stop
+  and ask for it. Follow `3_tasks.md` one task at a time, keeping each task's state
   mark up to date ([], [IN PROGRESS], [x]).
 - Read the docs relevant to the task:
   - `docs/STACK.md`: technologies and tools.

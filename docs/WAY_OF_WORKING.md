@@ -63,7 +63,7 @@ HOW WE COLLABORATE
 * No code is written until it is explicitly requested.
 * When a document is reviewed, suggestions are discussed one at a time. Then, a summary is made. Only after the
   summary is approved, the results are written back to the document, keeping the original wording where possible.
-  * In reviews, functional topics (the ticket's spec.md) and technical topics (STACK.md, ARCHITECTURE.md) are kept
+  * In reviews, functional topics (the ticket's 1_spec.md) and technical topics (STACK.md, ARCHITECTURE.md) are kept
     separate.
 * When a decision is stated directly (not as a review of suggestions), it is written straight into the docs, without
   the review cycle. Any choice that had to be made while writing it (e.g. where something goes) and any contradiction
@@ -73,18 +73,19 @@ HOW WE COLLABORATE
 TICKETS
 * Every piece of work (a feature or technical work) is a ticket, with its own folder in specs/, named exactly like its
   branch: specs/<keyword>-<number>_<short-description>/ (e.g. specs/TODO_APP-12_add-due-date/). It contains:
-  * spec.md: what it does, its acceptance criteria, what is out of scope, and examples (concrete inputs and the
+  * 1_spec.md: what it does, its requirements, what is out of scope, and examples (concrete inputs and the
     expected result, e.g. a request and its response).
-  * design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
-  * tasks.md: the numbered tasks to implement it, done one at a time and in order.
+  * 2_design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
+  * 3_tasks.md: the numbered tasks to implement it, done one at a time and in order.
     * Each task adds a piece of code together with its tests (see ADDING NEW FUNCTIONALITY).
+    * One line per task, with details only where something is not obvious.
     * Each task starts with a mark of its state, before its number:
       * []1. Add the user model -> not started
       * [IN PROGRESS]1. Add the user model -> in progress
       * [x]1. Add the user model -> finished
     * The mark is updated as the work goes: [IN PROGRESS] when the task starts, [x] when it is finished, in the same
       commit as the task's last change.
-* spec.md, design.md and tasks.md are written and agreed before the implementation starts.
+* 1_spec.md, 2_design.md and 3_tasks.md are written and agreed before the implementation starts.
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
@@ -104,8 +105,8 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   We do "add X and its tests, add Y and its tests, add Z and its tests", never "add X, Y and Z, then their tests".
 * Within a task, the tests come first and are approved before the implementation:
   1. Write the skeleton of the component under test, with the expected signatures and method bodies that only throw
-     UnsupportedOperationException, and all the tests the task needs, taken from the ticket's spec.md, design.md and
-     tasks.md.
+     UnsupportedOperationException, and all the tests the task needs, taken from the ticket's 1_spec.md, 2_design.md and
+     3_tasks.md.
   2. Run the tests to show that they compile and fail.
   3. The tests are reviewed, adjusted and approved. No implementation is written before the approval.
   4. Stage the approved tests (git add), so that any later change to them shows in git diff.

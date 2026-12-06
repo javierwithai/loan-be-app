@@ -71,6 +71,8 @@ DOMAIN
     services use.
   * Services can use Spring annotations (e.g. @Service, @Transactional). The transaction boundary is defined in the
     services.
+  * Database connections are fetched lazily (spring.datasource.connection-fetch=lazy): a transaction takes one only
+    when it runs its first statement, so requests refused before that cost no connection.
   * They have IN port and OUT ports.
     * IN ports defines the interface they provide to be used.
     * OUT ports defines the interface the dependencies must fulfill in order to be used.
@@ -189,13 +191,10 @@ AUTHORIZATION
   * Authorization is checked in the services, as plain code (no Spring Security).
   * When it fails, the service throws a domain exception, which the @RestControllerAdvice maps to 403.
 * Permission data
-  * Simple checks (e.g. requesting user == target user) are written directly in the service.
-  * Complex checks
-    * If the checks are complex but static (or it is not explicitly said that they have to go to the database), we
-      create a new component with the authorization rules and inject it into the service. This component lives in
-      domain/authorization.
-    * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
-      ticket's spec.md and the permission data is obtained through OUT ports.
+  * Authorization rules, simple ones included (e.g. requesting user == target user), live in components in
+    domain/authorization, which are injected into the services. This keeps them in one place, shared among services.
+  * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
+    ticket's 1_spec.md and the permission data is obtained through OUT ports.
 
 ERRORS
 * Format

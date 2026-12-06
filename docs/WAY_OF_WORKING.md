@@ -27,9 +27,11 @@ COMMITS
   * Only commit when:
     1. ALL tests are passing: the normal tests (./mvnw test) on every commit, and the end-to-end tests too (./mvnw
        verify) at the end of the feature.
-    2. The build has no warnings (they fail it).
-    3. The change represents a single logical unit of work.
-    4. The commit message states whether the commit contains structural or behavioral changes, with a trailer at
+    2. Test coverage is 100%, lines and branches (./mvnw test jacoco:report; see TEST CODE in TESTING.md). If it is
+       not, new tests are added.
+    3. The build has no warnings (they fail it).
+    4. The change represents a single logical unit of work.
+    5. The commit message states whether the commit contains structural or behavioral changes, with a trailer at
        the end of the body: "Change-Type: structural" or "Change-Type: behavioral". Commits that change no code
        (e.g. docs only) leave it out.
 * Tidy development
@@ -100,7 +102,19 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
     agent starts it (./sonar up) and says so. Stopping it is left to the developer.
 * Tests are written together with the code they test, never afterwards: a component and its tests are one step.
   We do "add X and its tests, add Y and its tests, add Z and its tests", never "add X, Y and Z, then their tests".
+* Within a task, the tests come first and are approved before the implementation:
+  1. Write the skeleton of the component under test, with the expected signatures and method bodies that only throw
+     UnsupportedOperationException, and all the tests the task needs, taken from the ticket's spec.md, design.md and
+     tasks.md.
+  2. Run the tests to show that they compile and fail.
+  3. The tests are reviewed, adjusted and approved. No implementation is written before the approval.
+  4. Stage the approved tests (git add), so that any later change to them shows in git diff.
+  5. Implement until all the tests pass and coverage is 100%, then commit the code and its tests together.
+* A missing case discovered while implementing gets a new test without stopping, and it is pointed out when the task
+  is finished.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
 * End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs
   them last, only when everything before them passed.
+  * They are a task of their own. They have no skeleton or failing run: they are written, approved and then run. If
+    one fails, the code is fixed.

@@ -7,6 +7,8 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   to change it. A test may only change when the requirement it covers changes (with permission only).
 * Changing a test means: editing, renaming, moving or deleting it, changing its annotations, or changing shared test
   code (test helpers, test configuration, test resources such as test-only migrations).
+* A new test is a draft until it is approved. From then on the GOLDEN RULE applies to it, even if it is not committed
+  yet.
 * The same applies to the SonarQube rules (the quality profile), the quality gates and the JaCoCo configuration (e.g.
   coverage exclusions): none of them changes without asking for permission first, explaining why.
 * How tests are written is in TESTING.md.

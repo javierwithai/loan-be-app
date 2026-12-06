@@ -9,27 +9,12 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   code (test helpers, test configuration, test resources such as test-only migrations).
 * The same applies to the SonarQube rules (the quality profile), the quality gates and the JaCoCo configuration (e.g.
   coverage exclusions): none of them changes without asking for permission first, explaining why.
+* How tests are written is in TESTING.md.
 
 # OTHER
 * Maintain high code quality throughout development.
 * Prefer meaningful names for variables and functions. For example, if you are going to represent the age of something
   in a variable, instead of writing `Integer v = 5;` you should write `Integer age = 5;`.
-* Use meaningful test names that describe behavior (e.g., "sumsTwoPositiveNumbers").
-* Make test failures clear and informative.
-
-# TESTS
-* We aim at 100% real coverage: all the code tested in a meaningful way, lines and branches.
-  * Enforced by the SonarQube quality gate ("Coverage on New Code" = 100%).
-  * Measured with the normal tests only, so end-to-end tests cannot make up for missing layer tests.
-  * The only exclusion is Application (its main method is never run by tests).
-* Each test has three visible parts: given (set up the situation), when (the one action being tested) and then (check
-  the result). A blank line between the parts is enough; comments are optional.
-* One behavior per test. A test can have several assertions, but all of them check the same behavior. If its name
-  needs an "and" for two unrelated things, it is two tests.
-* No logic in tests: no if, loops or calculations that mirror the production code. Expected values are written out
-  literally (isEqualTo(42), not isEqualTo(a + b)), so a bug cannot be copied into the test.
-* Assertions say what they mean: AssertJ's specific assertions (hasSize, contains, isEmpty...) instead of
-  assertTrue(...), so a failure shows the actual value.
 
 # CODE QUALITY STANDARDS
 * Code follows the active SonarQube rules. They are checked by the analysis run before finishing every layer

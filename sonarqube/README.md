@@ -38,7 +38,7 @@ SonarQube updates. These are its only deviations.
 
 ### Quality gate `<name> gate`
 `Sonar way`'s gate, which judges new code only, with one change: "Coverage on New Code" must be 100% instead of 80%
-(`docs/CODE_QUALITY.md`, TESTS). Its other conditions are unchanged: no new issues, duplication on new code at most
+(`docs/TESTING.md`, TEST CODE). Its other conditions are unchanged: no new issues, duplication on new code at most
 3%, and every new security hotspot reviewed.
 
 ### Won't fix

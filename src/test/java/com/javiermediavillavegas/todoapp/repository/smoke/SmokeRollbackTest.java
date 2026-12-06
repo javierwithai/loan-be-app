@@ -9,7 +9,7 @@ import org.springframework.test.context.transaction.TestTransaction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Proves database tests do not interfere with each other (ARCHITECTURE.md, TESTS): each test runs in a transaction
+ * Proves database tests do not interfere with each other (TESTING.md, TEST DESIGN): each test runs in a transaction
  * that is rolled back, so what one test writes is gone before the next one starts.
  *
  * <p>The same test runs twice, each repetition in its own transaction. Both start by checking the table is empty and

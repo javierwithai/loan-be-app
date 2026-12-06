@@ -98,7 +98,6 @@ REPOSITORY
   * Building it from that builder is also what forwards the trace and request ids automatically (see TRACING).
   * Each external service has its own property record: app.clients.<service>.base-url, connect-timeout and
     read-timeout. Timeouts are required (no infinite default).
-  * In tests, the base URL points at MockServer and the read timeout is short.
 * How HTTP failures (error responses, timeouts, unexpected bodies...) become domain errors is decided by each
   repository. HTTP details (status codes, client exceptions) never leak past the repository.
 
@@ -127,70 +126,6 @@ DEPENDENCIES
   * For the current date and time we use an injected java.time.Clock (Clock.fixed(...) in tests).
   * The same applies to anything else indeterministic (e.g. ID/UUID generation, randomness): it comes from an injected
     dependency.
-
-TESTS
-* Non-database tests have to be independent of one another so that the way they are run does not interfere with the
-  results. We want to be able to run them in parallel.
-  * Tests that share a mock (e.g. a @MockitoBean of a slice test) are not independent in parallel: one test's stubbing
-    can answer another's call. Their class runs its tests one after another (@Execution(ExecutionMode.SAME_THREAD)).
-* Database tests have to be independent of one another (no interference), but they can run sequentially so that each
-  test can use a transaction to roll back its modifications.
-  * Migrations run just once per suite.
-  * If possible, the data setup is reused for the whole suite.
-
-* Every functionality we implement has to
-  * pass all the tests we already had in place.
-  * never change an existing test without permission (see the GOLDEN RULE in CODE_QUALITY.md).
-  * adds new tests that test the functionality we are currently implementing.
-
-* We favor unit tests where we test components or services in isolation. Meaning
-  * we inject mocks of their dependencies.
-  * then, globally or for each test, we change the behavior of those dependencies to return exactly what we want.
-  * then, we check that what we expect is what we got.
-
-* Controllers are tested with @WebMvcTest slice tests, mocking the IN ports.
-
-* When a feature is finished, it gets end-to-end tests: one per use case.
-  * They go through the whole app: an HTTP request -> controller -> service -> repository -> the TestContainers MySQL,
-    with MockServer for external services. They check the response and, where relevant, the database.
-  * They cover the happy path and the most important error. The detailed cases stay in the layer tests.
-  * Why: the layer tests mock the layer below, so only these tests check that the layers fit together.
-  * They live in their own package (<root package>.e2e), separate from the other tests.
-  * The other tests can be run without them, and they can be run without the other tests (see README.md).
-  * They cannot roll back: the app handles each request in its own transaction. Instead, before each end-to-end test,
-    everything it uses is cleaned: the database tables are emptied (except Flyway's schema history), MockServer is
-    reset (expectations and recorded requests) and, if they are used in the future, queues and topics are deleted.
-    Anything that cannot be cleaned is restarted clean.
-  * Because they share that cleanup, end-to-end tests run one after another.
-
-* The architecture rules (package structure, dependency rule, framework-free models, OpenAPI annotations only in
-  controller) are enforced with ArchUnit tests.
-
-* For repositories, we have to do tests with TestContainers instead of unit tests. Meaning, we have to start a 
-  MySQL container and use the actual MySQL for the tests. We have to go through and test all the possible important
-  situations. 
-  * For example, when you get all the tasks from the database given a user id some of the things that cannot be missing
-    * database is empty
-    * database is not empty, but the user has not tasks.
-    * the user has tasks, but only 1 and no other user has tasks.
-    * the user has tasks, but only 1 and other users have tasks.
-    * the user has 2 or more tasks but no other user has.
-    * the user has 2 or more tasks but other users have as well.
-  * Limit cases (like 0 or 1) are a hard rule. Beyond that, it depends on the context: sometimes it is useful to test
-    with 2, sometimes 3 is more relevant, sometimes both.
-
-* For repositories that call external services, we perform tests using the mockserver. We try all the usual suspects.
-  * Ok response.
-  * Error response (usual ones).
-  * Timeout.
-  * Response shape that doesn't match the expected shape.
-    * Within this one, there could be: missing fields, extra fields, expected fields but with wrong type...
-  * Service unreachable (nothing listening: connection refused).
-  * Body that is not JSON at all, or empty.
-  * The request we send: method, path, query parameters, headers and body are the expected ones.
-* MockServer runs as a TestContainers container, one shared by the whole suite.
-* MockServer tests use @MockServerTest: it holds an exclusive lock and resets MockServer before each test, so they run
-  one after another (they may still overlap with the other tests).
 
 DOCUMENTATION
 * We only create documentation for the controllers.

@@ -15,7 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
 /**
- * Marks an end-to-end test (ARCHITECTURE.md, TESTS): the whole app runs on a real HTTP port, against the
+ * Marks an end-to-end test (TESTING.md, TEST DESIGN): the whole app runs on a real HTTP port, against the
  * TestContainers MySQL, and the test calls it over HTTP like a client would.
  *
  * <ul>

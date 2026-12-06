@@ -53,7 +53,7 @@ Before merging a feature branch into main:
 * The SonarQube quality gate passes.
 * Whenever a SonarQube rule, quality gate or won't-fix decision changes (with permission), its export in sonarqube/
   is updated in the same change (./sonar export).
-* New tests that test the feature have been added (see the TESTS section in docs/ARCHITECTURE.md).
+* New tests that test the feature have been added (see docs/TESTING.md).
 * Docs are updated if any decision changed.
 
 HOW WE COLLABORATE
@@ -91,7 +91,7 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   * Domain
   * Repositories
   * Controller
-  * End-to-end tests (see TESTS in ARCHITECTURE.md)
+  * End-to-end tests (see TEST DESIGN in TESTING.md)
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
   quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included).
   Only then do we start the next one. A layer can have one or several commits, depending on whether its changes belong

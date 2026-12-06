@@ -23,8 +23,10 @@ what to read and when. Do not duplicate their content here.
 - Read the docs relevant to the task:
   - `docs/STACK.md`: technologies and tools.
   - `docs/ARCHITECTURE.md`: package structure, layering, dependency rules,
-    authorization, routes, documentation and testing rules. Read it before
-    writing any code.
+    authorization, routes and documentation rules. Read it before writing any
+    code.
+  - `docs/TESTING.md`: how tests are written. Read it before writing any code
+    or tests.
 - How to build, run and test the project: `README.md`.
 
 ## About template_init_spec/

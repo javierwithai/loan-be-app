@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * MockServer smoke test: proves MockServer is set up in the project. An expectation is recorded (request ->
  * response), that request is made with Spring's RestClient, and the response is checked. The full list of cases in
- * ARCHITECTURE.md (TESTS) belongs to each real repository, not here.
+ * TESTING.md (TEST DESIGN) belongs to each real repository, not here.
  */
 @MockServerTest
 class MockServerSmokeTest {

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
- * Empties every table of the test database before each end-to-end test (ARCHITECTURE.md, TESTS), except Flyway's
+ * Empties every table of the test database before each end-to-end test (TESTING.md, TEST DESIGN), except Flyway's
  * schema history: end-to-end tests cannot roll back, so this is how each one starts from a known state.
  */
 public class DatabaseCleanupExtension implements BeforeEachCallback {

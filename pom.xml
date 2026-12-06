@@ -189,7 +189,7 @@
                     </compilerArgs>
                 </configuration>
             </plugin>
-            <!-- Normal tests (ARCHITECTURE.md, TESTS): everything except the end-to-end tests. Run by ./mvnw test. -->
+            <!-- Normal tests (TESTING.md, TEST DESIGN): everything except the end-to-end tests. Run by ./mvnw test. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -215,7 +215,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Coverage (CODE_QUALITY.md, TESTS): measured with the normal tests only, so end-to-end tests cannot make
+            <!-- Coverage (TESTING.md, TEST CODE): measured with the normal tests only, so end-to-end tests cannot make
                  up for missing layer tests. The agent goes into its own property (not the default "argLine", which
                  Failsafe would also use) and only Surefire passes it on. The report is created on demand
                  (./mvnw test jacoco:report), at target/site/jacoco. Its configuration changes only with permission. -->

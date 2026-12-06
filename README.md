@@ -4,8 +4,8 @@ A backend service that helps people remember things to do. Users register, then 
 one up and mark it as completed; each user only sees their own tasks. It is a REST API behind a gateway that
 authenticates users.
 
-The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHITECTURE.md`, and how we work in
-`docs/WAY_OF_WORKING.md`. Each piece of work is a ticket in `specs/`.
+The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHITECTURE.md`, how tests are written in
+`docs/TESTING.md`, and how we work in `docs/WAY_OF_WORKING.md`. Each piece of work is a ticket in `specs/`.
 
 ## Starting a new project from this template
 This project doubles as a template. Its identity (id, Maven groupId, context path, API title) lives in `.env`, and

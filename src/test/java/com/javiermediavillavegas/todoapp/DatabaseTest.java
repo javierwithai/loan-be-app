@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Marks a test class that uses the database. Every database test uses this annotation, and nothing else, for its
- * setup (ARCHITECTURE.md, TESTS):
+ * setup (TESTING.md, TEST DESIGN):
  *
  * <ul>
  *   <li>{@link SpringBootTest} + {@link TestcontainersConfiguration}: the same setup everywhere, so all database tests

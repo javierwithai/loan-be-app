@@ -11,7 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
- * Marks a test class that uses MockServer to stand in for an external HTTP service (ARCHITECTURE.md, TESTS):
+ * Marks a test class that uses MockServer to stand in for an external HTTP service (TESTING.md, TEST DESIGN):
  *
  * <ul>
  *   <li>{@link MockServerExtension}: the MockServer container shared by the suite, reset before each test, and a

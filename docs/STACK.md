@@ -1,5 +1,8 @@
 This is going to be a Backend service.
 
+The repository also holds a webapp: a separate project in webapp/, with its own rules in docs/webapp/. The backend
+stays at the root of the repository, and this file is about the backend.
+
 * Language: Java 25 (LTS)
 * Programming style: imperative, blocking. virtual threads must be used instead of platform threads when possible.
 

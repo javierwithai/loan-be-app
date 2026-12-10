@@ -101,10 +101,13 @@ TICKETS
   * FINISHED: set in the same commit that marks the last task [x], once the DEFINITION OF DONE is met.
 * State changes are committed on the ticket's branch, so main only shows them after the merge.
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
+* A ticket is either a backend ticket or a webapp ticket (webapp/, see docs/webapp/), never both.
+  * A backend ticket is finished with the backend's end-to-end tests.
+  * If a backend change has to be taken to the webapp, that is another ticket: a webapp ticket.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
 * Usually, new features need to add files and code in different layers of the app. We will go layer by layer always.
-* We follow this order:
+* In a backend ticket, we follow this order:
   * Domain
   * Repositories
   * Controller

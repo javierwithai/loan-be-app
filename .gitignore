@@ -42,3 +42,5 @@ build/
 .DS_Store
 ### SonarQube scanner (generated on every analysis) ###
 .sonar/
+### Semgrep rules (downloaded by ./semgrep-rules; their licence forbids redistributing them) ###
+.semgrep-rules/

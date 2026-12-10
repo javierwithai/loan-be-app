@@ -80,6 +80,25 @@ layer starts it if it is not running, and says so):
 * IDE (optional): install SonarQube for IDE in IntelliJ, add a connection to http://localhost:9000 with a token and
   bind this project (connected mode). Issues then show up while you type.
 
+## Static analysis (SpotBugs and Semgrep)
+They look for bugs and security problems that SonarQube misses. Both run in `./mvnw verify`, after the tests, and a
+finding fails the build. Run them at the end of every layer, together with SonarQube.
+
+| What to run | Command |
+|-------------|---------|
+| SpotBugs alone | `./mvnw compile spotbugs:check` |
+| Semgrep alone | `./mvnw exec:exec@semgrep-rules exec:exec@semgrep` |
+| Skip SpotBugs | `-Dspotbugs.skip` |
+| Skip Semgrep | `-DskipSemgrep` |
+
+* SpotBugs runs with the Find Security Bugs and fb-contrib rules, at its highest effort and lowest threshold.
+  Exclusions are in `spotbugs-exclude.xml`, each with the reason next to it.
+* Semgrep needs Docker and, the first time, network: it pulls its image and downloads its rules. Your code is never
+  uploaded and metrics are off.
+* The Semgrep rules are downloaded by `./semgrep-rules` into `.semgrep-rules/`, never committed (their licence does not
+  allow redistributing them). The script pins one commit of `semgrep/semgrep-rules`; to use newer rules, change that
+  commit and run the script. Semgrep exclusions go in `.semgrepignore`, each with the reason.
+
 ## Profiles
 * `local` (default): the developer's machine, with the MySQL from `compose.yaml` (database, user and password: `app`).
 * `prod`: API docs and Swagger UI are disabled. The datasource must be provided by the environment.

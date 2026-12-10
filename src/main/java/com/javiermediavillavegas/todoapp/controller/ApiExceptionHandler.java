@@ -5,6 +5,7 @@ import com.javiermediavillavegas.todoapp.controller.validator.ValidationExceptio
 import java.util.List;
 import java.util.Optional;
 import jakarta.servlet.http.HttpServletRequest;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -130,7 +131,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
      * The field as the client wrote it in the JSON, e.g. "title" or "items[0].quantity". Jackson gives every step of the
      * path either a property name or, inside an array, an index.
      */
-    private static String jsonPath(List<JacksonException.Reference> references) {
+    private static String jsonPath(Iterable<JacksonException.Reference> references) {
         StringBuilder path = new StringBuilder();
         for (JacksonException.Reference reference : references) {
             if (reference.getPropertyName() != null) {
@@ -151,7 +152,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return numeric ? "Must be a number." : "Has an invalid value.";
     }
 
-    private ResponseEntity<Object> validationFailure(
+    // Spring declares handleExceptionInternal as possibly null. Here it always gets a body.
+    private @Nullable ResponseEntity<Object> validationFailure(
             Exception exception, HttpHeaders headers, WebRequest request, FieldViolation violation) {
         ProblemDetail problem = validationProblem(List.of(violation));
         return handleExceptionInternal(exception, problem, headers, ProblemCode.VALIDATION_FAILED.status(), request);

@@ -43,7 +43,9 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   the code, improve the naming instead.
 * Javadoc on public types, and on public methods whose purpose is not obvious from their name.
 * No commented-out code: git keeps the history.
-* No TODO without a reference to where the work is tracked (e.g. // TODO TODO_APP-14: ...).
+* Every TODO says when it was added, by whom and why: // TODO(2026-12-06, Javier): the reason. A ticket is optional;
+  when the work is tracked in one, it follows the author: // TODO(2026-12-06, Javier) TODO_APP-14: the reason.
+  * The author is the developer who decided it, also when the agent writes the comment.
 
 # LOGGING
 * Levels

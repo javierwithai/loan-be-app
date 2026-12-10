@@ -41,6 +41,7 @@ CONTROLLERS
   runs before the adapter converts the request to a model.
 * Every rule about the values themselves (not blank, lengths, formats, uniqueness...) belongs to the domain (see
   DOMAIN), so it holds wherever the domain is called from (an HTTP request, a message, a scheduled job...).
+* Enum values are sent by their name. A number is rejected.
 * A single @RestControllerAdvice in the controller package maps exceptions (validation failures and domain exceptions)
   to HTTP responses.
 

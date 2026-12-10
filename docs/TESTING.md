@@ -10,6 +10,7 @@ How tests are written: what test code looks like and how tests are designed. Abo
   * The only exclusion is Application (its main method is never run by tests).
 * Each test has three visible parts: given (set up the situation), when (the one action being tested) and then (check
   the result). A blank line between the parts is enough; comments are optional.
+* A test shows that its steps refer to the same object: setup, action and checks name it, for example by its id.
 * One behavior per test. A test can have several assertions, but all of them check the same behavior. If its name
   needs an "and" for two unrelated things, it is two tests.
 * No logic in tests: no if, loops or calculations that mirror the production code. Expected values are written out

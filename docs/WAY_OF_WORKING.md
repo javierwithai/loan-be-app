@@ -56,7 +56,7 @@ Before merging a feature branch into main:
 * Whenever a SonarQube rule, quality gate or won't-fix decision changes (with permission), its export in sonarqube/
   is updated in the same change (./sonar export).
 * New tests that test the feature have been added (see docs/TESTING.md).
-* Every TODO the ticket introduced is implemented. The last task checks that none is left.
+* Every TODO that names the ticket is implemented. The last task checks that none is left.
 * Docs are updated if any decision changed.
 
 HOW WE COLLABORATE
@@ -70,12 +70,19 @@ HOW WE COLLABORATE
   the review cycle. Any choice that had to be made while writing it (e.g. where something goes) and any contradiction
   with the existing text are pointed out instead of being resolved silently.
 * Agreed decisions are recorded in the docs folder.
+* When a message asks the developer to make a choice, the paragraph that explains the context and asks the question
+  starts with ‼️, so that it stands out among the rest of the text.
+* In messages to the developer, every other paragraph starts with a square, so that what is new stands out:
+  * 🟩 new information: something the developer has not seen or decided yet.
+  * ⬜ no new information: a summary, or something the developer already knows.
 
 TICKETS
 * Every piece of work (a feature or technical work) is a ticket, with its own folder in specs/, named exactly like its
   branch: specs/<keyword>-<number>_<short-description>/ (e.g. specs/TODO_APP-12_add-due-date/). It contains:
   * 1_spec.md: what it does, its requirements, what is out of scope, and examples (concrete inputs and the
     expected result, e.g. a request and its response).
+    * The developer does not write the examples: the agent generates all the ones needed from the spec, once the rest
+      of the spec is agreed.
   * 2_design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
   * 3_tasks.md: the numbered tasks to implement it, done one at a time and in order.
     * Each task adds a piece of code together with its tests (see ADDING NEW FUNCTIONALITY).
@@ -87,6 +94,12 @@ TICKETS
     * The mark is updated as the work goes: [IN PROGRESS] when the task starts, [x] when it is finished, in the same
       commit as the task's last change.
 * 1_spec.md, 2_design.md and 3_tasks.md are written and agreed before the implementation starts.
+* The first line of each ticket's 1_spec.md is "Ticket state: <state>", so that a search shows the state of every
+  ticket. The state is one of
+  * NOT_STARTED: from the creation of 1_spec.md, while the spec, design and tasks are agreed.
+  * IN_PROGRESS: set when the first task in 3_tasks.md is marked [IN PROGRESS].
+  * FINISHED: set in the same commit that marks the last task [x], once the DEFINITION OF DONE is met.
+* State changes are committed on the ticket's branch, so main only shows them after the merge.
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
@@ -97,17 +110,18 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   * Controller
   * End-to-end tests (see TEST DESIGN in TESTING.md)
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
-  quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included).
-  Only then do we start the next one. A layer can have one or several commits, depending on whether its changes belong
-  semantically to different commits.
-  * The analysis (SonarQube and JaCoCo) is always run before a layer is finished. If SonarQube is not running, the
-    agent starts it (./sonar up) and says so. Stopping it is left to the developer.
+  quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included),
+  and SpotBugs and Semgrep report no findings (README.md says how to run them). Only then do we start the next one.
+  A layer can have one or several commits, depending on whether its changes belong semantically to different
+  commits.
+  * The analysis (SonarQube, JaCoCo, SpotBugs and Semgrep) is always run before a layer is finished. If SonarQube is
+    not running, the agent starts it (./sonar up) and says so. Stopping it is left to the developer.
 * When a task has to add a method to an OUT port that already has an implementation, the build cannot compile until
   the implementation has the method. The port method goes in Domain together with a placeholder implementation: it
-  throws UnsupportedOperationException, carries a `// TODO <ticket>: implemented in Repositories` comment, and has a
-  test that expects the exception. Repositories replaces the placeholder with the real implementation and removes that
-  test. That test exists only to be removed, so removing it needs no permission (see the GOLDEN RULE in
-  CODE_QUALITY.md).
+  throws UnsupportedOperationException, carries a `// TODO(<date>, <author>) <ticket>: implemented in Repositories`
+  comment, and has a test that expects the exception. Repositories replaces the placeholder with the real
+  implementation and removes that test. That test exists only to be removed, so removing it needs no permission (see
+  the GOLDEN RULE in CODE_QUALITY.md).
 * Tests are written together with the code they test, never afterwards: a component and its tests are one step.
   We do "add X and its tests, add Y and its tests, add Z and its tests", never "add X, Y and Z, then their tests".
 * Within a task, the tests come first and are approved before the implementation:
@@ -117,7 +131,9 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   2. Run the tests to show that they compile and fail.
   3. The tests are reviewed, adjusted and approved. No implementation is written before the approval.
   4. Stage the approved tests (git add), so that any later change to them shows in git diff.
-  5. Implement until all the tests pass and coverage is 100%, then commit the code and its tests together.
+  5. Implement until all the tests pass and coverage is 100%, then stop: the changes are neither staged nor
+     committed, so that the developer can check in the IDE's commit window that no test was changed. The code and its
+     tests are committed together only when the developer says so.
 * A missing case discovered while implementing gets a new test without stopping, and it is pointed out when the task
   is finished.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record

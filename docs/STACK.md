@@ -53,6 +53,13 @@ This is going to be a Backend service.
   Analysis through the sonar-maven-plugin.
   * Coverage: JaCoCo.
   * Optional: SonarQube for IDE (IntelliJ), in connected mode with the local server.
+* Static analysis, in `./mvnw verify`, after the tests:
+  * SpotBugs (spotbugs-maven-plugin) on the production classes, with Find Security Bugs and fb-contrib, at its highest
+    effort and lowest threshold. Exclusions go in `spotbugs-exclude.xml`, each with its reason.
+  * Semgrep, run from its pinned Docker image through exec-maven-plugin, on `src/main` with the public `java` and
+    `javascript` rules of `semgrep/semgrep-rules`, pinned to one commit. The rules are downloaded by `./semgrep-rules`
+    into `.semgrep-rules/`, which git ignores: their licence forbids redistributing them. Exclusions go in
+    `.semgrepignore`, each with its reason.
 
 
 * Favor already available annotations and implementations over custom code.

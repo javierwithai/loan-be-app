@@ -28,16 +28,15 @@ why.
    * a payment plan is created: the plan's id and code, and the user id;
    * a payment plan is retired: the plan's id and code, and the user id.
 5. Reading and listing decide nothing: they only get the call's line (requirement 1).
-6. Every refusal of the business writes one `INFO` line (a refusal is a normal answer, so not `WARN`) with what was asked, the reason and the user id:
+6. Every refusal writes one `WARN` line with what was asked, the reason and the user id:
    * the user is not an operator (`FORBIDDEN`);
    * the code is already taken (`PLAN_CODE_ALREADY_EXISTS`);
    * the plan is already retired (`PLAN_ALREADY_RETIRED`);
    * the plan does not exist (`PLAN_NOT_FOUND`);
    * values break a rule of the domain (`VALIDATION_FAILED`): the names of the fields, not the values that were sent.
-     A request that cannot be read (a missing field or header, a wrong type) is not a business decision: it only gets
-     the call's line.
+   * a request that cannot be read (a missing field or header, a wrong type): the names of the fields.
 7. A refusal is logged once, not at every layer it passes through (`docs/CODE_QUALITY.md`, LOGGING).
-8. Unexpected errors keep their `ERROR` line with the stack trace, as today.
+8. An unexpected error writes one `ERROR` line with the method, the path, the user id and the stack trace.
 
 ### Rules for every line
 9. `docs/CODE_QUALITY.md`, LOGGING, applies: placeholders, one logger per class, ids and codes only. No names or other
@@ -56,22 +55,22 @@ why.
 
 ## Examples
 What each call writes, apart from the trace and request ids that every line already has. The exact wording of the
-messages is not part of this spec. "Call" is the line of requirement 1, and "decision" the line of requirements 4 to 6.
+messages is not part of this spec. "Call" is the line of requirement 1, and "decision" the line of requirements 4 to 6. Decisions that refuse are `WARN`.
 User 1 is an operator and user 7 is not.
 
-| # | Call | Answer | Lines (all `INFO` unless said) |
+| # | Call | Answer | Lines (`INFO` for calls and changes, `WARN` for refusals) |
 |---|------|--------|-------------------------------|
 | 1 | `POST /v1/payment-plans` by user 1, a valid plan | 201 | decision: plan 3 `PAY_IN_4` created by user 1. Call: `POST`, `/loan-app/v1/payment-plans`, 201, 25 ms, user 1 |
 | 2 | The same by user 7 | 403 | decision: creating a plan refused, `FORBIDDEN`, user 7. Call: status 403, user 7 |
 | 3 | `POST` by user 1 with a code already taken | 409 | decision: creating a plan refused, `PLAN_CODE_ALREADY_EXISTS`, code `PAY_IN_4`, user 1. Call: status 409 |
 | 4 | `POST` by user 1 with `installments: 0` and a blank name | 400 | decision: creating a plan refused, `VALIDATION_FAILED`, fields `name`, `installments`, user 1. Call: status 400 |
-| 5 | `POST` by user 1 with the body `{}` | 400 | call only: status 400 |
+| 5 | `POST` by user 1 with the body `{}` | 400 | refusal (`WARN`): `VALIDATION_FAILED`, the missing fields. Call: status 400 |
 | 6 | `PATCH /v1/payment-plans/3` by user 1 | 200 | decision: plan 3 `PAY_IN_4` retired by user 1. Call: `PATCH`, status 200 |
 | 7 | The same again | 409 | decision: retiring refused, `PLAN_ALREADY_RETIRED`, plan 3, user 1. Call: status 409 |
 | 8 | `PATCH /v1/payment-plans/99` by user 1 | 404 | decision: retiring refused, `PLAN_NOT_FOUND`, plan 99, user 1. Call: status 404 |
 | 9 | `GET /v1/payment-plans?amount=15000&status=ALL` by user 1 | 200 | call only: `GET`, `/loan-app/v1/payment-plans` (no query string), 200, user 1 |
 | 10 | `GET /v1/payment-plans` with no user header | 200 | call only, with no user |
 | 11 | `GET /v1/nothing-here` | 404 | call only: status 404 |
-| 12 | A call with `Requesting-User-Id: abc` | 400 | call only: user `invalid`. The text `abc` is not written |
+| 12 | `POST` with `Requesting-User-Id: abc` | 400 | refusal (`WARN`): `VALIDATION_FAILED`, field `Requesting-User-Id`. Call: user `invalid`. The text `abc` is not written |
 | 13 | A call that fails unexpectedly | 500 | the `ERROR` line with the stack trace, and the call line with status 500 |
 | 14 | `GET /loan-app/swagger-ui.html` | 200 | nothing |

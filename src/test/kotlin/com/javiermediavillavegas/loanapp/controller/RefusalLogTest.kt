@@ -33,7 +33,7 @@ class RefusalLogTest {
         return log.lines()
     }
 
-    private fun refused(reason: String) = "INFO Refused POST /loan-app/v1/payment-plans: $reason, user 7"
+    private fun refused(reason: String) = "WARN Refused POST /loan-app/v1/payment-plans: $reason, user 7"
 
     @Test
     fun saysThatTheUserIsNotAllowed() {

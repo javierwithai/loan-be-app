@@ -279,18 +279,41 @@ TRACING
   * They are never passed as method parameters nor stored in models.
 
 LOGGING
-* The levels and what may be written are in CODE_QUALITY.md.
+* The levels and what may be written are in CODE_QUALITY.md. This is where each line is written and how.
+* What was asked and done is INFO, what was refused is WARN, what failed is ERROR. A refusal and a failure always
+  write a line.
 * Endpoint calls
   * One INFO line per call under /v1, when it has been answered: method, path, status, duration and requesting user.
     Calls that reach no endpoint (unknown path, wrong method) are logged too.
-  * A filter in the controller package writes it (registered in configuration), so a new endpoint is logged without
-    doing anything.
-  * The query string and the bodies are never written. The requesting user is written only if it is a number
-    ("none" without the header, "invalid" otherwise).
-* Business decisions
-  * A change that is made is logged by the service that makes it, with ids, codes and the requesting user.
-  * A refusal is logged once, at INFO, by the @RestControllerAdvice when it answers the domain exception: what was
-    asked, the reason, ids or field names (never the values sent) and the requesting user. A new domain exception has to
-    say what is logged for it, or it does not compile.
-  * A request that cannot be read (a missing field or header, a wrong type) is not a business decision: it only has the
-    line of the call.
+  * RequestLogFilter (controller) writes it, registered in configuration for /v1/* after the request id filter. A new
+    endpoint is logged without doing anything, and controllers never log their own calls.
+  * The query string and the bodies are never written.
+  * The requesting user is always written through requestingUserForLog (controller): the number of the header, "none"
+    without it, "invalid" otherwise. The same goes for any other line written from a request: what the caller sends is
+    never written as it comes.
+    ```
+    GET /loan-app/v1/payment-plans answered 200 in 12 ms, user 1
+    ```
+* Business decisions: changes that are made
+  * The service of the use case logs it at INFO, after the change is made. A change that is refused or fails does not
+    get this line: it gets the one of the refusal or of the failure (below).
+  * The line says what, which one (id and code), what happened and who:
+    ```
+    LOG.info("Payment plan {} ({}) created by user {}", plan.id, plan.code, input.requestingUserId)
+    ```
+  * Reading and listing decide nothing: their services do not log.
+* Business decisions: refusals
+  * Services and validators do not log a refusal: they throw a DomainException.
+  * The @RestControllerAdvice logs it, once, at WARN, when it answers it: what was asked (method and path), the
+    ProblemCode, ids or field names (never the values sent) and the requesting user.
+    ```
+    Refused PATCH /loan-app/v1/payment-plans/99: PLAN_NOT_FOUND, plan 99, user 1
+    ```
+  * A new domain exception adds its branch to refusalForLog in the advice. Without it the code does not compile.
+  * A request that cannot be read (a missing field or header, a wrong type) is refused too: the advice logs it at WARN,
+    with the names of the fields.
+  * A caller of the domain that is not HTTP (e.g. a scheduled job) does not pass through the advice: it logs its own
+    refusals and failures, in the same way.
+* Failures
+  * An unexpected error is logged once, at ERROR, by the @RestControllerAdvice, with what was asked (method and path),
+    the requesting user and the exception as the last argument.

@@ -7,11 +7,7 @@ import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
 import com.javiermediavillavegas.loanapp.domain.services.inports.GetPaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindPaymentPlan
-import com.javiermediavillavegas.loanapp.domain.services.outports.SavePaymentPlan
-import com.javiermediavillavegas.loanapp.domain.validators.PaymentPlanValidator
-import java.time.Clock
 import java.time.Instant
-import java.time.ZoneOffset
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.Test
@@ -20,7 +16,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
-/** Unit test (no Spring) of reading a payment plan in [PaymentPlanService], with its dependencies mocked. */
+/** Unit test (no Spring) of reading a payment plan in [GetPaymentPlanService], with its dependencies mocked. */
 class PaymentPlanServiceGetTest {
 
     private val now = Instant.parse("2026-12-14T10:15:30Z")
@@ -28,13 +24,7 @@ class PaymentPlanServiceGetTest {
 
     private val findPaymentPlan = mock<FindPaymentPlan>()
     private val operatorAuthorization = mock<OperatorAuthorization>()
-    private val service = PaymentPlanService(
-        mock<SavePaymentPlan>(),
-        findPaymentPlan,
-        operatorAuthorization,
-        mock<PaymentPlanValidator>(),
-        Clock.fixed(now, ZoneOffset.UTC),
-    )
+    private val service = GetPaymentPlanService(findPaymentPlan)
 
     @Test
     fun answersThePlanWithThatId() {

@@ -26,8 +26,8 @@ They carry business data and no HTTP information.
 | `PaymentPlanAlreadyRetiredException` | `planId` | The plan is already retired. |
 
 ### Validators (`domain/validators`)
-* `PaymentPlanValidator.validate(code, name, installments, frequency, aprBasisPoints, minAmount, maxAmount)`: one
-  validator for the model. It collects every problem and throws one `ValidationFailedException`. Rules and messages:
+* `PaymentPlanValidator.validate(values: PaymentPlanValues)`: one validator for the model; the frequency is an enum, so
+  it needs no check. It collects every problem and throws one `ValidationFailedException`. Rules and messages:
 
   | Property | Rule | Message |
   |----------|------|---------|
@@ -62,17 +62,22 @@ Each port is an interface with one method, one input object and one output objec
 | `FindPaymentPlans` | `statuses: Set<PlanStatus>` | `plans: List<PaymentPlan>`, ordered by `code` |
 | `MarkPaymentPlanRetired` | `planId` | `retired: Boolean`: `false` if it was not `ACTIVE` anymore (someone else retired it) |
 
-### Service (`domain/services`)
-`PaymentPlanService` implements the four IN ports. It is `@Service`, `@Transactional` (read-only for the two reads) and
-receives the OUT ports, the `OperatorAuthorization`, the validators and the `Clock`.
-* **Create:** `requireOperator`, validate, then `SavePaymentPlan` with `createdAt = Instant.now(clock)`.
-* **Get:** `FindPaymentPlan`, or `PaymentPlanNotFoundException`.
-* **List:** validate the filter; if `includeRetired`, `requireOperator`; `FindPaymentPlans` with `{ACTIVE}` or
-  `{ACTIVE, RETIRED}`; keep the ones that `accepts(amount)` when there is an amount. (The filter is applied here, not in
-  SQL, so the rule lives in one place and there are few plans.)
-* **Retire:** `requireOperator`; find the plan or `PaymentPlanNotFoundException`; `plan.retire()` (throws if already
-  retired); `MarkPaymentPlanRetired`, and if it answers `false` (another request retired it in between) throw
-  `PaymentPlanAlreadyRetiredException`; answer the retired plan.
+### Services (`domain/services`)
+One `@Service` per use case, each `@Transactional` (read-only for the two reads) and each with only the dependencies it
+needs. (An earlier version of this design had one `PaymentPlanService` for the four; its constructor grew to eight
+dependencies, so it was split.)
+* **`CreatePaymentPlanService(savePaymentPlan, operatorAuthorization, paymentPlanValidator, clock)`:** `requireOperator`,
+  validate, then `SavePaymentPlan` with `createdAt = Instant.now(clock)`.
+* **`GetPaymentPlanService(findPaymentPlan)`:** `FindPaymentPlan`, or `PaymentPlanNotFoundException`.
+* **`ListPaymentPlansService(findPaymentPlans, operatorAuthorization, paymentPlanFilterValidator)`:** if `includeRetired`,
+  `requireOperator`; validate the filter (the operator is checked first, so a caller who may not ask learns nothing
+  about our validation); `FindPaymentPlans` with `{ACTIVE}` or `{ACTIVE, RETIRED}`; keep the ones that `accepts(amount)`
+  when there is an amount. (The filter is applied here, not in SQL, so the rule lives in one place and there are few
+  plans.)
+* **`RetirePaymentPlanService(findPaymentPlan, markPaymentPlanRetired, operatorAuthorization)`:** `requireOperator`; find
+  the plan or `PaymentPlanNotFoundException`; `plan.retire()` (throws if already retired); `MarkPaymentPlanRetired`, and
+  if it answers `false` (another request retired it in between) throw `PaymentPlanAlreadyRetiredException`; answer the
+  retired plan.
 
 ## Repository (`repository/paymentplan`)
 * **Migration `V2__create_payment_plan.sql`:**
@@ -188,8 +193,8 @@ Each layer has its own, written with the code (`docs/TESTING.md`). Existing test
   creating the same code at the same time (one 201, one 409).
 
 ## Decisions that need your approval
-1. **One service for the four use cases.** `PaymentPlanService` implements the four IN ports. The alternative is a class
-   per use case, which is more files for little gain at this size.
+1. **One service per use case** (decided while building task 7; it replaces the "one service for the four use cases" this
+   design started with). `PaymentPlanService` had eight dependencies by the last task, and each use case needs two to four.
 2. **The amount filter in the service, not in SQL.** It keeps the rule (`accepts`) in one place. It is fine while plans are
    few (dozens). If they grow, it moves to the query.
 3. **Two request rules live in the controller:** the PATCH only accepts `RETIRED`, and `status` in the list can only be

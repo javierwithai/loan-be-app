@@ -10,7 +10,6 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreatePaymentPlan
-import com.javiermediavillavegas.loanapp.domain.services.outports.FindPaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.outports.SavePaymentPlan
 import com.javiermediavillavegas.loanapp.domain.validators.PaymentPlanValidator
 import java.time.Clock
@@ -26,7 +25,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
-/** Unit test (no Spring) of creating a payment plan in [PaymentPlanService], with its dependencies mocked. */
+/** Unit test (no Spring) of creating a payment plan in [CreatePaymentPlanService], with its dependencies mocked. */
 class PaymentPlanServiceCreateTest {
 
     private val now = Instant.parse("2026-12-14T10:15:30Z")
@@ -34,12 +33,10 @@ class PaymentPlanServiceCreateTest {
     private val savedPlan = PaymentPlan(1, "PAY_IN_4", "Pay in 4", 4, PlanFrequency.BIWEEKLY, 0, 5000, 100000, PlanStatus.ACTIVE, now)
 
     private val savePaymentPlan = mock<SavePaymentPlan>()
-    private val findPaymentPlan = mock<FindPaymentPlan>()
     private val operatorAuthorization = mock<OperatorAuthorization>()
     private val paymentPlanValidator = mock<PaymentPlanValidator>()
-    private val service = PaymentPlanService(
+    private val service = CreatePaymentPlanService(
         savePaymentPlan,
-        findPaymentPlan,
         operatorAuthorization,
         paymentPlanValidator,
         Clock.fixed(now, ZoneOffset.UTC),

@@ -21,7 +21,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]3. Add `PaymentPlanValidator` and `PaymentPlanFilterValidator`, with every rule and message of the design.
 [x]4. Add `OperatorAuthorization`, `AuthorizationProperties` and `AuthorizationConfiguration`, and `app.authorization.operator-ids` (operator 1 in the local profile, a comment in prod).
 [x]5. Create a plan: the `CreatePaymentPlan` IN port, the `SavePaymentPlan` OUT port with its placeholder, and `PaymentPlanService.create`.
-[]6. Get a plan: the `GetPaymentPlan` IN port, the `FindPaymentPlan` OUT port with its placeholder, and `PaymentPlanService.get`.
+[x]6. Get a plan: the `GetPaymentPlan` IN port, the `FindPaymentPlan` OUT port with its placeholder, and `PaymentPlanService.get`.
 []7. List plans: the `ListPaymentPlans` IN port, the `FindPaymentPlans` OUT port with its placeholder, and `PaymentPlanService.list` (active or both statuses, amount filter).
 []8. Retire a plan: the `RetirePaymentPlan` IN port, the `MarkPaymentPlanRetired` OUT port with its placeholder, and `PaymentPlanService.retire`, including the case where the conditional update answers `false`. Finish the layer.
 

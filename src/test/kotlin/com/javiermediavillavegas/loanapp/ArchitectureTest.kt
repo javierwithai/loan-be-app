@@ -39,7 +39,13 @@ class ArchitectureTest {
     @Test
     fun modelsDependOnlyOnTheJdkAndKotlin() {
         classes().that().resideInAPackage("$ROOT.domain.model..")
-            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "kotlin..", "$ROOT.domain.model..")
+            .should().onlyDependOnClassesThat().resideInAnyPackage(
+                "java..",
+                "kotlin..",
+                // The annotations the Kotlin compiler adds to every non-null and nullable type it compiles.
+                "org.jetbrains.annotations..",
+                "$ROOT.domain.model..",
+            )
             .allowEmptyShould(true)
             .check(CLASSES)
     }
@@ -51,6 +57,7 @@ class ArchitectureTest {
             .should().onlyDependOnClassesThat().resideInAnyPackage(
                 "java..",
                 "kotlin..",
+                "org.jetbrains.annotations..",
                 "$ROOT.domain.model..",
                 "$ROOT.domain.services.inports..",
                 "$ROOT.domain.services.outports..",

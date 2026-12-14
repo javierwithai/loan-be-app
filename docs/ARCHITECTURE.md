@@ -48,7 +48,8 @@ CONTROLLERS
 DOMAIN
   MODELS
   * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK and Kotlin
-    standard library types (and their annotations) are allowed here. No Spring, JPA, Jackson or any other framework.
+    standard library types (and their annotations, including the ones the Kotlin compiler adds for non-null and nullable
+    types) are allowed here. No Spring, JPA, Jackson or any other framework.
   * Models contain no validation logic and do not depend on validators: the services validate the values (see
     VALIDATORS) before creating a model.
   * The non-null types of the models' properties (docs/CODE_QUALITY.md) are not validation: they catch programming

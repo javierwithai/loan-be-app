@@ -15,22 +15,25 @@ by hand. Changing a rule, the quality gate or a won't-fix decision needs permiss
 | `wontfix.json` | Issues marked as won't fix, with their reason. Used by `./sonar restore`. |
 
 ## Commands
-Both need SonarQube running (`./sonar up`) and the token (`sonar.token` in `~/.m2/settings.xml`, or `SONAR_TOKEN`).
+They need SonarQube running (`./sonar up`) and the token (`sonar.token` in `~/.m2/settings.xml`, or `SONAR_TOKEN`).
+* `./sonar report`: read only. Shows the last analysis: the quality gate's conditions and the open issues.
 * `./sonar export`: writes the four files above from the server. Run it after any (permitted) change made in
   SonarQube, and commit the result with the change.
-* `./sonar restore`: recreates the project, the `<name> way` profile (for Kotlin, extending `Sonar way`, with the
-  deactivations) and the `<name> gate` quality gate, and assigns them to the project. A profile or gate that already
-  exists is left as it is. Won't-fix decisions need the issues to exist, so on a fresh server: `./sonar restore`, run
-  the analysis (`./mvnw test jacoco:report sonar:sonar`), then `./sonar restore` again.
+* `./sonar restore`: recreates the project, the `<name> way` profile (for Kotlin, extending `Sonar way`) and the
+  `<name> gate` quality gate, and assigns them to the project. The deactivations of `deactivated-rules.txt` are applied
+  to the profile also if it already exists. A gate that already exists is left as it is.
+  Won't-fix decisions need the issues to exist, so on a fresh server: `./sonar restore`, run the analysis
+  (`./mvnw test jacoco:report sonar:sonar`), then `./sonar restore` again.
 
 ## Decisions
 `<name> way` is the Kotlin quality profile. It extends `Sonar way` (SonarSource's built-in Kotlin profile) instead of
-copying it, so it keeps the rule improvements that come with SonarQube updates. It deactivates no rule for now: the
-first analysis of the Kotlin code passed the quality gate with all of them. A rule is only deactivated after reviewing
-its findings, with permission, and it is listed here with its reason.
+copying it, so it keeps the rule improvements that come with SonarQube updates. A rule is only deactivated after
+reviewing its findings, with permission, and it is listed here with its reason. These are its only deviations.
 
 ### Deactivated rules
-None.
+| Rule | Why |
+|------|-----|
+| `kotlin:S1135` Track uses of "TODO" tags | `docs/CODE_QUALITY.md` already governs TODOs: each one says when it was added, by whom and why. `docs/WAY_OF_WORKING.md` also requires them: a placeholder implementation carries one until its repository task replaces it. This rule flags every TODO, even a correct one. |
 
 ### Quality gate `<name> gate`
 `Sonar way`'s gate, which judges new code only, with one change: "Coverage on New Code" must be 100% instead of 80%

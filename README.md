@@ -53,6 +53,7 @@ layer starts it if it is not running, and says so):
 ./sonar up       # starts it and waits until it is ready: http://localhost:9000
 ./sonar down     # stops it for every project (its data is kept in named volumes)
 ./sonar status   # tells whether it is running and ready
+./sonar report   # shows the last analysis: the quality gate's conditions and the open issues
 ```
 * It needs about 2 GB of RAM while running: give Docker Desktop enough memory.
 * First login: admin / admin (SonarQube asks you to change the password).

@@ -3,9 +3,10 @@
 #   ./sonar up        start it and wait until it is ready
 #   ./sonar down      stop it (its data is kept in the named volumes)
 #   ./sonar status    tell whether it is running and ready
+#   ./sonar report    show the result of the last analysis: the quality gate's conditions and the open issues
 #   ./sonar export    write the server's rules, quality gate and won't-fix decisions to sonarqube/
 #   ./sonar restore   recreate them on a server from sonarqube/ (e.g. a fresh one)
-# export and restore need SonarQube running and a token: SONAR_TOKEN, or sonar.token in ~/.m2/settings.xml.
+# report, export and restore need SonarQube running and a token: SONAR_TOKEN, or sonar.token in ~/.m2/settings.xml.
 # SONAR_URL points them at another server (default http://localhost:9000).
 set -eu
 
@@ -93,6 +94,19 @@ export_configuration() {
     echo "Exported to $DIR/: quality-profile.xml, deactivated-rules.txt, quality-gate.json, wontfix.json"
 }
 
+# Read only: what the last analysis found, so a failed quality gate can be understood without opening the dashboard.
+report() {
+    connect
+    echo "Quality gate of '$PROJECT':"
+    api_get qualitygates/project_status --data-urlencode "projectKey=$PROJECT" \
+        | jq -r '"  status: \(.projectStatus.status)",
+                 (.projectStatus.conditions[] | "  \(.status)  \(.metricKey) (limit \(.errorThreshold), actual \(.actualValue))")'
+    echo "Open issues:"
+    api_get issues/search --data-urlencode "componentKeys=$PROJECT" --data-urlencode resolved=false \
+        --data-urlencode ps=500 \
+        | jq -r '(.issues | if length == 0 then "  none" else .[] | "  \(.rule)  \(.component | sub("^[^:]*:"; ""))\(if .line then ":\(.line)" else "" end)  \(.message)" end)'
+}
+
 restore_configuration() {
     connect
 
@@ -105,15 +119,19 @@ restore_configuration() {
         api_post qualityprofiles/create --data-urlencode "name=$PROFILE" --data-urlencode language=$LANGUAGE
         api_post qualityprofiles/change_parent --data-urlencode "qualityProfile=$PROFILE" \
             --data-urlencode language=$LANGUAGE --data-urlencode "parentQualityProfile=$PARENT"
-        key="$(profile_key "$PROFILE")"
-        grep -v '^#' "$DIR/deactivated-rules.txt" | grep -v '^$' | while read -r rule; do
-            api_post qualityprofiles/deactivate_rule --data-urlencode "key=$key" --data-urlencode "rule=$rule"
-            echo "Deactivated $rule in '$PROFILE'"
-        done
         echo "Created profile '$PROFILE', extending '$PARENT'"
     else
-        echo "Profile '$PROFILE' already exists: left as it is"
+        echo "Profile '$PROFILE' already exists"
     fi
+    # The deactivations are applied also to a profile that exists, so a rule deactivated in the file reaches the server.
+    key="$(profile_key "$PROFILE")"
+    grep -v '^#' "$DIR/deactivated-rules.txt" | grep -v '^$' | while read -r rule; do
+        if api_post qualityprofiles/deactivate_rule --data-urlencode "key=$key" --data-urlencode "rule=$rule" 2>/dev/null; then
+            echo "Deactivated $rule in '$PROFILE'"
+        else
+            echo "$rule is already deactivated in '$PROFILE'"
+        fi
+    done
     api_post qualityprofiles/add_project --data-urlencode "qualityProfile=$PROFILE" \
         --data-urlencode language=$LANGUAGE --data-urlencode "project=$PROJECT"
 
@@ -185,6 +203,9 @@ case "${1:-}" in
         current="$(status)"
         echo "SonarQube: ${current:-not running} ($URL)"
         ;;
+    report)
+        report
+        ;;
     export)
         export_configuration
         ;;
@@ -192,7 +213,7 @@ case "${1:-}" in
         restore_configuration
         ;;
     *)
-        echo "Usage: ./sonar up|down|status|export|restore" >&2
+        echo "Usage: ./sonar up|down|status|report|export|restore" >&2
         exit 2
         ;;
 esac

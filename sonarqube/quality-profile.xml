@@ -150,19 +150,6 @@
     </rule>
     <rule>
       <repositoryKey>kotlin</repositoryKey>
-      <key>S1135</key>
-      <type>CODE_SMELL</type>
-      <priority>INFO</priority>
-      <impacts>
-        <impact>
-          <softwareQuality>MAINTAINABILITY</softwareQuality>
-          <severity>INFO</severity>
-        </impact>
-      </impacts>
-      <parameters/>
-    </rule>
-    <rule>
-      <repositoryKey>kotlin</repositoryKey>
       <key>S1143</key>
       <type>BUG</type>
       <priority>CRITICAL</priority>

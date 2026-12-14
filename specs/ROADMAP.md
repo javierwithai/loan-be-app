@@ -37,9 +37,9 @@ only uses this service's HTTP API.
 | 10 | Early payoff | 3, 9 |
 | 11 | Refunds | 8, 9 |
 | 12 | Automatic collection | 9 |
-| 13 | Domain events | 7, 9 |
+| 13 | Domain events (not in v1) | |
 | 14 | Metrics and health | 7, 9, 12 |
-| 15 | Loan history | 13 |
+| 15 | Loan history | 7, 9, 11 |
 | 16 | Operations API | 7, 9, 12 |
 | 17 | Container image and deployment (later) | |
 | 18 | Plain-language loan explanation (later) | 7 |
@@ -59,13 +59,12 @@ usable from the webapp; the rest makes it robust.
 | 7 | 4 Credit decision | Needed to accept a loan. |
 | 8 | 7 Loans | The central feature. After it, a webapp can show checkout and the customer's loans. |
 | 9 | 9 Payments | Money moves for the first time. |
-| 10 | 13 Domain events | Added once things happen that other systems care about. |
-| 11 | 12 Automatic collection | Needs payments and loans. |
-| 12 | 14 Metrics and health | Measures what exists by now (loans, payments, outbox, the job). |
-| 13 | 10 Early payoff | Builds on payments and the quote. |
-| 14 | 11 Refunds | The most complex change to a live loan, so it goes when the base is solid. |
-| 15 | 16 Operations API | What support needs. |
-| 16 | 15 Loan history | Reads the events. |
+| 10 | 12 Automatic collection | Needs payments and loans. |
+| 11 | 14 Metrics and health | Measures what exists by now (loans, payments, the job). |
+| 12 | 10 Early payoff | Builds on payments and the quote. |
+| 13 | 11 Refunds | The most complex change to a live loan, so it goes when the base is solid. |
+| 14 | 16 Operations API | What support needs. |
+| 15 | 15 Loan history | Reads what loans, payments and refunds already store. |
 | Later | 17, 18 | Not decided yet. |
 
 ---
@@ -216,7 +215,7 @@ How a merchant starts a purchase.
 4. A merchant cannot create two sessions with the same `merchantReference` (409), unless the earlier one expired.
 5. `returnUrl` must be an `https` URL (or `http://localhost` in the local profile).
 
-**Out of scope:** the page the customer sees (webapp), carts and line items, webhooks to the merchant (see 13).
+**Out of scope:** the page the customer sees (webapp), carts and line items, webhooks to the merchant (see `out_of_scope_v1.md`).
 **Errors:** `VALIDATION_FAILED`, `MERCHANT_NOT_FOUND`, `DUPLICATE_MERCHANT_REFERENCE` (409), `CHECKOUT_NOT_FOUND`,
 `CHECKOUT_EXPIRED` (409).
 
@@ -355,22 +354,9 @@ Installments due today are charged without the customer doing anything.
 
 ---
 
-## 13. Domain events
-Other systems can learn what happened, without losing events.
-
-**Requirements**
-1. Events: `LoanCreated`, `PaymentSucceeded`, `PaymentFailed`, `InstallmentOverdue`, `LoanPaidOff`, `LoanRefunded`
-   (the last one is added when refunds are built, 11). Each has: `eventId`, `type`, `occurredAt`, the id of what changed and its data.
-2. The event is saved in an `outbox` table in the same transaction as the change that causes it (the transactional
-   outbox pattern), so there is never a change without its event or an event without its change.
-3. A publisher reads the pending events in order and sends them to an OUT port (a fake publisher that writes the event
-   to the log; a real queue can replace it later). After it succeeds, the event is marked as sent.
-4. Delivery is at least once. Each event carries its `eventId` so a consumer can ignore duplicates.
-5. Events of the same loan are sent in the order they happened.
-6. Several instances can run the publisher: no event is sent by two of them at the same time.
-7. The request id and trace id of the request that caused the event are saved with it (`docs/ARCHITECTURE.md`, TRACING).
-
-**Out of scope:** a real message broker, consumers, event versioning.
+## 13. Domain events (not in version 1)
+Left out of version 1 on purpose. Its specification is kept in `out_of_scope_v1.md`, section 5, so it can come back as a
+ticket later. The number stays so the others do not change.
 
 ---
 
@@ -379,12 +365,11 @@ To see how the service is doing and to be alerted (the position asks for operati
 
 **Requirements**
 1. Metrics (Micrometer, in Prometheus format at `/actuator/prometheus`): loans created (by plan), credit decisions (by
-   result), payments (by result), amount collected, installments overdue (a gauge), the outbox's pending events and its
-   oldest age (gauges), the duration of the collection job.
+   result), payments (by result), amount collected, installments overdue (a gauge), the duration of the collection job.
 2. Health: `/actuator/health` with liveness and readiness. Readiness is down if the database is not reachable.
 3. Metrics and health are not under the API's version path and are not documented in the OpenAPI spec.
-4. A document, `docs/OPERATIONS.md`, lists each metric, what it means and an alert that should be defined for it (e.g. the
-   outbox's oldest age above 5 minutes).
+4. A document, `docs/OPERATIONS.md`, lists each metric, what it means and an alert that should be defined for it (e.g. no
+   successful collection job for more than 26 hours).
 5. Logs written for money operations include the loan id, never customer data such as names or emails.
 
 **Out of scope:** the monitoring system, dashboards, on-call rotations.
@@ -392,16 +377,32 @@ To see how the service is doing and to be alerted (the position asks for operati
 ---
 
 ## 15. Loan history
-A readable timeline of what happened to a loan.
+A readable timeline of what happened to a loan. It is built when it is asked for, from what the other features already
+store: it needs no table of its own and no events.
 
 **Requirements**
-1. `GET /v1/loans/{loanId}/history` returns the events of that loan (13), from oldest to newest, in a human form (`type`,
-   `occurredAt`, `summary`, amounts).
-2. Only the customer, and the merchant of the loan, can read it. The customer does not see internal data (the provider's
-   raw answers).
-3. It is paged.
+1. `GET /v1/loans/{loanId}/history` returns the timeline of the loan, from oldest to newest. Each entry has `type`,
+   `occurredAt`, `summary` (a short sentence) and, when there is one, `amount`.
+2. Where each kind of entry comes from:
 
-**Out of scope:** exports, search across loans.
+   | type | Source | `occurredAt` |
+   |------|--------|--------------|
+   | `LOAN_CREATED` | the loan (7) | when it was created |
+   | `PAYMENT_SUCCEEDED` | the payments (9) | when the payment succeeded |
+   | `PAYMENT_FAILED` | the payments (9) | when the attempt failed |
+   | `INSTALLMENT_OVERDUE` | the schedule (7) and the clock | the day after the due date, for an installment that is overdue now or was paid after its due date |
+   | `REFUND` | the refunds (11) | when it was made |
+   | `LOAN_PAID_OFF` | the loan (7) | when the last installment was paid, or the payoff (10) |
+
+3. Entries with the same time are ordered by the order in which they were created, so the result is always the same.
+4. Only the customer, and the merchant of the loan, can read it. The customer does not see internal data (the provider's raw
+   answers).
+5. It is paged.
+6. It shows only what is stored. A change that leaves no trace in the data (for example, a retry that was not stored) does
+   not appear.
+
+**Out of scope:** exports, search across loans, entries for domain events (see `out_of_scope_v1.md`, section 5).
+**Errors:** `LOAN_NOT_FOUND`, `FORBIDDEN`.
 
 ---
 

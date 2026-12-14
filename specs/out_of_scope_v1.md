@@ -34,3 +34,26 @@ change.
 
 ## 4. Plain-language loan explanation with an LLM (roadmap feature 18)
 **Decision:** not now. The core of the service comes first.
+
+## 5. Domain events (roadmap feature 13)
+Other systems can learn what happened, without losing events.
+
+**Requirements**
+1. Events: `LoanCreated`, `PaymentSucceeded`, `PaymentFailed`, `InstallmentOverdue`, `LoanPaidOff`, `LoanRefunded`
+   (the last one is added when refunds are built, 11). Each has: `eventId`, `type`, `occurredAt`, the id of what changed and its data.
+2. The event is saved in an `outbox` table in the same transaction as the change that causes it (the transactional
+   outbox pattern), so there is never a change without its event or an event without its change.
+3. A publisher reads the pending events in order and sends them to an OUT port (a fake publisher that writes the event
+   to the log; a real queue can replace it later). After it succeeds, the event is marked as sent.
+4. Delivery is at least once. Each event carries its `eventId` so a consumer can ignore duplicates.
+5. Events of the same loan are sent in the order they happened.
+6. Several instances can run the publisher: no event is sent by two of them at the same time.
+7. The request id and trace id of the request that caused the event are saved with it (`docs/ARCHITECTURE.md`, TRACING).
+
+**Out of scope:** a real message broker, consumers, event versioning.
+
+**Decision:** not in version 1. The service is complete without it. It was meant for other systems to learn what
+happened, and there are none yet.
+
+**To add it later:** the requirements above, plus the events that refunds (11) and automatic collection (12) would
+publish, and, if wanted, a loan history (15) that reads the events instead of the stored data.

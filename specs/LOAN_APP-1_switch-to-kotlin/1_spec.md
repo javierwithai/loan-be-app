@@ -1,4 +1,4 @@
-Ticket state: NOT_STARTED
+Ticket state: FINISHED
 
 # LOAN_APP-1: Switch the backend to Kotlin
 

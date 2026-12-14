@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Backend service for a todo app (Java, Spring Boot, MySQL).
+Backend service for a Loan APP (Kotlin, Spring Boot, MySQL).
 
 The docs in `docs/` are the single source of truth. This file only tells you
 what to read and when. Do not duplicate their content here.

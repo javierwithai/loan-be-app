@@ -2,6 +2,8 @@ How tests are written: what test code looks like and how tests are designed. Abo
 (CODE_QUALITY.md): never change an existing test without asking for permission first.
 
 # TEST CODE
+* Tests are written in Kotlin, with JUnit, mocks with mockito-kotlin (`mock()`, `whenever`, `verify`) and assertions
+  with AssertJ.
 * Use meaningful test names that describe behavior (e.g., "sumsTwoPositiveNumbers").
 * Make test failures clear and informative.
 * We aim at 100% real coverage: all the code tested in a meaningful way, lines and branches.

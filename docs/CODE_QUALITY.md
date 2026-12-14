@@ -28,20 +28,21 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
 * Make dependencies explicit
 * Keep methods small and focused on a single responsibility
 * Minimize state and side effects
-  * Prefer immutable objects: records for data, final fields set in the constructor.
+  * Prefer immutable objects: data classes for data, `val` properties set in the constructor.
   * Models have no setters: a change produces a new object, or goes through a method named after the business
     operation (e.g. task.complete(now) instead of setState(COMPLETED)).
   * JPA entities are the exception (they need a no-arg constructor and mutable fields). They never leave the
     repository.
 * No null for absent values
-  * Methods that may find nothing return Optional. Collections are returned empty, never null.
-  * Parameters and fields are not null unless documented. Constructors reject null early (Objects.requireNonNull).
+  * Methods that may find nothing return a nullable type (e.g. Task?). Collections are returned empty, never null.
+  * Parameters and properties have non-null types unless documented: the compiler rejects null, so no null checks are
+    needed for them.
 * Use the simplest solution that could possibly work
 
 # COMMENTS
 * Comments explain why, not what: the reason, the trade-off or the non-obvious constraint. If a comment only repeats
   the code, improve the naming instead.
-* Javadoc on public types, and on public methods whose purpose is not obvious from their name.
+* KDoc on public types, and on public methods whose purpose is not obvious from their name.
 * No commented-out code: git keeps the history.
 * Every TODO says when it was added, by whom and why: // TODO(2026-12-06, Javier): the reason. A ticket is optional;
   when the work is tracked in one, it follows the author: // TODO(2026-12-06, Javier) TODO_APP-14: the reason.

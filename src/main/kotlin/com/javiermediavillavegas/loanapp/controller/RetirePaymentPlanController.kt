@@ -39,7 +39,7 @@ class RetirePaymentPlanController(
     @ApiResponse(
         responseCode = "400",
         description = "`status` is missing or is not `RETIRED`, the id in the path is not a number, or the " +
-            "`Requesting-Operator-Id` header is missing or not a number.",
+            "`Requesting-User-Id` header is missing or not a number.",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(
@@ -58,13 +58,16 @@ class RetirePaymentPlanController(
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun retire(
-        @Parameter(description = "The id of the operator who makes the request, set by the gateway.", required = true)
-        @RequestHeader("Requesting-Operator-Id") operatorId: Long,
+        @Parameter(
+            description = "The id of the user who makes the request, set by the gateway. Must be an operator.",
+            required = true,
+        )
+        @RequestHeader("Requesting-User-Id") userId: Long,
         @Parameter(description = "The id of the plan.", example = "1")
         @PathVariable planId: Long,
         @RequestBody request: RetirePaymentPlanRequest,
     ): PaymentPlanResponse {
         requestValidator.validate(request)
-        return adapter.toResponse(retirePaymentPlan.retire(adapter.toRetireInput(operatorId, planId)).plan)
+        return adapter.toResponse(retirePaymentPlan.retire(adapter.toRetireInput(userId, planId)).plan)
     }
 }

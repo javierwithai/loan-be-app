@@ -36,7 +36,7 @@ class GetPaymentPlanEndToEndTest {
     fun aCallerWhoIsNotAnOperatorCanReadAPlanToo() {
         val id = createdId()
 
-        val reply = api.get("/v1/payment-plans/$id", operatorId = "7")
+        val reply = api.get("/v1/payment-plans/$id", userId = "7")
 
         assertThat(reply.status).isEqualTo(200)
     }

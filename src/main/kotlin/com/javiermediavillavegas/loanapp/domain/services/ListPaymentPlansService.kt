@@ -19,7 +19,7 @@ class ListPaymentPlansService(
 
     override fun list(input: ListPaymentPlans.Input): ListPaymentPlans.Output {
         if (input.includeRetired) {
-            operatorAuthorization.requireOperator(input.requestingOperatorId)
+            operatorAuthorization.requireOperator(input.requestingUserId)
         }
         paymentPlanFilterValidator.validate(input.amount)
         val statuses = if (input.includeRetired) ALL_STATUSES else ACTIVE_ONLY

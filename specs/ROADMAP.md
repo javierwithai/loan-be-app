@@ -15,8 +15,9 @@ only uses this service's HTTP API.
   rounding rule is written in each feature that divides money.
 * **Time** comes from the injected `Clock`, in UTC. Dates of installments are calendar dates (no time of day).
 * **Who is calling:** this service does not authenticate. The gateway sends `Requesting-User-Id` (`docs/STACK.md`). A
-  customer only sees and changes their own data. Merchants and operators are identified by a header too (see 2 and 16). An operator is a person of our own team
-  (for example, the one who creates the payment plans).
+  customer only sees and changes their own data. Merchants are identified by their own header (see 2). An operator is
+  a user of our own team (for example, the one who creates the payment plans): the same `Requesting-User-Id`, and the
+  service checks that the user is listed as an operator (see 1 and 16).
 * **Errors** use Problem Details with our codes (`docs/ARCHITECTURE.md`, ERRORS). Each feature lists the ones it adds.
 * **No fees on top:** the total a customer pays is the amount plus the interest of the plan, shown before accepting. There
   are no late fees, no prepayment penalties and no other charges.
@@ -410,8 +411,8 @@ store: it needs no table of its own and no events.
 What a person on the support team needs.
 
 **Requirements**
-1. Operators are identified by the `Requesting-Operator-Id` header, which the gateway sets. Every operation here
-   checks it, and so do plan management (1) and merchant creation (2.4). The check itself is built in feature 1, the first
+1. An operator is a user: the gateway sets `Requesting-User-Id`, and every operation here checks that this user is
+   an operator, and so do plan management (1) and merchant creation (2.4). The check itself is built in feature 1, the first
    one that needs it.
 2. `GET /v1/ops/loans?status=OVERDUE` lists loans with overdue installments, with the days overdue and the amount, from the
    one overdue the longest (paged).

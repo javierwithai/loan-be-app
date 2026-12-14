@@ -20,9 +20,9 @@ class PaymentPlanAdapter {
      * The request must have been validated: none of its fields is null, which is why `!!` is safe here (the domain
      * checks the values themselves).
      */
-    fun toCreateInput(operatorId: Long, request: CreatePaymentPlanRequest): CreatePaymentPlan.Input =
+    fun toCreateInput(userId: Long, request: CreatePaymentPlanRequest): CreatePaymentPlan.Input =
         CreatePaymentPlan.Input(
-            requestingOperatorId = operatorId,
+            requestingUserId = userId,
             values = PaymentPlanValues(
                 code = request.code!!,
                 name = request.name!!,
@@ -35,15 +35,15 @@ class PaymentPlanAdapter {
         )
 
     /** The query must have been validated: `status` is null, `ACTIVE` or `ALL`. */
-    fun toListInput(operatorId: Long?, status: String?, amount: Long?): ListPaymentPlans.Input =
+    fun toListInput(userId: Long?, status: String?, amount: Long?): ListPaymentPlans.Input =
         ListPaymentPlans.Input(
-            requestingOperatorId = operatorId,
+            requestingUserId = userId,
             includeRetired = status == ListPaymentPlansQueryValidator.ALL,
             amount = amount,
         )
 
-    fun toRetireInput(operatorId: Long, planId: Long): RetirePaymentPlan.Input =
-        RetirePaymentPlan.Input(requestingOperatorId = operatorId, planId = planId)
+    fun toRetireInput(userId: Long, planId: Long): RetirePaymentPlan.Input =
+        RetirePaymentPlan.Input(requestingUserId = userId, planId = planId)
 
     fun toResponse(plan: PaymentPlan): PaymentPlanResponse =
         PaymentPlanResponse(

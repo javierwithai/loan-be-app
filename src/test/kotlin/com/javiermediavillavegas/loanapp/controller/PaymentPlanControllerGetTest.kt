@@ -67,7 +67,7 @@ class PaymentPlanControllerGetTest {
     fun aCallerWhoIsNotAnOperatorCanReadItToo() {
         whenever(getPaymentPlan.get(GetPaymentPlan.Input(1))).thenReturn(GetPaymentPlan.Output(plan))
 
-        assertThat(get().header("Requesting-Operator-Id", "7")).hasStatusOk().bodyJson().isStrictlyEqualTo(planJson)
+        assertThat(get().header("Requesting-User-Id", "7")).hasStatusOk().bodyJson().isStrictlyEqualTo(planJson)
     }
 
     @Test

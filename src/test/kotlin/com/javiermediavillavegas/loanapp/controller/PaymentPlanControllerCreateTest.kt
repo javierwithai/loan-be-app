@@ -51,10 +51,10 @@ class PaymentPlanControllerCreateTest {
           "aprBasisPoints": 0, "minAmount": 5000, "maxAmount": 100000 }
     """.trimIndent()
 
-    private fun post(body: String? = validBody, operatorId: String? = "1") =
+    private fun post(body: String? = validBody, userId: String? = "1") =
         mvc.post().uri("/loan-app/v1/payment-plans").contextPath("/loan-app").contentType(MediaType.APPLICATION_JSON).let { request ->
             val withBody = if (body != null) request.content(body) else request
-            if (operatorId != null) withBody.header("Requesting-Operator-Id", operatorId) else withBody
+            if (userId != null) withBody.header("Requesting-User-Id", userId) else withBody
         }
 
     private fun problemFieldErrors(vararg errors: String) =
@@ -106,7 +106,7 @@ class PaymentPlanControllerCreateTest {
     fun answers403WhenTheDomainSaysTheCallerIsNotAnOperator() {
         whenever(createPaymentPlan.create(CreatePaymentPlan.Input(7, values))).doThrow(ForbiddenException())
 
-        assertThat(post(operatorId = "7")).hasStatus(403).bodyJson().extractingPath("\$.code").isEqualTo("FORBIDDEN")
+        assertThat(post(userId = "7")).hasStatus(403).bodyJson().extractingPath("\$.code").isEqualTo("FORBIDDEN")
     }
 
     @Test
@@ -188,16 +188,16 @@ class PaymentPlanControllerCreateTest {
 
     @Test
     fun reportsAMissingOperatorHeader() {
-        assertThat(post(operatorId = null)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-Operator-Id", "code" to "REQUIRED", "message" to "Header is required."))
+        assertThat(post(userId = null)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "REQUIRED", "message" to "Header is required."))
         )
         verifyNoInteractions(createPaymentPlan)
     }
 
     @Test
     fun reportsAnOperatorHeaderThatIsNotANumber() {
-        assertThat(post(operatorId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-Operator-Id", "code" to "INVALID", "message" to "Must be a number."))
+        assertThat(post(userId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "INVALID", "message" to "Must be a number."))
         )
         verifyNoInteractions(createPaymentPlan)
     }

@@ -37,7 +37,7 @@ class ListPaymentPlansController(
     @ApiResponse(
         responseCode = "400",
         description = "`status` is not `ACTIVE` or `ALL`, `amount` is not a number or not greater than 0, or " +
-            "`status=ALL` comes without the `Requesting-Operator-Id` header (or it is not a number).",
+            "`status=ALL` comes without the `Requesting-User-Id` header (or it is not a number).",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(
@@ -46,8 +46,11 @@ class ListPaymentPlansController(
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun list(
-        @Parameter(description = "The operator who asks. Only needed with `status=ALL`.")
-        @RequestHeader("Requesting-Operator-Id", required = false) operatorId: Long?,
+        @Parameter(
+            description = "The user who asks, set by the gateway. " +
+                "Only needed with `status=ALL`, and then it must be an operator.",
+        )
+        @RequestHeader("Requesting-User-Id", required = false) userId: Long?,
         @Parameter(
             description = "A purchase amount in cents: only the plans that accept it are listed.",
             example = "15000",
@@ -56,7 +59,7 @@ class ListPaymentPlansController(
         @Parameter(description = "`ACTIVE` (the default) or `ALL`, to include the retired plans.", example = "ALL")
         @RequestParam(required = false) status: String?,
     ): List<PaymentPlanResponse> {
-        queryValidator.validate(status, operatorId)
-        return listPaymentPlans.list(adapter.toListInput(operatorId, status, amount)).plans.map(adapter::toResponse)
+        queryValidator.validate(status, userId)
+        return listPaymentPlans.list(adapter.toListInput(userId, status, amount)).plans.map(adapter::toResponse)
     }
 }

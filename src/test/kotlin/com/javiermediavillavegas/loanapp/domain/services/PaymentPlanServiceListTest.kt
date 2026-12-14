@@ -44,7 +44,7 @@ class PaymentPlanServiceListTest {
     fun asksOnlyForTheActivePlansByDefault() {
         repositoryHas(active, payIn4)
 
-        service.list(ListPaymentPlans.Input(requestingOperatorId = null, includeRetired = false, amount = null))
+        service.list(ListPaymentPlans.Input(requestingUserId = null, includeRetired = false, amount = null))
 
         verify(findPaymentPlans).find(FindPaymentPlans.Input(active))
     }
@@ -53,7 +53,7 @@ class PaymentPlanServiceListTest {
     fun asksForTheActiveAndTheRetiredPlansWhenIncludingRetired() {
         repositoryHas(activeAndRetired, payIn4)
 
-        service.list(ListPaymentPlans.Input(requestingOperatorId = 1, includeRetired = true, amount = null))
+        service.list(ListPaymentPlans.Input(requestingUserId = 1, includeRetired = true, amount = null))
 
         verify(findPaymentPlans).find(FindPaymentPlans.Input(activeAndRetired))
     }

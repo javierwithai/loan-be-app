@@ -19,7 +19,7 @@ class RetirePaymentPlanService(
 ) : RetirePaymentPlan {
 
     override fun retire(input: RetirePaymentPlan.Input): RetirePaymentPlan.Output {
-        operatorAuthorization.requireOperator(input.requestingOperatorId)
+        operatorAuthorization.requireOperator(input.requestingUserId)
         val plan = findPaymentPlan.find(FindPaymentPlan.Input(input.planId)).plan
             ?: throw PaymentPlanNotFoundException(input.planId)
         val retired = plan.retire()

@@ -41,7 +41,7 @@ class CreatePaymentPlanController(
     @ApiResponse(
         responseCode = "400",
         description = "A field is missing or has a wrong type, a value breaks a rule (the `errors` list has every " +
-            "problem), or the `Requesting-Operator-Id` header is missing or not a number.",
+            "problem), or the `Requesting-User-Id` header is missing or not a number.",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(
@@ -55,13 +55,16 @@ class CreatePaymentPlanController(
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun create(
-        @Parameter(description = "The id of the operator who makes the request, set by the gateway.", required = true)
-        @RequestHeader("Requesting-Operator-Id") operatorId: Long,
+        @Parameter(
+            description = "The id of the user who makes the request, set by the gateway. Must be an operator.",
+            required = true,
+        )
+        @RequestHeader("Requesting-User-Id") userId: Long,
         @RequestBody request: CreatePaymentPlanRequest,
         httpRequest: HttpServletRequest,
     ): ResponseEntity<PaymentPlanResponse> {
         requestValidator.validate(request)
-        val plan = createPaymentPlan.create(adapter.toCreateInput(operatorId, request)).plan
+        val plan = createPaymentPlan.create(adapter.toCreateInput(userId, request)).plan
         val location = URI.create("${httpRequest.contextPath}$PAYMENT_PLANS_PATH/${plan.id}")
         return ResponseEntity.created(location).body(adapter.toResponse(plan))
     }

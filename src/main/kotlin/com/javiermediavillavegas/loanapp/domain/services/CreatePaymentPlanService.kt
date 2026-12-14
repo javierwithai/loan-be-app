@@ -20,7 +20,7 @@ class CreatePaymentPlanService(
 ) : CreatePaymentPlan {
 
     override fun create(input: CreatePaymentPlan.Input): CreatePaymentPlan.Output {
-        operatorAuthorization.requireOperator(input.requestingOperatorId)
+        operatorAuthorization.requireOperator(input.requestingUserId)
         paymentPlanValidator.validate(input.values)
         val saved = savePaymentPlan.save(SavePaymentPlan.Input(input.values, Instant.now(clock)))
         return CreatePaymentPlan.Output(saved.plan)

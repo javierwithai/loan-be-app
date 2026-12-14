@@ -16,8 +16,8 @@ fun interface ListPaymentPlans {
      */
     fun list(input: Input): Output
 
-    /** [requestingOperatorId] is only needed to include the retired plans. */
-    data class Input(val requestingOperatorId: Long?, val includeRetired: Boolean, val amount: Long?)
+    /** [requestingUserId] is only needed to include the retired plans. */
+    data class Input(val requestingUserId: Long?, val includeRetired: Boolean, val amount: Long?)
 
     data class Output(val plans: List<PaymentPlan>)
 }

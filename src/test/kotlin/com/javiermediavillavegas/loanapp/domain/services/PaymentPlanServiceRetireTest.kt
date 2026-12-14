@@ -33,7 +33,7 @@ class PaymentPlanServiceRetireTest {
     private val operatorAuthorization = mock<OperatorAuthorization>()
     private val service = RetirePaymentPlanService(findPaymentPlan, markPaymentPlanRetired, operatorAuthorization)
 
-    private val input = RetirePaymentPlan.Input(requestingOperatorId = 1, planId = 1)
+    private val input = RetirePaymentPlan.Input(requestingUserId = 1, planId = 1)
 
     private fun planIsStored(stored: PaymentPlan?) {
         whenever(findPaymentPlan.find(FindPaymentPlan.Input(stored?.id ?: 99))).thenReturn(FindPaymentPlan.Output(stored))

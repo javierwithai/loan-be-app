@@ -38,7 +38,7 @@ application as above and run:
 ```
 It calls `POST /v1/payment-plans` as operator 1, the one the `local` profile lists (`app.authorization.operator-ids`).
 A plan that already exists is skipped, so it can be run again; any other answer stops it with the error. To load them
-into another running service: `OPERATOR_ID=<id> ./scripts/load-example-plans.sh <base-url>`, with the base URL
+into another running service: `USER_ID=<id> ./scripts/load-example-plans.sh <base-url>`, with the base URL
 including the context path (default `http://localhost:8080/loan-app`).
 
 It is a script, and not a migration, because the tests run with the `local` profile too and must start with an empty

@@ -18,7 +18,7 @@ fun interface RetirePaymentPlan {
      */
     fun retire(input: Input): Output
 
-    data class Input(val requestingOperatorId: Long, val planId: Long)
+    data class Input(val requestingUserId: Long, val planId: Long)
 
     data class Output(val plan: PaymentPlan)
 }

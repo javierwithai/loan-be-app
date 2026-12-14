@@ -41,7 +41,7 @@ They carry business data and no HTTP information.
 * `PaymentPlanFilterValidator.validate(amount)`: `amount`, when present, greater than 0: `Must be greater than 0.`
 
 ### Authorization (`domain/authorization`)
-* `OperatorAuthorization(operatorIds: Set<Long>)`, a plain class with `requireOperator(operatorId: Long?)`. It throws
+* `OperatorAuthorization(operatorIds: Set<Long>)`, a plain class with `requireOperator(userId: Long?)`. It throws
   `ForbiddenException` when the id is `null` or not in the set. It is created in `configuration` because the ids come
   from properties, which the domain does not read.
 
@@ -50,10 +50,10 @@ Each port is an interface with one method, one input object and one output objec
 
 | IN port | Input | Output |
 |---------|-------|--------|
-| `CreatePaymentPlan` | `requestingOperatorId: Long`, `code`, `name`, `installments`, `frequency`, `aprBasisPoints`, `minAmount`, `maxAmount` | `plan: PaymentPlan` |
+| `CreatePaymentPlan` | `requestingUserId: Long`, `code`, `name`, `installments`, `frequency`, `aprBasisPoints`, `minAmount`, `maxAmount` | `plan: PaymentPlan` |
 | `GetPaymentPlan` | `planId: Long` | `plan: PaymentPlan` |
-| `ListPaymentPlans` | `requestingOperatorId: Long?`, `includeRetired: Boolean`, `amount: Long?` | `plans: List<PaymentPlan>` |
-| `RetirePaymentPlan` | `requestingOperatorId: Long`, `planId: Long` | `plan: PaymentPlan` |
+| `ListPaymentPlans` | `requestingUserId: Long?`, `includeRetired: Boolean`, `amount: Long?` | `plans: List<PaymentPlan>` |
+| `RetirePaymentPlan` | `requestingUserId: Long`, `planId: Long` | `plan: PaymentPlan` |
 
 | OUT port | Input | Output |
 |----------|-------|--------|
@@ -126,10 +126,10 @@ endpoint changed the tests of the others. They share the path and the documentat
 
 | Method and path | Header | Body or query | Success |
 |-----------------|--------|---------------|---------|
-| `POST /` | `Requesting-Operator-Id` | `CreatePaymentPlanRequest` | 201, `PaymentPlanResponse`, `Location` |
+| `POST /` | `Requesting-User-Id` | `CreatePaymentPlanRequest` | 201, `PaymentPlanResponse`, `Location` |
 | `GET /{planId}` | none | | 200, `PaymentPlanResponse` |
-| `GET /` | `Requesting-Operator-Id` only with `status=ALL` | `amount`, `status` | 200, `List<PaymentPlanResponse>` |
-| `PATCH /{planId}` | `Requesting-Operator-Id` | `RetirePaymentPlanRequest` | 200, `PaymentPlanResponse` |
+| `GET /` | `Requesting-User-Id` only with `status=ALL` | `amount`, `status` | 200, `List<PaymentPlanResponse>` |
+| `PATCH /{planId}` | `Requesting-User-Id` | `RetirePaymentPlanRequest` | 200, `PaymentPlanResponse` |
 
 * `Location` is relative and built from the context path: `/loan-app/v1/payment-plans/{id}`.
 * The header is read as a `Long`, so a missing or non-numeric one is answered by the existing advice (`REQUIRED` /
@@ -147,7 +147,7 @@ endpoint changed the tests of the others. They share the path and the documentat
 * **`validator/RetirePaymentPlanRequestValidator`:** `status` missing is `REQUIRED`; anything but `RETIRED` is `INVALID`
   "Must be RETIRED.". This is a rule about what the request can mean (it only supports retiring), not about a plan's value.
 * **`validator/ListPaymentPlansQueryValidator`:** `status` can only be `ACTIVE` or `ALL` (`INVALID` "Must be ACTIVE or
-  ALL."); with `ALL`, the `Requesting-Operator-Id` header is required (`REQUIRED` "Header is required."). It receives the
+  ALL."); with `ALL`, the `Requesting-User-Id` header is required (`REQUIRED` "Header is required."). It receives the
   `status` as text on purpose, so the message above is ours and not Spring's generic one.
 * **`adapter/PaymentPlanAdapter`:** request to IN port input, and model to `PaymentPlanResponse`.
 
@@ -168,7 +168,7 @@ endpoint changed the tests of the others. They share the path and the documentat
 
 ### Documentation
 OpenAPI annotations only in the controller and its DTOs: `@Tag`, an `@Operation` per endpoint, an `@ApiResponse` for
-each status it can answer (the table above plus 400), `Requesting-Operator-Id` documented as a header, and examples of
+each status it can answer (the table above plus 400), `Requesting-User-Id` documented as a header, and examples of
 the plan.
 
 ## Configuration

@@ -42,8 +42,9 @@ later tickets reuse.
    allowed is to retire it. To change anything else, an operator retires the plan and creates another.
 
 ### Operators
-5. The operations marked "operator" below need the `Requesting-Operator-Id` header, a number, set by the gateway.
-   * Missing, or not a number: 400 `VALIDATION_FAILED` (like `Requesting-User-Id` in `docs/ARCHITECTURE.md`).
+5. An operator is a user. The operations marked "operator" below need the `Requesting-User-Id` header, a number, set by
+   the gateway (`docs/ARCHITECTURE.md`, AUTHORIZATION), and the user must be an operator.
+   * Missing, or not a number: 400 `VALIDATION_FAILED`.
    * A valid number that is not an operator: 403 `FORBIDDEN`.
 6. Who is an operator: the ids listed in the application properties (`app.authorization.operator-ids`). The local profile
    lists one operator, with id 1.
@@ -105,7 +106,7 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 ### Creating
 1. **An operator creates a plan.**
 
-   `POST /v1/payment-plans` with `Requesting-Operator-Id: 1`:
+   `POST /v1/payment-plans` with `Requesting-User-Id: 1`:
    ```json
    { "code": "PAY_IN_4", "name": "Pay in 4", "installments": 4, "frequency": "BIWEEKLY",
      "aprBasisPoints": 0, "minAmount": 5000, "maxAmount": 100000 }
@@ -114,7 +115,7 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 
 2. **Invalid values: all problems at once.**
 
-   `POST /v1/payment-plans` with `Requesting-Operator-Id: 1`:
+   `POST /v1/payment-plans` with `Requesting-User-Id: 1`:
    ```json
    { "code": "pay in 4", "name": "  ", "installments": 0, "frequency": "BIWEEKLY",
      "aprBasisPoints": 4000, "minAmount": 5000, "maxAmount": 5000 }
@@ -140,10 +141,10 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
    * `"frequency": "WEEKLY"`: `400`, `{ "field": "frequency", "code": "INVALID", "message": "Has an invalid value." }`.
    * No body: `400`, `{ "field": "<body>", "code": "REQUIRED", "message": "Request body is required." }`.
 
-4. **The `Requesting-Operator-Id` header.**
-   * Missing: `400`, `{ "field": "Requesting-Operator-Id", "code": "REQUIRED", "message": "Header is required." }`.
-   * `Requesting-Operator-Id: abc`: `400`, `{ "field": "Requesting-Operator-Id", "code": "INVALID", "message": "Must be a number." }`.
-   * `Requesting-Operator-Id: 7` (not in the list of operators): `403`:
+4. **The `Requesting-User-Id` header.**
+   * Missing: `400`, `{ "field": "Requesting-User-Id", "code": "REQUIRED", "message": "Header is required." }`.
+   * `Requesting-User-Id: abc`: `400`, `{ "field": "Requesting-User-Id", "code": "INVALID", "message": "Must be a number." }`.
+   * `Requesting-User-Id: 7` (not in the list of operators): `403`:
      ```json
      { "title": "Forbidden", "status": 403, "detail": "The requesting user is not allowed to perform this operation.",
        "code": "FORBIDDEN" }
@@ -186,13 +187,13 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 
 9. **Retired plans.** With `MONTHS_3` retired:
    * `GET /v1/payment-plans`: the other three (`MONTHS_3` is not listed).
-   * `GET /v1/payment-plans?status=ALL` with `Requesting-Operator-Id: 1`: all four, `MONTHS_3` with `"status": "RETIRED"`.
+   * `GET /v1/payment-plans?status=ALL` with `Requesting-User-Id: 1`: all four, `MONTHS_3` with `"status": "RETIRED"`.
    * `GET /v1/payment-plans?status=ALL&amount=15000` as operator 1: `MONTHS_3` (retired) and `PAY_IN_4`.
-   * `?status=ALL` with no `Requesting-Operator-Id`: `400` (header required). With operator 7 (not an operator): `403`.
+   * `?status=ALL` with no `Requesting-User-Id`: `400` (header required). With operator 7 (not an operator): `403`.
    * `?status=DONE`: `400`, `{ "field": "status", "code": "INVALID", "message": "Must be ACTIVE or ALL." }`.
 
 ### Retiring
-10. **An operator retires a plan.** `PATCH /v1/payment-plans/1` with `Requesting-Operator-Id: 1` and the body
+10. **An operator retires a plan.** `PATCH /v1/payment-plans/1` with `Requesting-User-Id: 1` and the body
     `{ "status": "RETIRED" }`: `200` with the plan, now `"status": "RETIRED"`. Nothing else changes: its `code` stays
     taken (example 5).
     * Again: `409`, code `PLAN_ALREADY_RETIRED`, detail `Payment plan 1 is already retired.`

@@ -18,7 +18,7 @@ fun interface CreatePaymentPlan {
      */
     fun create(input: Input): Output
 
-    data class Input(val requestingOperatorId: Long, val values: PaymentPlanValues)
+    data class Input(val requestingUserId: Long, val values: PaymentPlanValues)
 
     data class Output(val plan: PaymentPlan)
 }

@@ -73,7 +73,7 @@ class CreatePaymentPlanEndToEndTest {
 
     @Test
     fun aCallerWhoIsNotAnOperatorCannotCreateAndNothingIsStored() {
-        val reply = api.create(planJson(), operatorId = "7")
+        val reply = api.create(planJson(), userId = "7")
 
         assertThat(reply.status).isEqualTo(403)
         assertThat(reply.problemCode()).isEqualTo("FORBIDDEN")
@@ -82,10 +82,10 @@ class CreatePaymentPlanEndToEndTest {
 
     @Test
     fun withoutTheOperatorHeaderTheRequestIsRejected() {
-        val reply = api.create(planJson(), operatorId = null)
+        val reply = api.create(planJson(), userId = null)
 
         assertThat(reply.status).isEqualTo(400)
-        assertThat(reply.errorFields()).containsExactly("Requesting-Operator-Id")
+        assertThat(reply.errorFields()).containsExactly("Requesting-User-Id")
     }
 
     @Test

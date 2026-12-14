@@ -59,7 +59,7 @@ class RetirePaymentPlanEndToEndTest {
     fun aCallerWhoIsNotAnOperatorCannotRetireAndThePlanStaysActive() {
         val id = createdId()
 
-        val reply = api.retire(id, operatorId = "7")
+        val reply = api.retire(id, userId = "7")
 
         assertThat(reply.status).isEqualTo(403)
         assertThat(reply.problemCode()).isEqualTo("FORBIDDEN")
@@ -91,10 +91,10 @@ class RetirePaymentPlanEndToEndTest {
     fun withoutTheOperatorHeaderTheRequestIsRejected() {
         val id = createdId()
 
-        val reply = api.retire(id, operatorId = null)
+        val reply = api.retire(id, userId = null)
 
         assertThat(reply.status).isEqualTo(400)
-        assertThat(reply.errorFields()).containsExactly("Requesting-Operator-Id")
+        assertThat(reply.errorFields()).containsExactly("Requesting-User-Id")
     }
 
     @Test

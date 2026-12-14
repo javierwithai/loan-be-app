@@ -32,26 +32,26 @@ class PaymentPlanApiClient(port: Int, private val contextPath: String) {
         fun planCodes(): List<String> = json.asSequence().map { it.path("code").asString() }.toList()
     }
 
-    fun send(method: HttpMethod, path: String, body: String? = null, operatorId: String? = null): Reply =
+    fun send(method: HttpMethod, path: String, body: String? = null, userId: String? = null): Reply =
         client.method(method)
             .uri("$contextPath$path")
             .contentType(MediaType.APPLICATION_JSON)
-            .headers { headers -> if (operatorId != null) headers.set("Requesting-Operator-Id", operatorId) }
+            .headers { headers -> if (userId != null) headers.set("Requesting-User-Id", userId) }
             .apply { if (body != null) body(body) }
             .exchange { _, response ->
                 Reply(response.statusCode.value(), response.headers.location?.toString(), response.bodyTo(String::class.java).orEmpty())
             }
 
     /** Creates a plan as the given operator (1 by default, the one the local profile lists). */
-    fun create(body: String, operatorId: String? = "1") = send(HttpMethod.POST, "/v1/payment-plans", body, operatorId)
+    fun create(body: String, userId: String? = "1") = send(HttpMethod.POST, "/v1/payment-plans", body, userId)
 
     /** Reads whatever a `Location` header or a path points to. */
-    fun get(path: String, operatorId: String? = null) = send(HttpMethod.GET, path, operatorId = operatorId)
+    fun get(path: String, userId: String? = null) = send(HttpMethod.GET, path, userId = userId)
 
-    fun list(query: String = "", operatorId: String? = null) = get("/v1/payment-plans$query", operatorId)
+    fun list(query: String = "", userId: String? = null) = get("/v1/payment-plans$query", userId)
 
-    fun retire(planId: Long, operatorId: String? = "1", body: String = """{ "status": "RETIRED" }""") =
-        send(HttpMethod.PATCH, "/v1/payment-plans/$planId", body, operatorId)
+    fun retire(planId: Long, userId: String? = "1", body: String = """{ "status": "RETIRED" }""") =
+        send(HttpMethod.PATCH, "/v1/payment-plans/$planId", body, userId)
 
     companion object {
         /** The JSON to create a plan; the defaults are the `PAY_IN_4` plan of the spec. */

@@ -8,9 +8,9 @@ import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
  */
 class OperatorAuthorization(private val operatorIds: Set<Long>) {
 
-    /** Throws [ForbiddenException] unless [operatorId] is an operator. A missing id is not one. */
-    fun requireOperator(operatorId: Long?) {
-        if (operatorId == null || operatorId !in operatorIds) {
+    /** Throws [ForbiddenException] unless [userId] is an operator. A missing id is not one. */
+    fun requireOperator(userId: Long?) {
+        if (userId == null || userId !in operatorIds) {
             throw ForbiddenException()
         }
     }

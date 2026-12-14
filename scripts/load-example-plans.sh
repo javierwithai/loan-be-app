@@ -2,19 +2,19 @@
 # Loads the four example payment plans of specs/ROADMAP.md (feature 1) into a running service, through its API, as an
 # operator. A plan that already exists is skipped, so it can be run again.
 #   ./scripts/load-example-plans.sh [base-url]
-# base-url defaults to http://localhost:8080/loan-app (the local profile, README.md). OPERATOR_ID defaults to 1, the
+# base-url defaults to http://localhost:8080/loan-app (the local profile, README.md). USER_ID defaults to 1, the
 # operator the local profile lists (app.authorization.operator-ids).
 set -eu
 
 BASE_URL="${1:-http://localhost:8080/loan-app}"
-OPERATOR_ID="${OPERATOR_ID:-1}"
+USER_ID="${USER_ID:-1}"
 REPLY="$(mktemp)"
 trap 'rm -f "$REPLY"' EXIT
 
 # create <code> <name> <installments> <frequency> <aprBasisPoints> <minAmount> <maxAmount>
 create() {
     status="$(curl -sS -o "$REPLY" -w '%{http_code}' -X POST "$BASE_URL/v1/payment-plans" \
-        -H 'Content-Type: application/json' -H "Requesting-Operator-Id: $OPERATOR_ID" \
+        -H 'Content-Type: application/json' -H "Requesting-User-Id: $USER_ID" \
         -d "{\"code\":\"$1\",\"name\":\"$2\",\"installments\":$3,\"frequency\":\"$4\",\"aprBasisPoints\":$5,\"minAmount\":$6,\"maxAmount\":$7}")"
     case "$status" in
         201) echo "$1: created" ;;

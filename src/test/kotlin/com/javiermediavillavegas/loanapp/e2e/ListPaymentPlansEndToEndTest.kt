@@ -40,7 +40,7 @@ class ListPaymentPlansEndToEndTest {
 
     @Test
     fun aCallerWhoIsNotAnOperatorListsTheActivePlansToo() {
-        val reply = api.list(operatorId = "7")
+        val reply = api.list(userId = "7")
 
         assertThat(reply.status).isEqualTo(200)
         assertThat(reply.planCodes()).hasSize(4)
@@ -73,7 +73,7 @@ class ListPaymentPlansEndToEndTest {
         api.retire(retiredId)
 
         assertThat(api.list().planCodes()).containsExactly("MONTHS_12", "MONTHS_6", "PAY_IN_4")
-        val all = api.list("?status=ALL", operatorId = "1")
+        val all = api.list("?status=ALL", userId = "1")
         assertThat(all.planCodes()).containsExactly("MONTHS_12", "MONTHS_3", "MONTHS_6", "PAY_IN_4")
         assertThat(all.json.first { it.path("code").asString() == "MONTHS_3" }.path("status").asString())
             .isEqualTo("RETIRED")
@@ -81,14 +81,14 @@ class ListPaymentPlansEndToEndTest {
 
     @Test
     fun statusAllAndTheAmountCanBeUsedTogether() {
-        val reply = api.list("?status=ALL&amount=15000", operatorId = "1")
+        val reply = api.list("?status=ALL&amount=15000", userId = "1")
 
         assertThat(reply.planCodes()).containsExactly("MONTHS_3", "PAY_IN_4")
     }
 
     @Test
     fun aCallerWhoIsNotAnOperatorCannotAskForAll() {
-        val reply = api.list("?status=ALL", operatorId = "7")
+        val reply = api.list("?status=ALL", userId = "7")
 
         assertThat(reply.status).isEqualTo(403)
         assertThat(reply.problemCode()).isEqualTo("FORBIDDEN")
@@ -99,7 +99,7 @@ class ListPaymentPlansEndToEndTest {
         val reply = api.list("?status=ALL")
 
         assertThat(reply.status).isEqualTo(400)
-        assertThat(reply.errorFields()).containsExactly("Requesting-Operator-Id")
+        assertThat(reply.errorFields()).containsExactly("Requesting-User-Id")
     }
 
     @Test

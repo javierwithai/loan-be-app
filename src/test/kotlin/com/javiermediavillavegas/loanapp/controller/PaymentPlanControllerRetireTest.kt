@@ -48,10 +48,10 @@ class PaymentPlanControllerRetireTest {
     private fun patch(
         path: String = "/loan-app/v1/payment-plans/1",
         body: String? = """{ "status": "RETIRED" }""",
-        operatorId: String? = "1",
+        userId: String? = "1",
     ) = mvc.patch().uri(path).contextPath("/loan-app").contentType(MediaType.APPLICATION_JSON).let { request ->
         val withBody = if (body != null) request.content(body) else request
-        if (operatorId != null) withBody.header("Requesting-Operator-Id", operatorId) else withBody
+        if (userId != null) withBody.header("Requesting-User-Id", userId) else withBody
     }
 
     private fun fieldError(field: String, code: String, message: String) =
@@ -83,7 +83,7 @@ class PaymentPlanControllerRetireTest {
     fun answers403WhenTheDomainSaysTheCallerIsNotAnOperator() {
         whenever(retirePaymentPlan.retire(RetirePaymentPlan.Input(7, 1))).doThrow(ForbiddenException())
 
-        assertThat(patch(operatorId = "7")).hasStatus(403).bodyJson().extractingPath("\$.code").isEqualTo("FORBIDDEN")
+        assertThat(patch(userId = "7")).hasStatus(403).bodyJson().extractingPath("\$.code").isEqualTo("FORBIDDEN")
     }
 
     @Test
@@ -143,15 +143,15 @@ class PaymentPlanControllerRetireTest {
 
     @Test
     fun reportsAMissingOperatorHeader() {
-        assertThat(patch(operatorId = null)).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("Requesting-Operator-Id", "REQUIRED", "Header is required."))
+        assertThat(patch(userId = null)).hasStatus(400).bodyJson().extractingPath("\$.errors")
+            .isEqualTo(fieldError("Requesting-User-Id", "REQUIRED", "Header is required."))
         verifyNoInteractions(retirePaymentPlan)
     }
 
     @Test
     fun reportsAnOperatorHeaderThatIsNotANumber() {
-        assertThat(patch(operatorId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("Requesting-Operator-Id", "INVALID", "Must be a number."))
+        assertThat(patch(userId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors")
+            .isEqualTo(fieldError("Requesting-User-Id", "INVALID", "Must be a number."))
         verifyNoInteractions(retirePaymentPlan)
     }
 

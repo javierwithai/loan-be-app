@@ -43,9 +43,9 @@ class PaymentPlanControllerListTest {
     private val payIn4 = PaymentPlan(1, "PAY_IN_4", "Pay in 4", 4, PlanFrequency.BIWEEKLY, 0, 5000, 100000, PlanStatus.ACTIVE, createdAt)
     private val months3 = PaymentPlan(2, "MONTHS_3", "3 months", 3, PlanFrequency.MONTHLY, 0, 10000, 200000, PlanStatus.ACTIVE, createdAt)
 
-    private fun get(query: String = "", operatorId: String? = null) =
+    private fun get(query: String = "", userId: String? = null) =
         mvc.get().uri("/loan-app/v1/payment-plans$query").contextPath("/loan-app").let {
-            if (operatorId != null) it.header("Requesting-Operator-Id", operatorId) else it
+            if (userId != null) it.header("Requesting-User-Id", userId) else it
         }
 
     private fun useCaseAnswers(input: ListPaymentPlans.Input, vararg plans: PaymentPlan) {
@@ -108,7 +108,7 @@ class PaymentPlanControllerListTest {
     fun statusAllWithAnOperatorAsksForTheRetiredPlansToo() {
         useCaseAnswers(ListPaymentPlans.Input(1, true, null), months3, payIn4)
 
-        assertThat(get("?status=ALL", operatorId = "1")).hasStatusOk()
+        assertThat(get("?status=ALL", userId = "1")).hasStatusOk()
 
         verify(listPaymentPlans).list(ListPaymentPlans.Input(1, true, null))
     }
@@ -117,7 +117,7 @@ class PaymentPlanControllerListTest {
     fun statusAllAndAnAmountCanBeUsedTogether() {
         useCaseAnswers(ListPaymentPlans.Input(1, true, 15000), months3)
 
-        mvc.perform(get("?status=ALL&amount=15000", operatorId = "1"))
+        mvc.perform(get("?status=ALL&amount=15000", userId = "1"))
 
         verify(listPaymentPlans).list(ListPaymentPlans.Input(1, true, 15000))
     }
@@ -126,7 +126,7 @@ class PaymentPlanControllerListTest {
     fun passesTheOperatorIdAlsoWhenTheRetiredPlansAreNotAsked() {
         useCaseAnswers(ListPaymentPlans.Input(7, false, null))
 
-        mvc.perform(get(operatorId = "7"))
+        mvc.perform(get(userId = "7"))
 
         verify(listPaymentPlans).list(ListPaymentPlans.Input(7, false, null))
     }
@@ -134,7 +134,7 @@ class PaymentPlanControllerListTest {
     @Test
     fun statusAllWithoutTheOperatorHeaderIsRejectedAndAsksNothing() {
         assertThat(get("?status=ALL")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-Operator-Id", "code" to "REQUIRED", "message" to "Header is required."))
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "REQUIRED", "message" to "Header is required."))
         )
         verifyNoInteractions(listPaymentPlans)
     }
@@ -143,7 +143,7 @@ class PaymentPlanControllerListTest {
     fun answers403WhenTheDomainSaysTheCallerIsNotAnOperator() {
         whenever(listPaymentPlans.list(ListPaymentPlans.Input(7, true, null))).doThrow(ForbiddenException())
 
-        assertThat(get("?status=ALL", operatorId = "7")).hasStatus(403).bodyJson()
+        assertThat(get("?status=ALL", userId = "7")).hasStatus(403).bodyJson()
             .extractingPath("\$.code").isEqualTo("FORBIDDEN")
     }
 
@@ -157,7 +157,7 @@ class PaymentPlanControllerListTest {
 
     @Test
     fun theStatusIsWrittenInCapitals() {
-        assertThat(get("?status=all", operatorId = "1")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
+        assertThat(get("?status=all", userId = "1")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
             listOf(mapOf("field" to "status", "code" to "INVALID", "message" to "Must be ACTIVE or ALL."))
         )
     }
@@ -182,8 +182,8 @@ class PaymentPlanControllerListTest {
 
     @Test
     fun anOperatorHeaderThatIsNotANumberIsRejectedAndAsksNothing() {
-        assertThat(get(operatorId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-Operator-Id", "code" to "INVALID", "message" to "Must be a number."))
+        assertThat(get(userId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "INVALID", "message" to "Must be a number."))
         )
         verifyNoInteractions(listPaymentPlans)
     }

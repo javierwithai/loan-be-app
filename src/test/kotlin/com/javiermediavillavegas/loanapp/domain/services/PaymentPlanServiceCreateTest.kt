@@ -42,7 +42,7 @@ class PaymentPlanServiceCreateTest {
         Clock.fixed(now, ZoneOffset.UTC),
     )
 
-    private val input = CreatePaymentPlan.Input(requestingOperatorId = 1, values = values)
+    private val input = CreatePaymentPlan.Input(requestingUserId = 1, values = values)
 
     @Test
     fun checksTheCallerIsAnOperatorThenValidatesThenSaves() {

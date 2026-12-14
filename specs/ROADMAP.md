@@ -75,7 +75,7 @@ will have a screen for it), so a new plan needs no release.
 
 **Requirements**
 1. A plan has: `id`, `code` (unique, e.g. `PAY_IN_4`), `name`, `installments` (count), `frequency` (`BIWEEKLY` or
-   `MONTHLY`), `apr` (annual rate in basis points, 0 means no interest), `minAmount` and `maxAmount` (in cents),
+   `MONTHLY`), `apr` (annual rate in basis points, 0 means no interest, never negative), `minAmount` and `maxAmount` (in cents),
    `status` (`ACTIVE` or `RETIRED`) and `createdAt`.
 2. `POST /v1/payment-plans` (operator, see 16.1) creates a plan (201 with `Location`). The domain validates it: at least 1
    installment, APR between 0% and 36%, min greater than 0 and lower than max, `code` made of capital letters, digits and
@@ -84,7 +84,7 @@ will have a screen for it), so a new plan needs no release.
    all with `?status=ALL`).
 4. `GET /v1/payment-plans?amount=...` returns only the active plans that accept that amount (min and max included).
 5. A plan is never edited or deleted, because loans were made with its terms. To change one, an operator retires it
-   (`POST /v1/payment-plans/{planId}/retire`) and creates another. A retired plan cannot be chosen any more.
+   (`PATCH /v1/payment-plans/{planId}` with `{ "status": "RETIRED" }`) and creates another. A retired plan cannot be chosen any more.
 6. A loan keeps a copy of the terms it was made with (7.3), so nothing done to a plan affects existing loans.
 7. Example plans for the demo and the local profile (loaded by a migration that only runs there):
 

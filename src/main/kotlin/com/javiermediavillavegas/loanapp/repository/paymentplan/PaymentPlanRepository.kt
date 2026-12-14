@@ -38,10 +38,8 @@ class PaymentPlanRepository(
             jpaRepository.findByStatusInOrderByCodeAsc(input.statuses).map(adapter::toModel)
         )
 
-    override fun markRetired(input: MarkPaymentPlanRetired.Input): MarkPaymentPlanRetired.Output {
-        // TODO(2026-12-14, Javier) LOAN_APP-2: implemented in Repositories
-        throw UnsupportedOperationException()
-    }
+    override fun markRetired(input: MarkPaymentPlanRetired.Input): MarkPaymentPlanRetired.Output =
+        MarkPaymentPlanRetired.Output(jpaRepository.retireIfActive(input.planId) == 1)
 
     /**
      * Whether the database refused the row for a duplicate key (MySQL error 1062), and not for anything else. The only

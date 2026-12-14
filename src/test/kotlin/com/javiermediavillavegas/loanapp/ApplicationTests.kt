@@ -1,6 +1,6 @@
-package com.javiermediavillavegas.loanapp;
+package com.javiermediavillavegas.loanapp
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Test
 
 /**
  * Proves the whole Spring application context starts: every bean can be created and wired, and the configuration
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ApplicationTests {
 
     @Test
-    void contextLoads() {
+    fun contextLoads() {
         // Empty on purpose: the test passes when the application context starts, and fails when it cannot.
     }
 }

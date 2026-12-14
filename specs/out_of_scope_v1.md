@@ -1,0 +1,36 @@
+# Out of scope for version 1
+
+Decisions to leave out of the first version, with the reason and what adding each one later would involve. The features
+of `ROADMAP.md` also have their own "Out of scope" lines, for the small things that only concern that feature. This file
+holds the decisions that were discussed and dropped on purpose, so that nobody has to ask again why they are missing.
+
+## 1. Partial payments of an installment
+**What it is:** paying less than the full amount of an installment (for example $10.00 of $25.00) and the rest later.
+
+**Decision (roadmap feature 9):** each installment is paid completely, or the whole loan is paid off early (feature 10).
+
+**Why:** a partly paid installment needs a new installment status, a rule about what the money pays first (interest or
+principal), and more cases in the automatic collection (12), the refunds (11) and the ledger (8).
+
+**To add it later:** a new status for the installment, an allocation rule, a change in what "overdue" means, and a new
+kind of payment in the collection job. The better first step is "extra payment toward the loan", not "less than due".
+
+## 2. Giving back interest already paid when there is a refund
+**What it is:** when a merchant refunds part of a purchase, the customer would also get back the part of the interest
+already paid that corresponds to the refunded amount.
+
+**Decision (roadmap feature 11):** nothing already paid is given back as interest. The refund reduces what the customer
+owes from now on, and the remaining installments are recalculated on the lower balance.
+
+**Why:** the interest was fair when it was charged (the customer had the money during that time), and returning it needs
+another calculation and another kind of ledger movement.
+
+**To add it later:** a calculation of the interest that belongs to the refunded amount, a ledger movement for it, a rule for
+how it reaches the customer (cash or a lower next installment), and new examples for the refund tests.
+
+## 3. Container image and deployment (roadmap feature 17)
+**Decision:** not now. It also needs the line in `docs/STACK.md` that says no Docker image is built for the service to
+change.
+
+## 4. Plain-language loan explanation with an LLM (roadmap feature 18)
+**Decision:** not now. The core of the service comes first.

@@ -3,7 +3,9 @@ This is going to be a Backend service.
 The repository also holds a webapp: a separate project in webapp/, with its own rules in docs/webapp/. The backend
 stays at the root of the repository, and this file is about the backend.
 
-* Language: Java 25 (LTS)
+* Language: Kotlin (the latest stable version that Spring Boot supports), on Java 25 (LTS).
+  * The Kotlin compiler plugins `spring` (opens the classes Spring proxies) and `jpa` (no-arg constructor for entities)
+    are on. Any compiler warning fails the build.
 * Programming style: imperative, blocking. virtual threads must be used instead of platform threads when possible.
 
 * Dependency and project management: Maven
@@ -42,11 +44,12 @@ stays at the root of the repository, and this file is about the backend.
 * Tests: JUnit
 * Containers for tests: TestContainers
 * Repository tests that call external HTTP services: Mockserver (mock-server.com), run with TestContainers
-* Mocks: Mockito
+* Mocks: Mockito, used from Kotlin with mockito-kotlin
+* Assertions: AssertJ
 * No AOP
   * Meaning: we don't write our own aspects. Spring's built-in proxy-based annotations (e.g. @Transactional) are fine.
 * Container technology: Docker
-* JSON: Jackson
+* JSON: Jackson, with its Kotlin module
 * HTTP client (repositories calling external services): Spring RestClient
 * Logging: SLF4J
 * Tracing: Micrometer Tracing with the OpenTelemetry bridge, using W3C Trace Context (the traceparent header). Traces
@@ -57,9 +60,10 @@ stays at the root of the repository, and this file is about the backend.
   * Coverage: JaCoCo.
   * Optional: SonarQube for IDE (IntelliJ), in connected mode with the local server.
 * Static analysis, in `./mvnw verify`, after the tests:
-  * SpotBugs (spotbugs-maven-plugin) on the production classes, with Find Security Bugs and fb-contrib, at its highest
-    effort and lowest threshold. Exclusions go in `spotbugs-exclude.xml`, each with its reason.
-  * Semgrep, run from its pinned Docker image through exec-maven-plugin, on `src/main` with the public `java` and
+  * detekt on `src/main`, with all its rules active. It has no Maven plugin, so its command-line tool (pinned version)
+    is downloaded into `target/` and run through exec-maven-plugin. Its configuration, and the exclusions, each with
+    its reason, are in `detekt.yml`.
+  * Semgrep, run from its pinned Docker image through exec-maven-plugin, on `src/main` with the public `kotlin` and
     `javascript` rules of `semgrep/semgrep-rules`, pinned to one commit. The rules are downloaded by `./semgrep-rules`
     into `.semgrep-rules/`, which git ignores: their licence forbids redistributing them. Exclusions go in
     `.semgrepignore`, each with its reason.

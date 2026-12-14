@@ -114,10 +114,10 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   * End-to-end tests (see TEST DESIGN in TESTING.md)
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
   quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included),
-  and SpotBugs and Semgrep report no findings (README.md says how to run them). Only then do we start the next one.
+  and detekt and Semgrep report no findings (README.md says how to run them). Only then do we start the next one.
   A layer can have one or several commits, depending on whether its changes belong semantically to different
   commits.
-  * The analysis (SonarQube, JaCoCo, SpotBugs and Semgrep) is always run before a layer is finished. If SonarQube is
+  * The analysis (SonarQube, JaCoCo, detekt and Semgrep) is always run before a layer is finished. If SonarQube is
     not running, the agent starts it (./sonar up) and says so. Stopping it is left to the developer.
 * When a task has to add a method to an OUT port that already has an implementation, the build cannot compile until
   the implementation has the method. The port method goes in Domain together with a placeholder implementation: it
@@ -139,7 +139,7 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
      tests are committed together only when the developer says so.
 * A missing case discovered while implementing gets a new test without stopping, and it is pointed out when the task
   is finished.
-* Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property record
+* Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property class
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
 * End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs
   them last, only when everything before them passed.

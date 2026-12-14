@@ -47,12 +47,13 @@ CONTROLLERS
 
 DOMAIN
   MODELS
-  * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK types and
-    JDK annotations are allowed here. No Spring, JPA, Jackson or any other framework.
+  * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK and Kotlin
+    standard library types (and their annotations, including the ones the Kotlin compiler adds for non-null and nullable
+    types) are allowed here. No Spring, JPA, Jackson or any other framework.
   * Models contain no validation logic and do not depend on validators: the services validate the values (see
     VALIDATORS) before creating a model.
-  * Null checks in constructors (Objects.requireNonNull, docs/CODE_QUALITY.md) are not validation: they catch
-    programming errors, not business rules, and stay in the models.
+  * The non-null types of the models' properties (docs/CODE_QUALITY.md) are not validation: they catch programming
+    errors, not business rules.
 
   VALIDATORS
   * One validator per model, in domain/validators (e.g. UserValidator). It holds every rule about that model's values
@@ -78,7 +79,7 @@ DOMAIN
     * IN ports defines the interface they provide to be used.
     * OUT ports defines the interface the dependencies must fulfill in order to be used.
     * Both ports will have just one input parameter object and one output object that will hold all the necessary data. These objects (in and out objects can be defined in the very same interface that defines the port).
-    * These in and out objects are domain types: plain records built only from models and JDK types, with no framework
+    * These in and out objects are domain types: plain data classes built only from models and JDK or Kotlin standard library types, with no framework
       annotations.
     * Objects coming to services, via IN ports or via OUT ports, must be models. Ports are just interfaces, so it is the
       responsibility of the adapters (inside controllers and repositories) to convert their objects to models.
@@ -89,7 +90,7 @@ DOMAIN
 CONFIGURATION
 * Configuration classes are the way we create component or services and compose them when it is not possible to be 
   done via annotations.
-* Application properties are bound into typed @ConfigurationProperties records in the configuration package and passed
+* Application properties are bound into typed @ConfigurationProperties data classes in the configuration package and passed
   to the components through their constructors. Components do not read properties themselves (no @Value).
 
 REPOSITORY
@@ -99,7 +100,7 @@ REPOSITORY
 * Repositories that call HTTP services use Spring's RestClient, built in the configuration package from Spring's
   auto-configured builder and passed to the repository through its constructor.
   * Building it from that builder is also what forwards the trace and request ids automatically (see TRACING).
-  * Each external service has its own property record: app.clients.<service>.base-url, connect-timeout and
+  * Each external service has its own property class: app.clients.<service>.base-url, connect-timeout and
     read-timeout. Timeouts are required (no infinite default).
 * How HTTP failures (error responses, timeouts, unexpected bodies...) become domain errors is decided by each
   repository. HTTP details (status codes, client exceptions) never leak past the repository.
@@ -113,7 +114,7 @@ DEPENDENCIES
   * controller -> domain
   * repository -> domain
   * domain never depends on controller, repository or configuration.
-  * models depend only on the JDK.
+  * models depend only on the JDK and Kotlin's standard library.
   * configuration -> anything.
   * shared can be used by all the others and does not depend on any of them.
 * Creation of services or functional components is preferably done via annotations (e.g. @Service, @Component). If for

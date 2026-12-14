@@ -13,9 +13,9 @@ cd "$(dirname "$0")"
 URL="${SONAR_URL:-http://localhost:9000}"
 COMPOSE="docker compose -f compose.sonar.yaml"
 DIR="sonarqube"
-# SonarQube split its built-in Java "Sonar way" into tiers: "Sonar way comprehensive" is the old "Sonar way".
-# Its 608 rules are the base this project's profile extends.
-PARENT="Sonar way comprehensive"
+# The language of the code, and SonarQube's built-in quality profile for it: the base this project's profile extends.
+LANGUAGE="kotlin"
+PARENT="Sonar way"
 
 fail() {
     echo "$*" >&2
@@ -32,8 +32,8 @@ connect() {
     [ "$(status)" = "UP" ] || fail "SonarQube is not running. Start it with ./sonar up"
     command -v jq >/dev/null || fail "jq is needed (https://jqlang.org)"
     command -v xmllint >/dev/null || fail "xmllint is needed (part of libxml2)"
-    # The SonarQube project is named after the Maven artifactId (set by ./init-project from PROJECT_ID in .env), and so
-    # are its quality profile and gate, so projects sharing one server never clash.
+    # The SonarQube project is named after the Maven artifactId, and so are its quality profile and gate, so projects
+    # sharing one server never clash.
     PROJECT="$(xmllint --xpath "/*[local-name()='project']/*[local-name()='artifactId']/text()" pom.xml)"
     [ -n "$PROJECT" ] || fail "No artifactId found in pom.xml"
     PROFILE="$PROJECT way"
@@ -56,7 +56,7 @@ api_post() {
 }
 
 profile_key() {
-    api_get qualityprofiles/search --data-urlencode language=java --data-urlencode "qualityProfile=$1" \
+    api_get qualityprofiles/search --data-urlencode language=$LANGUAGE --data-urlencode "qualityProfile=$1" \
         | jq -r '.profiles[0].key // empty'
 }
 
@@ -68,7 +68,7 @@ export_configuration() {
     [ -n "$profile_key" ] || fail "There is no '$PROFILE' profile on the server"
 
     # One line from the server; formatted so it can be read and its changes show up as readable diffs.
-    api_get qualityprofiles/backup --data-urlencode language=java --data-urlencode "qualityProfile=$PROFILE" \
+    api_get qualityprofiles/backup --data-urlencode language=$LANGUAGE --data-urlencode "qualityProfile=$PROFILE" \
         | xmllint --format - > "$DIR/quality-profile.xml"
 
     comparison="$(api_get qualityprofiles/compare --data-urlencode "leftKey=$parent_key" \
@@ -102,9 +102,9 @@ restore_configuration() {
     fi
 
     if [ -z "$(profile_key "$PROFILE")" ]; then
-        api_post qualityprofiles/create --data-urlencode "name=$PROFILE" --data-urlencode language=java
+        api_post qualityprofiles/create --data-urlencode "name=$PROFILE" --data-urlencode language=$LANGUAGE
         api_post qualityprofiles/change_parent --data-urlencode "qualityProfile=$PROFILE" \
-            --data-urlencode language=java --data-urlencode "parentQualityProfile=$PARENT"
+            --data-urlencode language=$LANGUAGE --data-urlencode "parentQualityProfile=$PARENT"
         key="$(profile_key "$PROFILE")"
         grep -v '^#' "$DIR/deactivated-rules.txt" | grep -v '^$' | while read -r rule; do
             api_post qualityprofiles/deactivate_rule --data-urlencode "key=$key" --data-urlencode "rule=$rule"
@@ -115,7 +115,7 @@ restore_configuration() {
         echo "Profile '$PROFILE' already exists: left as it is"
     fi
     api_post qualityprofiles/add_project --data-urlencode "qualityProfile=$PROFILE" \
-        --data-urlencode language=java --data-urlencode "project=$PROJECT"
+        --data-urlencode language=$LANGUAGE --data-urlencode "project=$PROJECT"
 
     if api_get qualitygates/show --data-urlencode "name=$GATE" >/dev/null 2>&1; then
         echo "Quality gate '$GATE' already exists: left as it is"

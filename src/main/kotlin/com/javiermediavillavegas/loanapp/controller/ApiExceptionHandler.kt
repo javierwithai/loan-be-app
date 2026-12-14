@@ -1,0 +1,187 @@
+package com.javiermediavillavegas.loanapp.controller
+
+import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
+import com.javiermediavillavegas.loanapp.controller.validator.ValidationException
+import jakarta.servlet.http.HttpServletRequest
+import org.slf4j.LoggerFactory
+import org.springframework.beans.TypeMismatchException
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatusCode
+import org.springframework.http.ProblemDetail
+import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.util.ClassUtils
+import org.springframework.web.bind.MissingRequestHeaderException
+import org.springframework.web.bind.MissingServletRequestParameterException
+import org.springframework.web.bind.ServletRequestBindingException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.context.request.WebRequest
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
+import tools.jackson.core.JacksonException
+import tools.jackson.core.exc.StreamReadException
+
+/**
+ * The single place where exceptions become HTTP responses (ARCHITECTURE.md, ERRORS). Bodies are Problem Details
+ * (RFC 9457) with our own "code".
+ *
+ * Extending [ResponseEntityExceptionHandler] keeps Spring's own Problem Details for its request errors (unknown
+ * route, wrong HTTP method...); those have no "code". The exception are problems with the content of the request
+ * that Spring detects before our validators run (missing header or parameter, wrong type, missing or unreadable
+ * body): they are answered as VALIDATION_FAILED, like our validators' errors.
+ */
+@RestControllerAdvice
+class ApiExceptionHandler : ResponseEntityExceptionHandler() {
+
+    @ExceptionHandler(ValidationException::class)
+    internal fun validationFailed(exception: ValidationException): ProblemDetail =
+        validationProblem(exception.violations)
+
+    /**
+     * Anything nobody planned for. The body never reveals the exception: it may contain internals. It carries the
+     * request id instead (when the [RequestIdFilter] set one), so the caller can quote it and we can find the log
+     * line.
+     */
+    @ExceptionHandler(Exception::class)
+    internal fun unexpected(exception: Exception, request: HttpServletRequest): ProblemDetail {
+        LOG.error("Unexpected error while handling a request", exception)
+        val problem = problem(ProblemCode.INTERNAL_ERROR, "An unexpected error occurred.")
+        val requestId = request.getAttribute(RequestIdFilter.ATTRIBUTE)
+        if (requestId is String) {
+            problem.setProperty("requestId", requestId)
+        }
+        return problem
+    }
+
+    // The overrides of Spring's handlers are public, not protected: Kotlin gives no package access, and the unit
+    // tests of this package call them directly.
+    public override fun handleServletRequestBindingException(
+        exception: ServletRequestBindingException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        if (exception is MissingRequestHeaderException) {
+            return validationFailure(
+                exception, headers, request,
+                FieldViolation(exception.headerName, FieldViolation.Code.REQUIRED, "Header is required."),
+            )
+        }
+        return super.handleServletRequestBindingException(exception, headers, status, request)
+    }
+
+    public override fun handleMissingServletRequestParameter(
+        exception: MissingServletRequestParameterException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? =
+        validationFailure(
+            exception, headers, request,
+            FieldViolation(exception.parameterName, FieldViolation.Code.REQUIRED, "Parameter is required."),
+        )
+
+    /** A path variable, query parameter or header whose value cannot be converted (e.g. /users/abc/tasks). */
+    public override fun handleTypeMismatch(
+        exception: TypeMismatchException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val name = if (exception is MethodArgumentTypeMismatchException) exception.name else exception.propertyName
+        if (name == null) {
+            return super.handleTypeMismatch(exception, headers, status, request)
+        }
+        return validationFailure(
+            exception, headers, request,
+            FieldViolation(name, FieldViolation.Code.INVALID, invalidValueMessage(exception.requiredType)),
+        )
+    }
+
+    /** A body that is missing, is not JSON, or has a value of the wrong type for a field. */
+    public override fun handleHttpMessageNotReadable(
+        exception: HttpMessageNotReadableException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? = validationFailure(exception, headers, request, unreadableBodyViolation(exception))
+
+    private fun validationFailure(
+        exception: Exception,
+        headers: HttpHeaders,
+        request: WebRequest,
+        violation: FieldViolation,
+    ): ResponseEntity<Any>? {
+        val problem = validationProblem(listOf(violation))
+        return handleExceptionInternal(exception, problem, headers, ProblemCode.VALIDATION_FAILED.status, request)
+    }
+
+    private companion object {
+        val LOG = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
+
+        /** How the request body as a whole is named in a violation (no field can be called that). */
+        const val BODY = "<body>"
+
+        fun unreadableBodyViolation(exception: HttpMessageNotReadableException): FieldViolation {
+            val jackson = jacksonCause(exception)
+            return when {
+                // Spring raises it without a cause when a required body is absent.
+                jackson == null && exception.cause == null ->
+                    FieldViolation(BODY, FieldViolation.Code.REQUIRED, "Request body is required.")
+
+                jackson == null || jackson is StreamReadException ->
+                    FieldViolation(BODY, FieldViolation.Code.MALFORMED, "Request body is not valid JSON.")
+
+                else -> {
+                    val path = jsonPath(jackson.path)
+                    FieldViolation(path.ifEmpty { BODY }, FieldViolation.Code.INVALID, "Has an invalid value.")
+                }
+            }
+        }
+
+        fun jacksonCause(exception: Throwable): JacksonException? =
+            generateSequence(exception.cause) { it.cause }.filterIsInstance<JacksonException>().firstOrNull()
+
+        /**
+         * The field as the client wrote it in the JSON, e.g. "title" or "items[0].quantity". Jackson gives every step
+         * of the path either a property name or, inside an array, an index.
+         */
+        fun jsonPath(references: Iterable<JacksonException.Reference>): String {
+            val path = StringBuilder()
+            for (reference in references) {
+                if (reference.propertyName != null) {
+                    if (path.isNotEmpty()) {
+                        path.append('.')
+                    }
+                    path.append(reference.propertyName)
+                } else {
+                    path.append('[').append(reference.index).append(']')
+                }
+            }
+            return path.toString()
+        }
+
+        fun invalidValueMessage(requiredType: Class<*>?): String {
+            val numeric = requiredType != null &&
+                Number::class.java.isAssignableFrom(ClassUtils.resolvePrimitiveIfNecessary(requiredType))
+            return if (numeric) "Must be a number." else "Has an invalid value."
+        }
+
+        fun validationProblem(violations: List<FieldViolation>): ProblemDetail {
+            val count = violations.size
+            val problem = problem(
+                ProblemCode.VALIDATION_FAILED,
+                "The request has $count invalid ${if (count == 1) "field." else "fields."}",
+            )
+            problem.setProperty("errors", violations)
+            return problem
+        }
+
+        fun problem(code: ProblemCode, detail: String): ProblemDetail {
+            val problem = ProblemDetail.forStatusAndDetail(code.status, detail)
+            problem.setProperty("code", code.name)
+            return problem
+        }
+    }
+}

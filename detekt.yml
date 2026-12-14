@@ -1,0 +1,6 @@
+# detekt (STACK.md): every rule is active (--all-rules in pom.xml) on top of detekt's default configuration. A rule is
+# only changed here with the developer's permission, and each change says why.
+performance:
+  SpreadOperator:
+    # Spring's runApplication takes the program arguments as a vararg, so main has to spread them. It is one call, once.
+    excludes: ['**/Application.kt']

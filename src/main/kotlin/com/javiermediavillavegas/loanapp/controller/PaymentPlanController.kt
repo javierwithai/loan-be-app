@@ -4,8 +4,10 @@ import com.javiermediavillavegas.loanapp.controller.adapter.PaymentPlanAdapter
 import com.javiermediavillavegas.loanapp.controller.dto.CreatePaymentPlanRequest
 import com.javiermediavillavegas.loanapp.controller.dto.PaymentPlanResponse
 import com.javiermediavillavegas.loanapp.controller.validator.CreatePaymentPlanRequestValidator
+import com.javiermediavillavegas.loanapp.controller.validator.ListPaymentPlansQueryValidator
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreatePaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.inports.GetPaymentPlan
+import com.javiermediavillavegas.loanapp.domain.services.inports.ListPaymentPlans
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 /** The payment plans: the ways a customer can split a purchase. */
@@ -32,7 +35,9 @@ import org.springframework.web.bind.annotation.RestController
 class PaymentPlanController(
     private val createPaymentPlan: CreatePaymentPlan,
     private val getPaymentPlan: GetPaymentPlan,
+    private val listPaymentPlans: ListPaymentPlans,
     private val createRequestValidator: CreatePaymentPlanRequestValidator,
+    private val listQueryValidator: ListPaymentPlansQueryValidator,
     private val adapter: PaymentPlanAdapter,
 ) {
 
@@ -92,6 +97,39 @@ class PaymentPlanController(
         @Parameter(description = "The id of the plan.", example = "1")
         @PathVariable planId: Long,
     ): PaymentPlanResponse = adapter.toResponse(getPaymentPlan.get(GetPaymentPlan.Input(planId)).plan)
+
+    @GetMapping
+    @Operation(
+        summary = "List the payment plans",
+        description = "The active plans, ordered by code: anyone can ask. With `status=ALL` the retired ones too, " +
+            "which only an operator can ask. With `amount`, only the plans that accept that purchase.",
+    )
+    @ApiResponse(responseCode = "200", description = "The plans, possibly none.")
+    @ApiResponse(
+        responseCode = "400",
+        description = "`status` is not `ACTIVE` or `ALL`, `amount` is not a number or not greater than 0, or " +
+            "`status=ALL` comes without the `Requesting-Operator-Id` header (or it is not a number).",
+        content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
+    )
+    @ApiResponse(
+        responseCode = "403",
+        description = "`status=ALL` was asked by a caller who is not an operator.",
+        content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
+    )
+    fun list(
+        @Parameter(description = "The operator who asks. Only needed with `status=ALL`.")
+        @RequestHeader("Requesting-Operator-Id", required = false) operatorId: Long?,
+        @Parameter(
+            description = "A purchase amount in cents: only the plans that accept it are listed.",
+            example = "15000",
+        )
+        @RequestParam(required = false) amount: Long?,
+        @Parameter(description = "`ACTIVE` (the default) or `ALL`, to include the retired plans.", example = "ALL")
+        @RequestParam(required = false) status: String?,
+    ): List<PaymentPlanResponse> {
+        listQueryValidator.validate(status, operatorId)
+        return listPaymentPlans.list(adapter.toListInput(operatorId, status, amount)).plans.map(adapter::toResponse)
+    }
 
     companion object {
         const val PATH = "/v1/payment-plans"

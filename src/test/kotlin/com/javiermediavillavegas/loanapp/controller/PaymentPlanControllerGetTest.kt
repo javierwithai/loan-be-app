@@ -2,12 +2,14 @@ package com.javiermediavillavegas.loanapp.controller
 
 import com.javiermediavillavegas.loanapp.controller.adapter.PaymentPlanAdapter
 import com.javiermediavillavegas.loanapp.controller.validator.CreatePaymentPlanRequestValidator
+import com.javiermediavillavegas.loanapp.controller.validator.ListPaymentPlansQueryValidator
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreatePaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.inports.GetPaymentPlan
+import com.javiermediavillavegas.loanapp.domain.services.inports.ListPaymentPlans
 import java.time.Instant
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -28,7 +30,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester
  * anyone can read one (the spec's "Reading" examples).
  */
 @WebMvcTest(PaymentPlanController::class)
-@Import(CreatePaymentPlanRequestValidator::class, PaymentPlanAdapter::class)
+@Import(CreatePaymentPlanRequestValidator::class, ListPaymentPlansQueryValidator::class, PaymentPlanAdapter::class)
 @Execution(ExecutionMode.SAME_THREAD)
 class PaymentPlanControllerGetTest {
 
@@ -37,6 +39,9 @@ class PaymentPlanControllerGetTest {
 
     @MockitoBean
     private lateinit var getPaymentPlan: GetPaymentPlan
+
+    @MockitoBean
+    private lateinit var listPaymentPlans: ListPaymentPlans
 
     @MockitoBean
     private lateinit var createPaymentPlan: CreatePaymentPlan

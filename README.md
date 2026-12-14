@@ -6,6 +6,20 @@ that authenticates users.
 The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHITECTURE.md`, how tests are written in
 `docs/TESTING.md`, and how we work in `docs/WAY_OF_WORKING.md`. Each piece of work is a ticket in `specs/`.
 
+## The API
+Every endpoint is under the context path (`/loan-app` locally) and `/v1`, and is documented in Swagger UI. The gateway
+authenticates users and sends the id of the user who makes the request in the `Requesting-User-Id` header.
+
+| Endpoint | Who | What |
+|----------|-----|------|
+| `POST /v1/payment-plans` | operator | Creates a payment plan. |
+| `GET /v1/payment-plans/{planId}` | anyone | Reads a plan, active or retired. |
+| `GET /v1/payment-plans` | anyone; operator for `status=ALL` | Lists the active plans, or all of them with `?status=ALL`; `?amount=` keeps the plans that accept that purchase. |
+| `PATCH /v1/payment-plans/{planId}` | operator | Retires a plan (`{ "status": "RETIRED" }`). |
+
+An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
+the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
+
 ## Prerequisites
 * A JDK 25 or newer (the Kotlin code is compiled for Java 25).
 * Docker, running. It is used for the local database and by the tests (through TestContainers, see Test).
@@ -28,6 +42,21 @@ The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHIT
    (`/loan-app` is `PROJECT_CONTEXT_PATH` in `.env`.)
 
 Stop the database with `docker compose stop` (keeps the data) or `docker compose down -v` (deletes the data).
+
+## Example payment plans
+Payment plans live in the database and operators create them through the API, so a new database has none. To try the
+service with the four example plans of `specs/ROADMAP.md` (`PAY_IN_4`, `MONTHS_3`, `MONTHS_6`, `MONTHS_12`), start the
+application as above and run:
+```
+./scripts/load-example-plans.sh
+```
+It calls `POST /v1/payment-plans` as operator 1, the one the `local` profile lists (`app.authorization.operator-ids`).
+A plan that already exists is skipped, so it can be run again; any other answer stops it with the error. To load them
+into another running service: `USER_ID=<id> ./scripts/load-example-plans.sh <base-url>`, with the base URL
+including the context path (default `http://localhost:8080/loan-app`).
+
+It is a script, and not a migration, because the tests run with the `local` profile too and must start with an empty
+table.
 
 ## Test
 | What to run | Command |
@@ -53,6 +82,7 @@ layer starts it if it is not running, and says so):
 ./sonar up       # starts it and waits until it is ready: http://localhost:9000
 ./sonar down     # stops it for every project (its data is kept in named volumes)
 ./sonar status   # tells whether it is running and ready
+./sonar report   # shows the last analysis: the quality gate's conditions and the open issues
 ```
 * It needs about 2 GB of RAM while running: give Docker Desktop enough memory.
 * First login: admin / admin (SonarQube asks you to change the password).

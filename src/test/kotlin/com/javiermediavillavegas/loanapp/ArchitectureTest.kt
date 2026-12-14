@@ -35,7 +35,7 @@ class ArchitectureTest {
             .check(CLASSES)
     }
 
-    /** Models are framework-free: only JDK and Kotlin standard library types (and other models). */
+    /** Models are framework-free: only JDK and Kotlin standard library types, other models and domain exceptions. */
     @Test
     fun modelsDependOnlyOnTheJdkAndKotlin() {
         classes().that().resideInAPackage("$ROOT.domain.model..")
@@ -45,6 +45,7 @@ class ArchitectureTest {
                 // The annotations the Kotlin compiler adds to every non-null and nullable type it compiles.
                 "org.jetbrains.annotations..",
                 "$ROOT.domain.model..",
+                "$ROOT.domain.exception..",
             )
             .allowEmptyShould(true)
             .check(CLASSES)

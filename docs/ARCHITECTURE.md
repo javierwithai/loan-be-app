@@ -44,6 +44,9 @@ CONTROLLERS
 * Enum values are sent by their name. A number is rejected.
 * A single @RestControllerAdvice in the controller package maps exceptions (validation failures and domain exceptions)
   to HTTP responses.
+* One controller per endpoint (e.g. CreatePaymentPlanController), each with only the use case, validator and adapter it
+  needs. They share the path of their resource and the documentation tag through constants. A controller with all the
+  endpoints of a resource grew to eight dependencies, and every new endpoint changed the tests of the others.
 
 DOMAIN
   MODELS
@@ -61,6 +64,8 @@ DOMAIN
   * It checks every value and reports all the problems at once: it throws a single domain exception listing them in
     domain terms (which property, what is wrong).
   * It only needs the values it receives: no dependencies, no repositories.
+  * The values of a model travel in one object (e.g. PaymentPlanValues), not as a long list of parameters: several
+    numbers of the same type are easy to swap.
   * A service always calls the model's validator before creating the model (e.g. UserValidator.validate(name,
     surname), then new User(...)). That is what makes the rules hold wherever the domain is called from: every service
     that creates a model validates it first.
@@ -86,6 +91,8 @@ DOMAIN
   * Services can use other services via their interfaces. In this particular scenario, it is not necessary to create an 
     OUT port to use that service from another service. We just use the IN port interface.
   * Services using other services must not create cycles.
+  * One service per use case, that is, one class per IN port (e.g. CreatePaymentPlanService), each with only the
+    dependencies it needs. A service for all the use cases of a model grew to eight dependencies.
 
 CONFIGURATION
 * Configuration classes are the way we create component or services and compose them when it is not possible to be 
@@ -97,6 +104,10 @@ REPOSITORY
 * They access the database or external services (e.g. an external REST service).
 * For each of the repositories, we put it in its own directory. Also, if it needs prepare output data to be sent, via parameters, body or headers, we favor creating DTOs for those things via separate components. Those components are the adapters.
 * JPA entities live in the entity package of their repository. They never leave the repository.
+* When the database refuses a row for a reason the domain knows (e.g. a duplicate code), the repository throws the
+  domain exception for it, so two requests doing the same thing at once end with one success and one clean error.
+* A change of state that two requests could make at once (e.g. retiring a plan) is a single conditional statement in
+  the database (update ... where status = 'ACTIVE') whose result says whether it changed anything.
 * Repositories that call HTTP services use Spring's RestClient, built in the configuration package from Spring's
   auto-configured builder and passed to the repository through its constructor.
   * Building it from that builder is also what forwards the trace and request ids automatically (see TRACING).
@@ -189,6 +200,15 @@ AUTHORIZATION
   * The controller passes the id to the service inside the IN port's input object.
 * Target user
   * The {userId} in the path is the user being acted on.
+* Operators
+  * Operations that manage the service's own data (e.g. the payment plans) are for operators: users of our own team.
+    They are not a different kind of caller: the same Requesting-User-Id header says who they are.
+  * The ids of the operators are in the property app.authorization.operator-ids (the local profile lists operator 1;
+    in production the environment provides it, and without it nobody is an operator).
+  * The domain does not read properties, so a configuration class builds the OperatorAuthorization component of
+    domain/authorization from them. The services call its requireOperator before anything else; for a user who is not
+    an operator (or for no user) it throws a domain exception, which the advice maps to 403 FORBIDDEN.
+  * Reading public data (e.g. the active payment plans) needs no identity at all.
 * Where the check lives
   * Authorization is checked in the services, as plain code (no Spring Security).
   * When it fails, the service throws a domain exception, which the @RestControllerAdvice maps to 403.
@@ -225,6 +245,8 @@ ERRORS
   * Domain exceptions carry business information (e.g. the limit, the user id) but no HTTP information.
   * ProblemCode lives in the controller package. The single @RestControllerAdvice maps each exception to a code and
     a status, and builds the detail from the exception's data.
+  * The domain exceptions the controller answers share a sealed base, DomainException, and the advice handles it with
+    one exhaustive "when": a new domain exception without an answer does not compile.
   * New error cases (e.g. 403, 404, 409) are added by the features that need them: their domain exception, their
     handler in the advice and their ProblemCode value.
 * Problems with the content of the request detected by Spring before our validators run (a missing header or query

@@ -6,6 +6,20 @@ that authenticates users.
 The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHITECTURE.md`, how tests are written in
 `docs/TESTING.md`, and how we work in `docs/WAY_OF_WORKING.md`. Each piece of work is a ticket in `specs/`.
 
+## The API
+Every endpoint is under the context path (`/loan-app` locally) and `/v1`, and is documented in Swagger UI. The gateway
+authenticates users and sends the id of the user who makes the request in the `Requesting-User-Id` header.
+
+| Endpoint | Who | What |
+|----------|-----|------|
+| `POST /v1/payment-plans` | operator | Creates a payment plan. |
+| `GET /v1/payment-plans/{planId}` | anyone | Reads a plan, active or retired. |
+| `GET /v1/payment-plans` | anyone; operator for `status=ALL` | Lists the active plans, or all of them with `?status=ALL`; `?amount=` keeps the plans that accept that purchase. |
+| `PATCH /v1/payment-plans/{planId}` | operator | Retires a plan (`{ "status": "RETIRED" }`). |
+
+An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
+the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
+
 ## Prerequisites
 * A JDK 25 or newer (the Kotlin code is compiled for Java 25).
 * Docker, running. It is used for the local database and by the tests (through TestContainers, see Test).

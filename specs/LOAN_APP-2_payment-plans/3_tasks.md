@@ -40,6 +40,6 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 
 ## End to end, demo data and docs
 [x]18. End-to-end tests (package `e2e`), one per use case with its main error: create and read back, list with amount and `status=ALL`, retire, a caller who is not an operator can read a plan and the active list but gets 403 for `status=ALL`, creating and retiring, 409 for a duplicate code, and two simultaneous creations of the same code (one 201, one 409). They are written and approved, then run with `./mvnw verify -DskipUTs`.
-[]19. Add `scripts/load-example-plans.sh` and its README section, and run it once against the local application.
+[x]19. Add `scripts/load-example-plans.sh` and its README section, and run it once against the local application.
 []20. Update the docs: the operator rule in ARCHITECTURE.md (AUTHORIZATION), `app.authorization.operator-ids` and the new endpoints in README.md, and the roadmap (`specs/ROADMAP.md`, feature 1: `aprBasisPoints` and the PATCH).
 []21. Last task: no `TODO` naming `LOAN_APP-2` is left, `./mvnw verify` passes (normal tests, detekt, Semgrep, end-to-end tests), the SonarQube gate passes, and the ticket state is set to FINISHED.

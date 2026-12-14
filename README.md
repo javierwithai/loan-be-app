@@ -29,6 +29,21 @@ The technologies are in `docs/STACK.md`, the structure and rules in `docs/ARCHIT
 
 Stop the database with `docker compose stop` (keeps the data) or `docker compose down -v` (deletes the data).
 
+## Example payment plans
+Payment plans live in the database and operators create them through the API, so a new database has none. To try the
+service with the four example plans of `specs/ROADMAP.md` (`PAY_IN_4`, `MONTHS_3`, `MONTHS_6`, `MONTHS_12`), start the
+application as above and run:
+```
+./scripts/load-example-plans.sh
+```
+It calls `POST /v1/payment-plans` as operator 1, the one the `local` profile lists (`app.authorization.operator-ids`).
+A plan that already exists is skipped, so it can be run again; any other answer stops it with the error. To load them
+into another running service: `OPERATOR_ID=<id> ./scripts/load-example-plans.sh <base-url>`, with the base URL
+including the context path (default `http://localhost:8080/loan-app`).
+
+It is a script, and not a migration, because the tests run with the `local` profile too and must start with an empty
+table.
+
 ## Test
 | What to run | Command |
 |-------------|---------|

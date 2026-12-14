@@ -47,10 +47,19 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     /**
      * The exceptions of the domain. The detail is built here from the exception's data: the domain knows nothing about
      * HTTP. Values that break a rule get the same answer as the controller's own validators give.
+     *
+     * Each one is a refusal of the business, so it is logged here, once, where it is handled.
      */
     @ExceptionHandler(DomainException::class)
-    internal fun domainException(exception: DomainException): ProblemDetail =
-        when (exception) {
+    internal fun domainException(exception: DomainException, request: HttpServletRequest): ProblemDetail {
+        LOG.info(
+            "Refused {} {}: {}, user {}",
+            request.method,
+            request.requestURI,
+            refusalForLog(exception),
+            requestingUserForLog(request),
+        )
+        return when (exception) {
             is ValidationFailedException ->
                 validationProblem(
                     exception.violations.map { FieldViolation(it.property, FieldViolation.Code.INVALID, it.message) }
@@ -71,6 +80,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is PaymentPlanAlreadyRetiredException ->
                 problem(ProblemCode.PLAN_ALREADY_RETIRED, "Payment plan ${exception.planId} is already retired.")
         }
+    }
 
     /**
      * Anything nobody planned for. The body never reveals the exception: it may contain internals. It carries the
@@ -156,6 +166,21 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
         /** How the request body as a whole is named in a violation (no field can be called that). */
         const val BODY = "<body>"
+
+        /** Why the business refused, with ids, codes and field names only: never the values that were sent. */
+        fun refusalForLog(exception: DomainException): String =
+            when (exception) {
+                is ValidationFailedException ->
+                    "${ProblemCode.VALIDATION_FAILED}, fields ${exception.violations.joinToString { it.property }}"
+
+                is ForbiddenException -> ProblemCode.FORBIDDEN.name
+                is PaymentPlanNotFoundException -> "${ProblemCode.PLAN_NOT_FOUND}, plan ${exception.planId}"
+                is PaymentPlanCodeAlreadyExistsException ->
+                    "${ProblemCode.PLAN_CODE_ALREADY_EXISTS}, code ${exception.code}"
+
+                is PaymentPlanAlreadyRetiredException ->
+                    "${ProblemCode.PLAN_ALREADY_RETIRED}, plan ${exception.planId}"
+            }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException): FieldViolation {
             val jackson = jacksonCause(exception)

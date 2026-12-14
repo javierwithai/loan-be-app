@@ -277,3 +277,20 @@ TRACING
   * Both ids live in the request's context: kept per thread, and carried over by Spring's context propagation if work
     changes thread.
   * They are never passed as method parameters nor stored in models.
+
+LOGGING
+* The levels and what may be written are in CODE_QUALITY.md.
+* Endpoint calls
+  * One INFO line per call under /v1, when it has been answered: method, path, status, duration and requesting user.
+    Calls that reach no endpoint (unknown path, wrong method) are logged too.
+  * A filter in the controller package writes it (registered in configuration), so a new endpoint is logged without
+    doing anything.
+  * The query string and the bodies are never written. The requesting user is written only if it is a number
+    ("none" without the header, "invalid" otherwise).
+* Business decisions
+  * A change that is made is logged by the service that makes it, with ids, codes and the requesting user.
+  * A refusal is logged once, at INFO, by the @RestControllerAdvice when it answers the domain exception: what was
+    asked, the reason, ids or field names (never the values sent) and the requesting user. A new domain exception has to
+    say what is logged for it, or it does not compile.
+  * A request that cannot be read (a missing field or header, a wrong type) is not a business decision: it only has the
+    line of the call.

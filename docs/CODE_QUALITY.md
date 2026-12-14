@@ -53,6 +53,8 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
   * ERROR: an unexpected failure that needs someone's attention (e.g. our 500s).
   * WARN: something went wrong but was handled (e.g. a fallback the contract allows).
   * INFO: important events, sparingly (startup, key business actions). Not for every method call.
+    * Always logged: each call to an API endpoint (one line, when it has been answered) and each business decision,
+      accepted or refused (see LOGGING in ARCHITECTURE.md). Reading and listing decide nothing.
   * DEBUG: details for troubleshooting, off by default.
 * Placeholders, not concatenation: LOG.info("Task {} created for user {}", taskId, userId).
 * Exceptions go as the last argument, so the stack trace is printed: LOG.error("Could not ...", exception).

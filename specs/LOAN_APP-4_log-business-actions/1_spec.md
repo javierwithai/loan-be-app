@@ -1,4 +1,4 @@
-Ticket state: NOT_STARTED
+Ticket state: FINISHED
 
 # LOAN_APP-4: Log endpoint calls and business decisions
 

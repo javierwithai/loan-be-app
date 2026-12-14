@@ -84,7 +84,7 @@ dependencies, so it was split.)
   ```sql
   CREATE TABLE payment_plan (
       id                BIGINT       NOT NULL AUTO_INCREMENT,
-      code              VARCHAR(40)  CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+      code              VARCHAR(40)  CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
       name              VARCHAR(100) NOT NULL,
       installments      INT          NOT NULL,
       frequency         VARCHAR(16)  NOT NULL,
@@ -92,7 +92,7 @@ dependencies, so it was split.)
       min_amount        BIGINT       NOT NULL,
       max_amount        BIGINT       NOT NULL,
       status            VARCHAR(16)  NOT NULL,
-      created_at        DATETIME(6)  NOT NULL,
+      created_at        DATETIME     NOT NULL,
       PRIMARY KEY (id),
       CONSTRAINT uk_payment_plan_code UNIQUE (code),
       CONSTRAINT ck_payment_plan_installments CHECK (installments BETWEEN 1 AND 60),
@@ -102,15 +102,17 @@ dependencies, so it was split.)
       CONSTRAINT ck_payment_plan_status CHECK (status IN ('ACTIVE', 'RETIRED'))
   );
   ```
-  `ascii_bin` makes `code` case-sensitive and orders it by bytes (`MONTHS_12` before `MONTHS_3`, as in the spec). The CHECKs
-  repeat the domain rules: a second defence, so no bug or manual change can store a negative rate.
-* **`entity/PaymentPlanEntity`:** the JPA class for the table (a normal class with `var` properties, enums as strings,
-  `createdAt` as `Instant`). It never leaves the repository. `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` is added
-  to `application.properties`, so instants are stored in UTC.
-* **`PaymentPlanJpaRepository`:** Spring Data interface with `findByStatusInOrderByCodeAsc(statuses)` and a
-  `@Modifying` query `update ... set status = 'RETIRED' where id = :id and status = 'ACTIVE'` that returns the number of
-  rows changed.
-* **`adapter/PaymentPlanEntityAdapter`:** entity to model and new-plan values to entity.
+  `ascii_general_ci` makes `code` case-insensitive: the canonical form is capitals (the domain only accepts those), and
+  the table never lets `pay_in_4` live next to `PAY_IN_4`. The CHECKs repeat the domain rules: a second defence, so no
+  bug or manual change can store a negative rate. `created_at` is in whole seconds.
+* **`entity/PaymentPlanEntity`:** the JPA class for the table (a normal class with `var` properties and no constructor
+  parameters, enums as strings, `createdAt` as `Instant`). It never leaves the repository. Hibernate stores instants in
+  UTC by itself (a test checks it), so no time zone property is needed.
+* **`PaymentPlanJpaRepository`:** Spring Data interface with `findByStatusInOrderByCodeAsc(statuses)` and, added in
+  task 12, a `@Modifying` query `update ... set status = 'RETIRED' where id = :id and status = 'ACTIVE'` that returns the
+  number of rows changed.
+* **`adapter/PaymentPlanEntityAdapter`:** entity to model and new-plan values to entity. The creation date is cut to whole
+  seconds (not rounded up), as the column keeps them, so what is saved is what is read back.
 * **`PaymentPlanRepository`:** `@Repository` implementing the four OUT ports. `save` does `saveAndFlush`; if the database
   answers a duplicate key on `uk_payment_plan_code` it throws `PaymentPlanCodeAlreadyExistsException` (any other integrity
   error is not translated). `MarkPaymentPlanRetired` answers `rows == 1`.

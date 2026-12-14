@@ -26,7 +26,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]8. Retire a plan: the `RetirePaymentPlan` IN port, the `MarkPaymentPlanRetired` OUT port with its placeholder, and `RetirePaymentPlanService`, including the case where the conditional update answers `false`. Finish the layer.
 
 ## Repository
-[]9. Add the migration `V2__create_payment_plan.sql` with its constraints, `PaymentPlanEntity`, `PaymentPlanJpaRepository`, `PaymentPlanEntityAdapter` and the Hibernate UTC property. The tests check the round trip, that the unique code and each CHECK reject what they should (inserted directly), and the order by `code`.
+[x]9. Add the migration `V2__create_payment_plan.sql` with its constraints, `PaymentPlanEntity`, `PaymentPlanJpaRepository` and `PaymentPlanEntityAdapter`. The tests check the round trip, that the unique code and each CHECK reject what they should (inserted directly), and the order by `code`.
 []10. Implement `SavePaymentPlan` (duplicate code becomes `PaymentPlanCodeAlreadyExistsException`, also with two threads) and `FindPaymentPlan`; remove their placeholders and tests.
 []11. Implement `FindPaymentPlans` (by statuses: empty table, one plan, several, both statuses, ordered by `code`); remove its placeholder and test.
 []12. Implement `MarkPaymentPlanRetired` (an active plan, a retired one, an unknown id); remove the last placeholder and test. Finish the layer.

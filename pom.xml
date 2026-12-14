@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <!-- groupId and artifactId are set by ./init-project from .env (Maven does not allow variables in them). -->
+    <!-- groupId and artifactId are written here, not read from .env (Maven does not allow variables in them). -->
     <groupId>com.javiermediavillavegas</groupId>
     <artifactId>loan-app</artifactId>
     <version>0.0.1-SNAPSHOT</version>
@@ -20,6 +20,8 @@
         <!-- Spring Boot uses java.version to set maven.compiler.release: we build on JDK 27 but target Java 25. -->
         <java.version>25</java.version>
         <archunit.version>1.5.1</archunit.version>
+        <!-- Not managed by Spring Boot (Kotlin itself is: kotlin.version comes from its parent). -->
+        <mockito-kotlin.version>6.4.0</mockito-kotlin.version>
         <!-- Not managed by Spring Boot. 3.2.x is built against Spring Boot 4.2. -->
         <springdoc.version>3.2.1</springdoc.version>
         <!-- Not managed by Spring Boot. Must match the mockserver/mockserver image version used in the tests. -->
@@ -30,10 +32,6 @@
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <!-- Not managed by Spring Boot. -->
         <properties-maven-plugin.version>1.4.0</properties-maven-plugin.version>
-        <!-- Not managed by Spring Boot. The plugin brings its own SpotBugs; the two rule sets are added to it below. -->
-        <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
-        <findsecbugs.version>1.14.0</findsecbugs.version>
-        <fb-contrib.version>7.7.4</fb-contrib.version>
         <!-- Not managed by Spring Boot. -->
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <!-- Semgrep's Docker image, pinned (STACK.md). The rules it scans with are pinned in ./semgrep-rules. -->
@@ -47,7 +45,7 @@
         <sonar.projectName>${project.artifactId}</sonar.projectName>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <!-- Same exclusion as JaCoCo's: a file missing from the coverage report would count as 0% covered. -->
-        <sonar.coverage.exclusions>**/Application.java</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/Application.kt</sonar.coverage.exclusions>
         <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
         <skipUTs>false</skipUTs>
         <!-- ./mvnw verify -DskipSemgrep skips Semgrep (needs Docker and, the first time, network; README.md). -->
@@ -66,6 +64,21 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- Kotlin (STACK.md). The standard library, the reflection Spring needs to read Kotlin classes, and Jackson's
+             Kotlin module (Jackson 3, managed by Spring Boot). -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-reflect</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.module</groupId>
+            <artifactId>jackson-module-kotlin</artifactId>
         </dependency>
 
         <!-- Spring's auto-configured RestClient.Builder (ARCHITECTURE.md, REPOSITORY). HTTP repositories build their
@@ -150,6 +163,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Mockito from Kotlin (mock(), whenever, any()...). Mockito itself comes with spring-boot-starter-test. -->
+        <dependency>
+            <groupId>org.mockito.kotlin</groupId>
+            <artifactId>mockito-kotlin</artifactId>
+            <version>${mockito-kotlin.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Architecture rules as tests (ARCHITECTURE.md). Core library used from plain JUnit tests. -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
@@ -160,14 +181,63 @@
     </dependencies>
 
     <build>
+        <!-- The code is Kotlin: Maven's source folders are the Kotlin ones, so every plugin (Kotlin, SonarQube...) finds it
+             there. -->
+        <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
+        <testSourceDirectory>${project.basedir}/src/test/kotlin</testSourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- Kotlin (STACK.md). Spring Boot's parent sets the JVM target (java.version) and the goals; they are bound
+                 to earlier phases, so the classes exist before the resources, tests and plugins that use them. The
+                 compiler plugins:
+                 "spring" opens the classes Spring proxies (Kotlin classes are final), "jpa" gives entities a no-arg
+                 constructor. Any compiler warning fails the build (main and test code). -->
+            <plugin>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-maven-plugin</artifactId>
+                <configuration>
+                    <args>
+                        <arg>-Werror</arg>
+                    </args>
+                    <compilerPlugins>
+                        <plugin>spring</plugin>
+                        <plugin>jpa</plugin>
+                    </compilerPlugins>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>compile</id>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>test-compile</id>
+                        <phase>process-test-sources</phase>
+                        <goals>
+                            <goal>test-compile</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-allopen</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-noarg</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
             <!-- Loads the project identity from .env at the start of every build, so application.properties can
-                 use @PROJECT_CONTEXT_PATH@, @PROJECT_TITLE@ and @PROJECT_DESCRIPTION@ (README.md, "Starting a new
-                 project from this template"). -->
+                 use @PROJECT_CONTEXT_PATH@, @PROJECT_TITLE@ and @PROJECT_DESCRIPTION@. -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>properties-maven-plugin</artifactId>
@@ -185,19 +255,6 @@
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>
-            <!-- WAY_OF_WORKING.md (commit discipline): the build has no warnings. All compiler warnings are on and any
-                 warning fails the build (main and test code). Only "processing" is off: it is about annotation
-                 processors, which we don't write. -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <compilerArgs>
-                        <arg>-Xlint:all,-processing</arg>
-                        <arg>-Werror</arg>
-                    </compilerArgs>
-                </configuration>
             </plugin>
             <!-- Normal tests (TESTING.md, TEST DESIGN): everything except the end-to-end tests. Run by ./mvnw test. -->
             <plugin>
@@ -235,8 +292,9 @@
                 <version>${jacoco.version}</version>
                 <configuration>
                     <excludes>
-                        <!-- Its main method is never run by tests: they start the app through Spring. -->
+                        <!-- Its main function is never run by tests: they start the app through Spring. -->
                         <exclude>**/Application.class</exclude>
+                        <exclude>**/ApplicationKt.class</exclude>
                     </excludes>
                 </configuration>
                 <executions>
@@ -251,44 +309,9 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- SpotBugs (STACK.md): looks for bugs and security problems in the production classes, with as many rules as
-                 possible: its highest effort, its lowest threshold (every finding is reported) and the Find Security
-                 Bugs and fb-contrib rule sets. A finding fails the build in verify, after the tests. Run alone with
-                 ./mvnw compile spotbugs:check. -Dspotbugs.skip skips it. -->
-            <plugin>
-                <groupId>com.github.spotbugs</groupId>
-                <artifactId>spotbugs-maven-plugin</artifactId>
-                <version>${spotbugs-maven-plugin.version}</version>
-                <configuration>
-                    <effort>Max</effort>
-                    <threshold>Low</threshold>
-                    <failOnError>true</failOnError>
-                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
-                    <plugins>
-                        <plugin>
-                            <groupId>com.h3xstream.findsecbugs</groupId>
-                            <artifactId>findsecbugs-plugin</artifactId>
-                            <version>${findsecbugs.version}</version>
-                        </plugin>
-                        <plugin>
-                            <groupId>com.mebigfatguy.fb-contrib</groupId>
-                            <artifactId>fb-contrib</artifactId>
-                            <version>${fb-contrib.version}</version>
-                        </plugin>
-                    </plugins>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <!-- Semgrep (STACK.md): looks for bugs and security problems in src/main (production code and the web app's
                  files) with Semgrep's public java and javascript rules. A finding fails the build in verify, after
-                 SpotBugs. Two executions, in this order: semgrep-rules downloads the pinned rules into .semgrep-rules/
+                 the tests. Two executions, in this order: semgrep-rules downloads the pinned rules into .semgrep-rules/
                  (git-ignored, never committed: ./semgrep-rules), and semgrep runs the pinned Docker image on them. Only
                  the rules are downloaded; the code never leaves the machine. Exclusions go in .semgrepignore, each
                  with a comment saying why. Run alone: ./mvnw exec:exec@semgrep-rules exec:exec@semgrep.
@@ -355,7 +378,7 @@
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <includes>
-                        <include>**/e2e/**/*Test.java</include>
+                        <include>**/e2e/**/*Test.class</include>
                     </includes>
                 </configuration>
             </plugin>

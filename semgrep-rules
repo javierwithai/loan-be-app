@@ -1,7 +1,7 @@
 #!/bin/sh
 # Downloads the Semgrep rules this project scans with into .semgrep-rules/ (ignored by git, never committed: their
 # licence, Semgrep Rules License v1.0, does not allow redistributing them). See README.md, "Static analysis".
-# Only the java and javascript folders of one pinned commit are fetched. Does nothing if that commit is already there.
+# Only the kotlin and javascript folders of one pinned commit are fetched. Does nothing if that commit is already there.
 # To move to newer rules: change COMMIT, then run ./semgrep-rules (or any ./mvnw verify).
 set -eu
 
@@ -22,10 +22,10 @@ trap 'rm -rf "$TMP"' EXIT
 git -C "$TMP" init --quiet
 git -C "$TMP" remote add origin "$REPO"
 git -C "$TMP" config core.sparseCheckout true
-printf '/java/\n/javascript/\n' > "$TMP/.git/info/sparse-checkout"
+printf '/kotlin/\n/javascript/\n' > "$TMP/.git/info/sparse-checkout"
 git -C "$TMP" fetch --quiet --depth 1 origin "$COMMIT"
 git -C "$TMP" checkout --quiet FETCH_HEAD
 rm -rf "$DIR"
 mkdir "$DIR"
-mv "$TMP/java" "$TMP/javascript" "$DIR/"
+mv "$TMP/kotlin" "$TMP/javascript" "$DIR/"
 echo "$COMMIT" > "$DIR/.commit"

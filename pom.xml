@@ -32,6 +32,8 @@
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <!-- Not managed by Spring Boot. -->
         <properties-maven-plugin.version>1.4.0</properties-maven-plugin.version>
+        <!-- Not managed by Spring Boot. detekt's command-line tool: it has no Maven plugin (STACK.md). -->
+        <detekt.version>1.23.8</detekt.version>
         <!-- Not managed by Spring Boot. -->
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <!-- Semgrep's Docker image, pinned (STACK.md). The rules it scans with are pinned in ./semgrep-rules. -->
@@ -48,6 +50,8 @@
         <sonar.coverage.exclusions>**/Application.kt</sonar.coverage.exclusions>
         <!-- ./mvnw verify -DskipUTs runs only the end-to-end tests (README.md). -->
         <skipUTs>false</skipUTs>
+        <!-- ./mvnw verify -DskipDetekt skips detekt. -->
+        <skipDetekt>false</skipDetekt>
         <!-- ./mvnw verify -DskipSemgrep skips Semgrep (needs Docker and, the first time, network; README.md). -->
         <skipSemgrep>false</skipSemgrep>
     </properties>
@@ -280,6 +284,26 @@
                             <goal>properties</goal>
                         </goals>
                     </execution>
+                    <!-- detekt's command-line tool (see the detekt execution below), downloaded into target/. -->
+                    <execution>
+                        <id>detekt-cli</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>io.gitlab.arturbosch.detekt</groupId>
+                                    <artifactId>detekt-cli</artifactId>
+                                    <version>${detekt.version}</version>
+                                    <classifier>all</classifier>
+                                    <outputDirectory>${project.build.directory}/detekt</outputDirectory>
+                                    <destFileName>detekt-cli.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <!-- Coverage (TESTING.md, TEST CODE): measured with the normal tests only, so end-to-end tests cannot make
@@ -309,9 +333,13 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- detekt (STACK.md): static analysis of the Kotlin code in src/main, with all its rules. A finding fails the
+                 build in verify, after the tests. Its command-line tool is downloaded above (maven-dependency-plugin)
+                 because detekt has no Maven plugin. Configuration and exclusions, each with its reason: detekt.yml. Run
+                 alone: ./mvnw dependency:copy@detekt-cli exec:exec@detekt. -DskipDetekt skips it. -->
             <!-- Semgrep (STACK.md): looks for bugs and security problems in src/main (production code and the web app's
-                 files) with Semgrep's public java and javascript rules. A finding fails the build in verify, after
-                 the tests. Two executions, in this order: semgrep-rules downloads the pinned rules into .semgrep-rules/
+                 files) with Semgrep's public kotlin and javascript rules. A finding fails the build in verify, after
+                 detekt. Two executions, in this order: semgrep-rules downloads the pinned rules into .semgrep-rules/
                  (git-ignored, never committed: ./semgrep-rules), and semgrep runs the pinned Docker image on them. Only
                  the rules are downloaded; the code never leaves the machine. Exclusions go in .semgrepignore, each
                  with a comment saying why. Run alone: ./mvnw exec:exec@semgrep-rules exec:exec@semgrep.
@@ -321,6 +349,27 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>${exec-maven-plugin.version}</version>
                 <executions>
+                    <execution>
+                        <id>detekt</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipDetekt}</skip>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-jar</argument>
+                                <argument>${project.build.directory}/detekt/detekt-cli.jar</argument>
+                                <argument>--config</argument>
+                                <argument>${project.basedir}/detekt.yml</argument>
+                                <argument>--build-upon-default-config</argument>
+                                <argument>--all-rules</argument>
+                                <argument>--input</argument>
+                                <argument>${project.basedir}/src/main/kotlin</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>semgrep-rules</id>
                         <phase>verify</phase>
@@ -355,7 +404,7 @@
                                 <argument>--error</argument>
                                 <argument>--no-git-ignore</argument>
                                 <argument>--config</argument>
-                                <argument>.semgrep-rules/java</argument>
+                                <argument>.semgrep-rules/kotlin</argument>
                                 <argument>--config</argument>
                                 <argument>.semgrep-rules/javascript</argument>
                                 <argument>src/main</argument>

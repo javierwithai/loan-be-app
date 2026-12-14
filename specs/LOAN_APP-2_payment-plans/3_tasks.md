@@ -36,7 +36,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]14. `POST /v1/payment-plans`: `CreatePaymentPlanRequest`, its validator, `PaymentPlanResponse`, `PaymentPlanAdapter`, the relative `Location`, the OpenAPI annotations, and the numbers-for-enums property if it is not set yet. The tests cover the spec's "Creating" examples.
 [x]15. `GET /v1/payment-plans/{planId}`, with its OpenAPI annotations and the "Reading" examples. A test checks that anyone can read it: with no identity header, and with a `Requesting-Operator-Id` of a caller who is not an operator.
 [x]16. `GET /v1/payment-plans`: `ListPaymentPlansQueryValidator`, the optional operator header, the OpenAPI annotations and the list examples (amount, `status=ALL`).
-[]17. `PATCH /v1/payment-plans/{planId}`: `RetirePaymentPlanRequest` and its validator, the OpenAPI annotations and the "Retiring" examples. Finish the layer.
+[x]17. `PATCH /v1/payment-plans/{planId}`: `RetirePaymentPlanRequest` and its validator, the OpenAPI annotations and the "Retiring" examples. Finish the layer.
 
 ## End to end, demo data and docs
 []18. End-to-end tests (package `e2e`), one per use case with its main error: create and read back, list with amount and `status=ALL`, retire, a caller who is not an operator can read a plan and the active list but gets 403 for `status=ALL`, creating and retiring, 409 for a duplicate code, and two simultaneous creations of the same code (one 201, one 409). They are written and approved, then run with `./mvnw verify -DskipUTs`.

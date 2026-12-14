@@ -119,7 +119,11 @@ dependencies, so it was split.)
 
 ## Controller
 
-### Endpoints (`controller/PaymentPlanController`, `/v1/payment-plans`)
+### Endpoints (one controller per endpoint, all under `/v1/payment-plans`)
+One controller per use case, as with the services: `CreatePaymentPlanController`, `GetPaymentPlanController`,
+`ListPaymentPlansController` and `RetirePaymentPlanController`. A single controller had eight dependencies, and every new
+endpoint changed the tests of the others. They share the path and the documentation tag.
+
 | Method and path | Header | Body or query | Success |
 |-----------------|--------|---------------|---------|
 | `POST /` | `Requesting-Operator-Id` | `CreatePaymentPlanRequest` | 201, `PaymentPlanResponse`, `Location` |

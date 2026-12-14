@@ -9,6 +9,7 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreatePaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.inports.ListPaymentPlans
+import com.javiermediavillavegas.loanapp.domain.services.inports.RetirePaymentPlan
 import org.springframework.stereotype.Component
 
 /** Turns the controller's DTOs into what the domain uses, and the domain's plans into DTOs. */
@@ -40,6 +41,9 @@ class PaymentPlanAdapter {
             includeRetired = status == ListPaymentPlansQueryValidator.ALL,
             amount = amount,
         )
+
+    fun toRetireInput(operatorId: Long, planId: Long): RetirePaymentPlan.Input =
+        RetirePaymentPlan.Input(requestingOperatorId = operatorId, planId = planId)
 
     fun toResponse(plan: PaymentPlan): PaymentPlanResponse =
         PaymentPlanResponse(

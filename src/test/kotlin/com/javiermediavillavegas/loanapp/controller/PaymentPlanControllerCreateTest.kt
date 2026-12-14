@@ -2,7 +2,6 @@ package com.javiermediavillavegas.loanapp.controller
 
 import com.javiermediavillavegas.loanapp.controller.adapter.PaymentPlanAdapter
 import com.javiermediavillavegas.loanapp.controller.validator.CreatePaymentPlanRequestValidator
-import com.javiermediavillavegas.loanapp.controller.validator.ListPaymentPlansQueryValidator
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
@@ -12,8 +11,6 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreatePaymentPlan
-import com.javiermediavillavegas.loanapp.domain.services.inports.GetPaymentPlan
-import com.javiermediavillavegas.loanapp.domain.services.inports.ListPaymentPlans
 import java.time.Instant
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -34,8 +31,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester
  * Slice test (web layer only) of `POST /v1/payment-plans`, with the use case mocked: what the controller accepts, what
  * it passes to the domain and how it answers (the spec's "Creating" examples).
  */
-@WebMvcTest(PaymentPlanController::class)
-@Import(CreatePaymentPlanRequestValidator::class, ListPaymentPlansQueryValidator::class, PaymentPlanAdapter::class)
+@WebMvcTest(CreatePaymentPlanController::class)
+@Import(CreatePaymentPlanRequestValidator::class, PaymentPlanAdapter::class)
 @Execution(ExecutionMode.SAME_THREAD)
 class PaymentPlanControllerCreateTest {
 
@@ -44,12 +41,6 @@ class PaymentPlanControllerCreateTest {
 
     @MockitoBean
     private lateinit var createPaymentPlan: CreatePaymentPlan
-
-    @MockitoBean
-    private lateinit var getPaymentPlan: GetPaymentPlan
-
-    @MockitoBean
-    private lateinit var listPaymentPlans: ListPaymentPlans
 
     private val createdAt = Instant.parse("2026-12-14T10:15:30Z")
     private val values = PaymentPlanValues("PAY_IN_4", "Pay in 4", 4, PlanFrequency.BIWEEKLY, 0, 5000, 100000)

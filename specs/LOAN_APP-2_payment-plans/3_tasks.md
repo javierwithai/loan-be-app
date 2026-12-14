@@ -32,7 +32,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]12. Implement `MarkPaymentPlanRetired` (an active plan, a retired one, an unknown id); remove the last placeholder and test. Finish the layer.
 
 ## Controller
-[]13. Add the `ProblemCode` values `FORBIDDEN`, `PLAN_NOT_FOUND`, `PLAN_CODE_ALREADY_EXISTS` and `PLAN_ALREADY_RETIRED`, and the advice handlers for the domain exceptions (including the `ValidationFailedException` body). New test classes only: the existing advice tests do not change.
+[x]13. Add the `ProblemCode` values `FORBIDDEN`, `PLAN_NOT_FOUND`, `PLAN_CODE_ALREADY_EXISTS` and `PLAN_ALREADY_RETIRED`, and the advice handlers for the domain exceptions (including the `ValidationFailedException` body). New test classes only: the existing advice tests do not change.
 []14. `POST /v1/payment-plans`: `CreatePaymentPlanRequest`, its validator, `PaymentPlanResponse`, `PaymentPlanAdapter`, the relative `Location`, the OpenAPI annotations, and the numbers-for-enums property if it is not set yet. The tests cover the spec's "Creating" examples.
 []15. `GET /v1/payment-plans/{planId}`, with its OpenAPI annotations and the "Reading" examples. A test checks that anyone can read it: with no identity header, and with a `Requesting-Operator-Id` of a caller who is not an operator.
 []16. `GET /v1/payment-plans`: `ListPaymentPlansQueryValidator`, the optional operator header, the OpenAPI annotations and the list examples (amount, `status=ALL`).

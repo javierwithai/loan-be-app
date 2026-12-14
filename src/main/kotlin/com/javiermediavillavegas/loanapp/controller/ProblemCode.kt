@@ -10,5 +10,9 @@ import org.springframework.http.HttpStatus
  */
 enum class ProblemCode(val status: HttpStatus) {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST),
+    FORBIDDEN(HttpStatus.FORBIDDEN),
+    PLAN_NOT_FOUND(HttpStatus.NOT_FOUND),
+    PLAN_CODE_ALREADY_EXISTS(HttpStatus.CONFLICT),
+    PLAN_ALREADY_RETIRED(HttpStatus.CONFLICT),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR),
 }

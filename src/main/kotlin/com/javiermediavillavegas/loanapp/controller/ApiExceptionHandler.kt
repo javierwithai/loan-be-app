@@ -2,6 +2,12 @@ package com.javiermediavillavegas.loanapp.controller
 
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
 import com.javiermediavillavegas.loanapp.controller.validator.ValidationException
+import com.javiermediavillavegas.loanapp.domain.exception.DomainException
+import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
+import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
+import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
+import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
+import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
 import org.springframework.beans.TypeMismatchException
@@ -37,6 +43,34 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler(ValidationException::class)
     internal fun validationFailed(exception: ValidationException): ProblemDetail =
         validationProblem(exception.violations)
+
+    /**
+     * The exceptions of the domain. The detail is built here from the exception's data: the domain knows nothing about
+     * HTTP. Values that break a rule get the same answer as the controller's own validators give.
+     */
+    @ExceptionHandler(DomainException::class)
+    internal fun domainException(exception: DomainException): ProblemDetail =
+        when (exception) {
+            is ValidationFailedException ->
+                validationProblem(
+                    exception.violations.map { FieldViolation(it.property, FieldViolation.Code.INVALID, it.message) }
+                )
+
+            is ForbiddenException ->
+                problem(ProblemCode.FORBIDDEN, "The requesting user is not allowed to perform this operation.")
+
+            is PaymentPlanNotFoundException ->
+                problem(ProblemCode.PLAN_NOT_FOUND, "Payment plan ${exception.planId} does not exist.")
+
+            is PaymentPlanCodeAlreadyExistsException ->
+                problem(
+                    ProblemCode.PLAN_CODE_ALREADY_EXISTS,
+                    "A payment plan with code ${exception.code} already exists.",
+                )
+
+            is PaymentPlanAlreadyRetiredException ->
+                problem(ProblemCode.PLAN_ALREADY_RETIRED, "Payment plan ${exception.planId} is already retired.")
+        }
 
     /**
      * Anything nobody planned for. The body never reveals the exception: it may contain internals. It carries the

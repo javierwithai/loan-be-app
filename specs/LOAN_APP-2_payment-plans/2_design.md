@@ -150,7 +150,9 @@ dependencies, so it was split.)
 ### Errors (`ProblemCode` and `ApiExceptionHandler`)
 * New `ProblemCode` values: `FORBIDDEN` (403), `PLAN_NOT_FOUND` (404), `PLAN_CODE_ALREADY_EXISTS` (409),
   `PLAN_ALREADY_RETIRED` (409).
-* New handlers in the advice, each building the detail from the exception's data:
+* One new handler in the advice, for `DomainException`, the sealed base of the five exceptions (so the handler must deal with
+  every one of them, and the advice stays under detekt's limit of functions per class). It builds the detail from the
+  exception's data:
 
   | Exception | Code | Detail |
   |-----------|------|--------|

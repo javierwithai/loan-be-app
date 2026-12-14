@@ -5,7 +5,7 @@ package com.javiermediavillavegas.loanapp.domain.exception
  * one. Mapped to a 400 VALIDATION_FAILED response by the controller's exception handler.
  */
 class ValidationFailedException(violations: List<DomainViolation>) :
-    RuntimeException("Invalid values: ${violations.joinToString { "${it.property}: ${it.message}" }}") {
+    DomainException("Invalid values: ${violations.joinToString { "${it.property}: ${it.message}" }}") {
 
     val violations: List<DomainViolation> = violations.toList()
 

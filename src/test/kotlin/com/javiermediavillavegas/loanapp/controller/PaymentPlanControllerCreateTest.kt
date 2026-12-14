@@ -11,6 +11,7 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreatePaymentPlan
+import com.javiermediavillavegas.loanapp.domain.services.inports.GetPaymentPlan
 import java.time.Instant
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -41,6 +42,9 @@ class PaymentPlanControllerCreateTest {
 
     @MockitoBean
     private lateinit var createPaymentPlan: CreatePaymentPlan
+
+    @MockitoBean
+    private lateinit var getPaymentPlan: GetPaymentPlan
 
     private val createdAt = Instant.parse("2026-12-14T10:15:30Z")
     private val values = PaymentPlanValues("PAY_IN_4", "Pay in 4", 4, PlanFrequency.BIWEEKLY, 0, 5000, 100000)

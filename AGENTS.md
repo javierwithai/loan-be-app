@@ -27,8 +27,6 @@ what to read and when. Do not duplicate their content here.
     code.
   - `docs/TESTING.md`: how tests are written. Read it before writing any code
     or tests.
-  - For a webapp ticket (`webapp/`): the docs in `docs/webapp/` instead of
-    `docs/STACK.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`.
 - How to build, run and test the project: `README.md`.
 
 ## About template_init_spec/

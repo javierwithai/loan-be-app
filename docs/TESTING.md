@@ -55,6 +55,12 @@ How tests are written: what test code looks like and how tests are designed. Abo
     Anything that cannot be cleaned is restarted clean.
   * Because they share that cleanup, end-to-end tests run one after another.
 
+* The log lines of ARCHITECTURE.md (LOGGING) are behaviour, and are tested like any other: what is written, what must
+  not be (values sent by the caller, query strings) and that nothing is written when nothing was decided.
+  * Unit tests read them with LogCapture and check the level and the whole message. The class is @Isolated: a Spring
+    context starting in parallel reconfigures the logging system and drops the capture.
+  * End-to-end tests read the output with OutputCaptureExtension.
+
 * The architecture rules (package structure, dependency rule, framework-free models, OpenAPI annotations only in
   controller) are enforced with ArchUnit tests.
 

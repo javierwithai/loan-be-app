@@ -51,14 +51,17 @@ order of work, refactoring) is in WAY_OF_WORKING.md.
 # LOGGING
 * Levels
   * ERROR: an unexpected failure that needs someone's attention (e.g. our 500s).
-  * WARN: something went wrong but was handled (e.g. a fallback the contract allows).
+  * WARN: something went wrong but was handled (e.g. a fallback the contract allows, or a request we refuse).
   * INFO: important events, sparingly (startup, key business actions). Not for every method call.
+    * Always logged: each call to an API endpoint (one line, when it has been answered) and each business decision,
+      accepted (INFO) or refused (WARN) (see LOGGING in ARCHITECTURE.md). Reading and listing decide nothing.
   * DEBUG: details for troubleshooting, off by default.
 * Placeholders, not concatenation: LOG.info("Task {} created for user {}", taskId, userId).
 * Exceptions go as the last argument, so the stack trace is printed: LOG.error("Could not ...", exception).
 * No sensitive data in logs: no personal data (e.g. names and surnames), credentials, tokens or full request/response
   bodies. Use ids instead.
-* One logger per class: private static final Logger LOG = LoggerFactory.getLogger(MyClass.class).
+* One logger per class, in its private companion object:
+  val LOG = LoggerFactory.getLogger(MyClass::class.java)
 * Trace and request ids are in every log line automatically (see TRACING in ARCHITECTURE.md). They are never added to
   log messages by hand.
 * An exception is logged once, where it is handled, never at every layer it passes through (see EXCEPTION HANDLING).

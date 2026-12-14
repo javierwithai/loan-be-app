@@ -22,6 +22,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.ServletRequestBindingException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.context.request.ServletWebRequest
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
@@ -41,16 +42,21 @@ import tools.jackson.core.exc.StreamReadException
 class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
     @ExceptionHandler(ValidationException::class)
-    internal fun validationFailed(exception: ValidationException): ProblemDetail =
-        validationProblem(exception.violations)
+    internal fun validationFailed(exception: ValidationException, request: HttpServletRequest): ProblemDetail {
+        logRefusal(request, unreadableForLog(exception.violations))
+        return validationProblem(exception.violations)
+    }
 
     /**
      * The exceptions of the domain. The detail is built here from the exception's data: the domain knows nothing about
      * HTTP. Values that break a rule get the same answer as the controller's own validators give.
+     *
+     * Each one is a refusal of the business, so it is logged here, once, where it is handled.
      */
     @ExceptionHandler(DomainException::class)
-    internal fun domainException(exception: DomainException): ProblemDetail =
-        when (exception) {
+    internal fun domainException(exception: DomainException, request: HttpServletRequest): ProblemDetail {
+        logRefusal(request, refusalForLog(exception))
+        return when (exception) {
             is ValidationFailedException ->
                 validationProblem(
                     exception.violations.map { FieldViolation(it.property, FieldViolation.Code.INVALID, it.message) }
@@ -71,6 +77,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is PaymentPlanAlreadyRetiredException ->
                 problem(ProblemCode.PLAN_ALREADY_RETIRED, "Payment plan ${exception.planId} is already retired.")
         }
+    }
 
     /**
      * Anything nobody planned for. The body never reveals the exception: it may contain internals. It carries the
@@ -79,7 +86,13 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
      */
     @ExceptionHandler(Exception::class)
     internal fun unexpected(exception: Exception, request: HttpServletRequest): ProblemDetail {
-        LOG.error("Unexpected error while handling a request", exception)
+        LOG.error(
+            "Failed {} {}, user {}",
+            request.method,
+            request.requestURI,
+            requestingUserForLog(request),
+            exception,
+        )
         val problem = problem(ProblemCode.INTERNAL_ERROR, "An unexpected error occurred.")
         val requestId = request.getAttribute(RequestIdFilter.ATTRIBUTE)
         if (requestId is String) {
@@ -147,6 +160,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         request: WebRequest,
         violation: FieldViolation,
     ): ResponseEntity<Any>? {
+        // Spring's handlers give a WebRequest; in a servlet application it is always a ServletWebRequest.
+        logRefusal((request as ServletWebRequest).request, unreadableForLog(listOf(violation)))
         val problem = validationProblem(listOf(violation))
         return handleExceptionInternal(exception, problem, headers, ProblemCode.VALIDATION_FAILED.status, request)
     }
@@ -156,6 +171,36 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
         /** How the request body as a whole is named in a violation (no field can be called that). */
         const val BODY = "<body>"
+
+        /** A refusal is logged once, here, where the request is answered. */
+        fun logRefusal(request: HttpServletRequest, reason: String) {
+            LOG.warn(
+                "Refused {} {}: {}, user {}",
+                request.method,
+                request.requestURI,
+                reason,
+                requestingUserForLog(request),
+            )
+        }
+
+        /** The names of the fields of a request that cannot be read: never what the caller sent in them. */
+        fun unreadableForLog(violations: List<FieldViolation>): String =
+            "${ProblemCode.VALIDATION_FAILED}, fields ${violations.joinToString { it.field }}"
+
+        /** Why the business refused, with ids, codes and field names only: never the values that were sent. */
+        fun refusalForLog(exception: DomainException): String =
+            when (exception) {
+                is ValidationFailedException ->
+                    "${ProblemCode.VALIDATION_FAILED}, fields ${exception.violations.joinToString { it.property }}"
+
+                is ForbiddenException -> ProblemCode.FORBIDDEN.name
+                is PaymentPlanNotFoundException -> "${ProblemCode.PLAN_NOT_FOUND}, plan ${exception.planId}"
+                is PaymentPlanCodeAlreadyExistsException ->
+                    "${ProblemCode.PLAN_CODE_ALREADY_EXISTS}, code ${exception.code}"
+
+                is PaymentPlanAlreadyRetiredException ->
+                    "${ProblemCode.PLAN_ALREADY_RETIRED}, plan ${exception.planId}"
+            }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException): FieldViolation {
             val jackson = jacksonCause(exception)

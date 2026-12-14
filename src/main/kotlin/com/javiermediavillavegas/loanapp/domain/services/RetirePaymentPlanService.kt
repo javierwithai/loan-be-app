@@ -6,6 +6,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundExc
 import com.javiermediavillavegas.loanapp.domain.services.inports.RetirePaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindPaymentPlan
 import com.javiermediavillavegas.loanapp.domain.services.outports.MarkPaymentPlanRetired
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -27,6 +28,11 @@ class RetirePaymentPlanService(
             // Another request retired it between our read and our update.
             throw PaymentPlanAlreadyRetiredException(plan.id)
         }
+        LOG.info("Payment plan {} ({}) retired by user {}", retired.id, retired.code, input.requestingUserId)
         return RetirePaymentPlan.Output(retired)
+    }
+
+    private companion object {
+        val LOG = LoggerFactory.getLogger(RetirePaymentPlanService::class.java)
     }
 }

@@ -49,7 +49,7 @@ DOMAIN
   MODELS
   * They represent the entities of our app. They are completely decoupled of any kind of Framework. Only JDK and Kotlin
     standard library types (and their annotations, including the ones the Kotlin compiler adds for non-null and nullable
-    types) are allowed here. No Spring, JPA, Jackson or any other framework.
+    types) and the domain exceptions are allowed here. No Spring, JPA, Jackson or any other framework.
   * Models contain no validation logic and do not depend on validators: the services validate the values (see
     VALIDATORS) before creating a model.
   * The non-null types of the models' properties (docs/CODE_QUALITY.md) are not validation: they catch programming
@@ -114,7 +114,7 @@ DEPENDENCIES
   * controller -> domain
   * repository -> domain
   * domain never depends on controller, repository or configuration.
-  * models depend only on the JDK and Kotlin's standard library.
+  * models depend only on the JDK, Kotlin's standard library and the domain exceptions.
   * configuration -> anything.
   * shared can be used by all the others and does not depend on any of them.
 * Creation of services or functional components is preferably done via annotations (e.g. @Service, @Component). If for

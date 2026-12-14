@@ -16,7 +16,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 * Commits are `[LOAN_APP-2] ...` with `Change-Type: behavioral`, except the docs-only one.
 
 ## Domain
-[]1. Add `PlanFrequency`, `PlanStatus` and the `PaymentPlan` model with `retire()` and `accepts(amount)`, and `PaymentPlanAlreadyRetiredException`.
+[x]1. Add `PlanFrequency`, `PlanStatus` and the `PaymentPlan` model with `retire()` and `accepts(amount)`, and `PaymentPlanAlreadyRetiredException`.
 []2. Add the other domain exceptions: `ValidationFailedException` (never empty), `ForbiddenException`, `PaymentPlanNotFoundException`, `PaymentPlanCodeAlreadyExistsException`.
 []3. Add `PaymentPlanValidator` and `PaymentPlanFilterValidator`, with every rule and message of the design.
 []4. Add `OperatorAuthorization`, `AuthorizationProperties` and `AuthorizationConfiguration`, and `app.authorization.operator-ids` (operator 1 in the local profile, a comment in prod).

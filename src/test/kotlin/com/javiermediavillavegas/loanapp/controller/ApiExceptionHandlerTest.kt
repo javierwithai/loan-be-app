@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
  *
  * "type" is absent, which RFC 9457 defines as "about:blank"; Spring leaves it out, for its own errors too.
  */
-@WebMvcTest
+@WebMvcTest(controllers = [ApiExceptionHandlerTest.ThrowingController::class])
 @Import(ApiExceptionHandlerTest.ThrowingController::class)
 class ApiExceptionHandlerTest {
 

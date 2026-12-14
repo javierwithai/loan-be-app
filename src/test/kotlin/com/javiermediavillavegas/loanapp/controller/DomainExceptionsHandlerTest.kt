@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
  * Slice test (web layer only, no database) of how the [ApiExceptionHandler] answers the exceptions of the domain
  * (ARCHITECTURE.md, ERRORS). A test-only controller throws each one; the real handler turns it into the response.
  */
-@WebMvcTest
+@WebMvcTest(controllers = [DomainExceptionsHandlerTest.ThrowingController::class])
 @Import(DomainExceptionsHandlerTest.ThrowingController::class)
 class DomainExceptionsHandlerTest {
 

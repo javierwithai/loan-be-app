@@ -4,7 +4,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundExc
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 
 /** Reads one payment plan, active or retired. Plans are public data: anyone can read them. */
-interface GetPaymentPlan {
+fun interface GetPaymentPlan {
 
     /** @throws PaymentPlanNotFoundException if no plan has that id */
     fun get(input: Input): Output

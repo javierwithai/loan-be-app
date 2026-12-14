@@ -23,7 +23,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]5. Create a plan: the `CreatePaymentPlan` IN port, the `SavePaymentPlan` OUT port with its placeholder, and `CreatePaymentPlanService`.
 [x]6. Get a plan: the `GetPaymentPlan` IN port, the `FindPaymentPlan` OUT port with its placeholder, and `GetPaymentPlanService`.
 [x]7. List plans: the `ListPaymentPlans` IN port, the `FindPaymentPlans` OUT port with its placeholder, and `ListPaymentPlansService` (active or both statuses, amount filter).
-[]8. Retire a plan: the `RetirePaymentPlan` IN port, the `MarkPaymentPlanRetired` OUT port with its placeholder, and `RetirePaymentPlanService`, including the case where the conditional update answers `false`. Finish the layer.
+[x]8. Retire a plan: the `RetirePaymentPlan` IN port, the `MarkPaymentPlanRetired` OUT port with its placeholder, and `RetirePaymentPlanService`, including the case where the conditional update answers `false`. Finish the layer.
 
 ## Repository
 []9. Add the migration `V2__create_payment_plan.sql` with its constraints, `PaymentPlanEntity`, `PaymentPlanJpaRepository`, `PaymentPlanEntityAdapter` and the Hibernate UTC property. The tests check the round trip, that the unique code and each CHECK reject what they should (inserted directly), and the order by `code`.

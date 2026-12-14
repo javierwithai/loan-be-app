@@ -7,7 +7,7 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 
 /** Creates a payment plan. Only an operator can. */
-interface CreatePaymentPlan {
+fun interface CreatePaymentPlan {
 
     /**
      * Creates the plan, active, with the creation date from the clock.

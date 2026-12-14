@@ -3,7 +3,7 @@ package com.javiermediavillavegas.loanapp.domain.services.outports
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 
 /** Looks for a payment plan by its id. */
-interface FindPaymentPlan {
+fun interface FindPaymentPlan {
 
     fun find(input: Input): Output
 

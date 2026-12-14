@@ -4,7 +4,7 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
 
 /** Looks for the payment plans that have one of some statuses. */
-interface FindPaymentPlans {
+fun interface FindPaymentPlans {
 
     fun find(input: Input): Output
 

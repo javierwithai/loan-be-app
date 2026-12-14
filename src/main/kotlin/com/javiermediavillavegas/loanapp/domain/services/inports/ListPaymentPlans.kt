@@ -5,7 +5,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedExcept
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 
 /** Lists the payment plans a customer can choose from. Plans are public data, except the retired ones. */
-interface ListPaymentPlans {
+fun interface ListPaymentPlans {
 
     /**
      * Lists the active plans, ordered by code; with [Input.includeRetired] the retired ones too. With an

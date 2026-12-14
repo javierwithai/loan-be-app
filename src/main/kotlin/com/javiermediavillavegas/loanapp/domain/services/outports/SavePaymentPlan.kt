@@ -6,7 +6,7 @@ import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import java.time.Instant
 
 /** Stores a new payment plan. */
-interface SavePaymentPlan {
+fun interface SavePaymentPlan {
 
     /**
      * Stores the plan as active and gives it its id.

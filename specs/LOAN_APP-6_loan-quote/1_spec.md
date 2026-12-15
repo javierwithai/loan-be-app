@@ -37,8 +37,8 @@ The plan's frequency and interest rate are part of the answer too, so the user c
 ## Rules
 
 ### Due dates
-4. A plan with installments **every 2 weeks**: the first installment is due on the start date and each next one 14 days
-   after the previous.
+4. A plan with installments **every 2 weeks**: the first installment is due at the end of the first period, 14 days after
+   the start date, and each next one 14 days after the previous. Nothing is due on the start date itself.
 5. A plan with **monthly** installments: the first installment is due on the last day of the start date's month, and each
    next one on the last day of the following month (February's last day is the real one, 28 or 29). If fewer than 15
    days are left in the start date's month, counting from the start date to the last day of the month, the first one is
@@ -92,36 +92,50 @@ before anything about the plan.
 * The screen that shows the quote (the webapp project).
 
 ## Examples
-In these examples today is December 15, 2026 unless a start date is given. The plans are the ones of the roadmap: Pay in 4
-(`PAY_IN_4`, every 2 weeks, no interest, purchases from $50.00 to $1,000.00), 3 months (`MONTHS_3`, monthly, no interest),
-6 months (`MONTHS_6`, monthly, 15% a year) and 12 months (`MONTHS_12`, monthly, 30% a year).
+In these examples today is December 15, 2026 unless a start date is given. The plans are the ones of the roadmap:
+
+| Plan | Code | Installments | How often | Interest a year | Purchases accepted |
+|------|------|--------------|-----------|-----------------|--------------------|
+| Pay in 4 | `PAY_IN_4` | 4 | Every 2 weeks | 0% | $50.00 to $1,000.00 |
+| 3 months | `MONTHS_3` | 3 | Monthly | 0% | $100.00 to $2,000.00 |
+| 6 months | `MONTHS_6` | 6 | Monthly | 15% | $200.00 to $5,000.00 |
+| 12 months | `MONTHS_12` | 12 | Monthly | 30% | $500.00 to $10,000.00 |
 
 ### 1. Pay in 4, no interest
 A $100.00 purchase with `PAY_IN_4`:
 
 | # | Due | Pays the purchase | Interest | Total |
 |---|-----|-------------------|----------|-------|
-| 1 | 2026-12-15 | $25.00 | $0.00 | $25.00 |
-| 2 | 2026-12-29 | $25.00 | $0.00 | $25.00 |
-| 3 | 2027-01-12 | $25.00 | $0.00 | $25.00 |
-| 4 | 2027-01-26 | $25.00 | $0.00 | $25.00 |
+| 1 | 2026-12-29 | $25.00 | $0.00 | $25.00 |
+| 2 | 2027-01-12 | $25.00 | $0.00 | $25.00 |
+| 3 | 2027-01-26 | $25.00 | $0.00 | $25.00 |
+| 4 | 2027-02-09 | $25.00 | $0.00 | $25.00 |
 
-Total interest $0.00, total to pay $100.00. A purchase of $100.01 gives $25.00, $25.00, $25.00 and $25.01: the last
-installment takes the cent.
+* Total interest: $0.00.
+* Total to pay: $100.00.
+* Nothing is due on December 15, the start date: the first installment is 14 days later.
+
+A purchase of $100.01 with the same plan:
+
+* Installments 1 to 3: $25.00 each.
+* Installment 4: $25.01, because the last installment takes the cent.
+
 
 ### 2. Three months, no interest, and the 15-day rule
 A $300.00 purchase with `MONTHS_3`, each installment $100.00:
 
-| Start date | Days left in the month | Due on |
-|------------|------------------------|--------|
-| 2026-03-10 | 21 | 2026-03-31, 2026-04-30, 2026-05-31 |
-| 2026-03-16 | 15 | 2026-03-31, 2026-04-30, 2026-05-31 |
-| 2026-03-17 | 14 | 2026-04-30, 2026-05-31, 2026-06-30 |
-| 2026-03-20 | 11 | 2026-04-30, 2026-05-31, 2026-06-30 |
+| Start date | Days left in the month | Installment 1 | Installment 2 | Installment 3 |
+|------------|------------------------|---------------|---------------|---------------|
+| 2026-03-10 | 21 | 2026-03-31 | 2026-04-30 | 2026-05-31 |
+| 2026-03-16 | 15 | 2026-03-31 | 2026-04-30 | 2026-05-31 |
+| 2026-03-17 | 14 | 2026-04-30 | 2026-05-31 | 2026-06-30 |
+| 2026-03-20 | 11 | 2026-04-30 | 2026-05-31 | 2026-06-30 |
 
 ### 3. Six months at 15%
-A $600.00 purchase with `MONTHS_6`, starting 2026-03-10. The interest rate of a period is 1.25% and the installment
-amount $104.42:
+A $600.00 purchase with `MONTHS_6`, starting 2026-03-10:
+
+* Interest rate of a period: 1.25%.
+* Installment amount: $104.42.
 
 | # | Due | Pays the purchase | Interest | Total |
 |---|-----|-------------------|----------|-------|
@@ -132,11 +146,16 @@ amount $104.42:
 | 5 | 2026-07-31 | $101.86 | $2.56 | $104.42 |
 | 6 | 2026-08-31 | $103.13 | $1.29 | $104.42 |
 
-Total interest $26.52, total to pay $626.52. The parts that pay the purchase add up to $600.00.
+* Total interest: $26.52.
+* Total to pay: $626.52.
+* The parts that pay the purchase add up to $600.00.
 
 ### 4. Twelve months at 30%: the last installment differs
-A $1,000.00 purchase with `MONTHS_12`, today. The interest rate of a period is 2.5% and the installment amount $97.49.
-December 15 has 16 days left in the month, so the first installment is due on the last day of December.
+A $1,000.00 purchase with `MONTHS_12`, today:
+
+* Interest rate of a period: 2.5%.
+* Installment amount: $97.49.
+* December 15 has 16 days left in the month, so the first installment is due on the last day of December.
 
 | # | Due | Pays the purchase | Interest | Total |
 |---|-----|-------------------|----------|-------|
@@ -153,8 +172,10 @@ December 15 has 16 days left in the month, so the first installment is due on th
 | 11 | 2027-10-31 | $92.79 | $4.70 | $97.49 |
 | 12 | 2027-11-30 | $95.07 | $2.38 | $97.45 |
 
-Total interest $169.84, total to pay $1,169.84. The parts that pay the purchase add up to $1,000.00. The last total is 4
-cents less than the others.
+* Total interest: $169.84.
+* Total to pay: $1,169.84.
+* The parts that pay the purchase add up to $1,000.00.
+* The last total is 4 cents less than the others.
 
 ### 5. What the user is told
 | The user asks for | The user is told |

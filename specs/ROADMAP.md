@@ -131,7 +131,7 @@ Given an amount and a plan, the exact schedule of installments, before any loan 
 2. The response has: `amount`, `plan`, `apr`, `installments[]` (`number`, `dueDate`, `principal`, `interest`, `total`),
    `totalInterest` and `totalToPay`.
 3. **Due dates:**
-   * `BIWEEKLY`: the first installment is due on the start date, the next ones every 14 days.
+   * `BIWEEKLY`: the first installment is due 14 days after the start date, the next ones every 14 days.
    * `MONTHLY`: the first installment is due on the last day of the start date's month, and the next ones on the last day
      of each following month. If fewer than 15 days are left in the start date's month (counting from the start date to the
      last day of the month), the first installment is due on the last day of the next month instead, so a customer always
@@ -238,9 +238,8 @@ The customer accepts a plan in a checkout session, and a loan is created.
    possible; any other attempt is rejected.
 5. Each installment has a status: `SCHEDULED`, `PAID`, `OVERDUE` (the due date is past and it is not paid; calculated from
    the clock when read, nothing has to run).
-6. If the first installment is due on the day the loan is created (`BIWEEKLY` plans), it is charged then (see 9 for how a
-   payment works), and if that payment fails the loan is not created. Otherwise (`MONTHLY` plans) nothing is charged yet: the automatic collection (12) charges each installment on its due date with
-   the loan's payment method.
+6. Nothing is charged when the loan is created, whatever the plan: no installment is due that day. The automatic
+   collection (12) charges each installment on its due date with the loan's payment method.
 7. Two customers cannot use the same session: the second request gets `CHECKOUT_ALREADY_COMPLETED` (409), also when the
    two requests arrive together (a lock or a version check on the session).
 8. `GET /v1/customers/{customerId}/loans` lists the customer's loans (paged; filter by `status`).

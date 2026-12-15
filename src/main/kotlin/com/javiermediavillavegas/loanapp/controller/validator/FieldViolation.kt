@@ -42,5 +42,6 @@ data class FieldViolation(
         OUT_OF_RANGE,
         NOT_GREATER_THAN,
         NOT_GREATER_THAN_FIELD,
+        NOT_IN_THE_PAST,
     }
 }

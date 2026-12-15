@@ -17,7 +17,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 * Commits are `[LOAN_APP-6] ...` with `Change-Type: behavioral`, except the docs-only one.
 
 ## Domain
-[]1. Add `ViolationRule.NOT_IN_THE_PAST` and the four domain exceptions: `PaymentPlanCodeNotFoundException`, `PaymentPlanRetiredException`, `AmountNotAllowedForPlanException` (with the plan's limits) and `AmountTooSmallForPlanException`.
+[x]1. Add `ViolationRule.NOT_IN_THE_PAST` (with its `FieldViolation.Code`, its sentence and the labels `plan` and `startDate`, which the existing `ViolationMessagesTest` needs), the three `ProblemCode` values, the lines of `refusalForLog` and the four domain exceptions, which the advice answers with a placeholder until task 8: `PaymentPlanCodeNotFoundException`, `PaymentPlanRetiredException`, `AmountNotAllowedForPlanException` (with the plan's limits) and `AmountTooSmallForPlanException`.
 []2. Add the models `LoanQuote` and `QuoteInstallment`, with their computed totals.
 []3. `LoanScheduleCalculator`, the due dates: every 2 weeks (14 days after the start date, then every 14), and monthly (the last day of each month, the 15-day rule and `postponedFrom`), with the spec's examples, February in a leap and a normal year, 14, 15 and 0 days left, and December to January.
 []4. `LoanScheduleCalculator`, the money: the rate of a period, the installment amount (with and without interest), the interest and the part that pays the purchase of each installment, the last installment, the totals, and `AmountTooSmallForPlanException`. Every example of the spec, exact half cents, `$100.01` in 4, 1 and 60 installments, and the same inputs twice.
@@ -28,7 +28,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 []7. Implement `FindPaymentPlanByCode` with `findByCode` in `PaymentPlanJpaRepository` (found, not found, other case, several plans); remove its placeholder and test. Finish the layer.
 
 ## Controller
-[]8. Add the `ProblemCode` values `PLAN_RETIRED`, `AMOUNT_NOT_ALLOWED_FOR_PLAN` and `AMOUNT_TOO_SMALL_FOR_PLAN`, the advice's answers for the four new exceptions (the `params` of the amount one), their lines in `refusalForLog`, the code `NOT_IN_THE_PAST` of `FieldViolation`, and the labels and sentences of `ViolationMessages`. New test classes only, except where the existing ones need permission.
+[]8. The advice's answers for the four new exceptions (the `params` of the amount one), replacing the placeholder of task 1 and its test. New test classes only, except where the existing ones need permission.
 []9. `GET /v1/quotes`: `QuoteQueryValidator` (text read, all unreadable inputs at once), `QuoteAdapter`, the answer objects with the notice and its sentence, `QuoteLoanController` and its OpenAPI annotations. The tests cover every row of the OUT table and of the 400 table of the design, no header needed, and a header ignored. Finish the layer.
 
 ## End to end and docs

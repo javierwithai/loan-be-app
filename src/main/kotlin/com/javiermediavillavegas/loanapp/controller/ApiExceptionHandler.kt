@@ -3,11 +3,15 @@ package com.javiermediavillavegas.loanapp.controller
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
 import com.javiermediavillavegas.loanapp.controller.validator.ValidationException
 import com.javiermediavillavegas.loanapp.controller.validator.ViolationMessages
+import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
+import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
+import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
+import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
@@ -79,6 +83,13 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is PaymentPlanAlreadyRetiredException ->
                 problem(ProblemCode.PLAN_ALREADY_RETIRED, "This plan is already retired.")
+
+            // TODO(2026-12-15, Javier) LOAN_APP-6: answered in Controller (task 8).
+            is PaymentPlanCodeNotFoundException,
+            is PaymentPlanRetiredException,
+            is AmountNotAllowedForPlanException,
+            is AmountTooSmallForPlanException,
+            -> throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
         }
     }
 
@@ -202,6 +213,14 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
                 is PaymentPlanAlreadyRetiredException ->
                     "${ProblemCode.PLAN_ALREADY_RETIRED}, plan ${exception.planId}"
+
+                is PaymentPlanCodeNotFoundException -> "${ProblemCode.PLAN_NOT_FOUND}, plan ${exception.code}"
+                is PaymentPlanRetiredException -> "${ProblemCode.PLAN_RETIRED}, plan ${exception.code}"
+                is AmountNotAllowedForPlanException ->
+                    "${ProblemCode.AMOUNT_NOT_ALLOWED_FOR_PLAN}, plan ${exception.code}"
+
+                is AmountTooSmallForPlanException ->
+                    "${ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN}, plan ${exception.code}"
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException): FieldViolation {

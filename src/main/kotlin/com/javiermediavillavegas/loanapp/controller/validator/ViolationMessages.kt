@@ -26,6 +26,8 @@ internal object ViolationMessages {
         "amount" to "purchase amount",
         "status" to "plan status",
         "planId" to "plan",
+        "plan" to "payment plan",
+        "startDate" to "start date",
     )
 
     private val moneyFields = setOf("minAmount", "maxAmount", "amount")
@@ -56,6 +58,8 @@ internal object ViolationMessages {
             FieldViolation.Code.NOT_GREATER_THAN -> "The $label must be greater than ${shown(field, params["limit"])}."
             FieldViolation.Code.NOT_GREATER_THAN_FIELD ->
                 "The $label must be greater than the ${labelOf(params["field"].toString())}."
+
+            FieldViolation.Code.NOT_IN_THE_PAST -> "The $label cannot be in the past."
         }
     }
 

@@ -1,4 +1,4 @@
-Ticket state: NOT_STARTED
+Ticket state: FINISHED
 
 # LOAN_APP-6: Loan quote and schedule
 

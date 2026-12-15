@@ -32,6 +32,6 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]9. `GET /v1/quotes`: `QuoteQueryValidator` (text read, all unreadable inputs at once), `QuoteAdapter`, the answer objects with the notice and its sentence, `QuoteLoanController` and its OpenAPI annotations. The tests cover every row of the OUT table and of the 400 table of the design, no header needed, and a header ignored. Finish the layer.
 
 ## End to end and docs
-[]10. End-to-end tests (package `e2e`): examples 1 to 4 of the spec through real HTTP and MySQL, the notice, each refusal, a quote that leaves the tables untouched, and a caller who is not an operator. They are written and approved, then run with `./mvnw verify -DskipUTs`.
+[x]10. End-to-end tests (package `e2e`): examples 1 to 4 of the spec through real HTTP and MySQL, the notice, each refusal, a quote that leaves the tables untouched, and a caller who is not an operator. They are written and approved, then run with `./mvnw verify -DskipUTs`.
 []11. Update the docs: README (the new endpoint and who can call it), `docs/ARCHITECTURE.md` (an answer can carry `notices`, like `errors`), and the roadmap (feature 3: `aprBasisPoints`, the notice, the order of the problems).
 []12. Last task: no `TODO` naming `LOAN_APP-6` is left, `./mvnw verify` passes (normal tests, detekt, Semgrep, end-to-end tests), the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

@@ -26,6 +26,7 @@ A schedule with:
 | Installments, in order | For each: its number (from 1), the day it is due, the part of it that pays the purchase, the part that is interest, and the total of both. |
 | Total interest | The sum of the interest of all the installments. |
 | Total to pay | The sum of the totals of all the installments: what the customer pays. |
+| Notices | Sentences that tell the user something about the schedule that they could not guess. Today there is one: when the first installment of a monthly plan is moved to the next month (rule 5), a sentence says so and why. There are none otherwise. |
 
 The plan's frequency and interest rate are part of the answer too, so the user can show them.
 
@@ -42,7 +43,9 @@ The plan's frequency and interest rate are part of the answer too, so the user c
 5. A plan with **monthly** installments: the first installment is due on the last day of the start date's month, and each
    next one on the last day of the following month (February's last day is the real one, 28 or 29). If fewer than 15
    days are left in the start date's month, counting from the start date to the last day of the month, the first one is
-   due on the last day of the next month instead, so a customer always has time before the first payment.
+   due on the last day of the next month instead, so a customer always has time before the first payment. The user is
+   told so in a notice: "Your first payment is due on April 30, 2026 and not on March 31, 2026, because fewer than 15 days
+   are left in March." (with the dates and the month of that quote).
 
 ### Money
 6. All the money is in whole cents. Every rounding is half up.
@@ -69,8 +72,15 @@ The plan's frequency and interest rate are part of the answer too, so the user c
 13. Anyone. A quote shows nothing that the list of plans does not already show.
 
 ## What the user is told when it cannot be done
-Nothing is calculated in these cases. If several inputs are wrong, the user is told about all of them at once, and
-before anything about the plan.
+Nothing is calculated in these cases. The problems come in this order, and the user is told about all those of the first
+group that has any, at once:
+
+1. What was typed cannot be read: something is missing, an amount is not a number, a start date is not a date.
+2. The values break a rule: the amount is not greater than $0.00, the start date is before today.
+3. The plan: it does not exist, it is retired, the amount is outside its limits, or the purchase is too small to split.
+
+So the problems of the second group are told once those of the first have been fixed, and the plan is only looked at when
+the inputs are fine.
 
 | When | The user is told |
 |------|------------------|
@@ -131,6 +141,12 @@ A $300.00 purchase with `MONTHS_3`, each installment $100.00:
 | 2026-03-17 | 14 | 2026-04-30 | 2026-05-31 | 2026-06-30 |
 | 2026-03-20 | 11 | 2026-04-30 | 2026-05-31 | 2026-06-30 |
 
+The notice of the rule, in the quotes where it applies:
+
+* Start dates 2026-03-17 and 2026-03-20: "Your first payment is due on April 30, 2026 and not on March 31, 2026,
+  because fewer than 15 days are left in March."
+* Start dates 2026-03-10 and 2026-03-16: no notice, the first installment is due at the end of March.
+
 ### 3. Six months at 15%
 A $600.00 purchase with `MONTHS_6`, starting 2026-03-10:
 
@@ -189,6 +205,7 @@ A $1,000.00 purchase with `MONTHS_12`, today:
 | $0.00 with `PAY_IN_4` | The purchase amount must be greater than $0.00. |
 | "abc" as the amount | The purchase amount must be a number. |
 | $100.00, and no plan | Enter the payment plan. |
-| $0.00 and no plan | Both: the amount and the plan problems, at once. |
+| $0.00 and no plan | Enter the payment plan. (Once the plan is entered: The purchase amount must be greater than $0.00.) |
+| An amount that is not a number, and a start date that is not a date | Both sentences, at once. |
 | $100.00 with `PAY_IN_4`, start date December 14, 2026 | The start date cannot be in the past. |
 | $100.00 with `PAY_IN_4`, start date "15-12-2026" | Choose a valid start date. |

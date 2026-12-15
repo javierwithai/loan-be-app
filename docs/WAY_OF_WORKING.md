@@ -79,11 +79,38 @@ HOW WE COLLABORATE
 TICKETS
 * Every piece of work (a feature or technical work) is a ticket, with its own folder in specs/, named exactly like its
   branch: specs/<keyword>-<number>_<short-description>/ (e.g. specs/TODO_APP-12_add-due-date/). It contains:
-  * 1_spec.md: what it does, its requirements, what is out of scope, and examples (concrete inputs and the
-    expected result, e.g. a request and its response).
+  * 1_spec.md: what the module does, seen from its user (a person or another system) as a black box: the relationship
+    between
+    * the inputs: what the user gives,
+    * the outputs: what the user gets, and what the user is told when it cannot be done,
+    * the state: what the module reads, remembers or changes.
+    It also has the requirements, what is out of scope, and examples (concrete inputs and the expected outputs).
+    * Nothing in it is technical. How the user reaches the module is a design choice, and could be any other: so no
+      endpoints, HTTP methods or statuses, names of fields or errors, codes, headers, logs or API documentation.
+      Amounts, dates and sentences are written as the user sees them (e.g. $100.00, not 10000 cents).
     * The developer does not write the examples: the agent generates all the ones needed from the spec, once the rest
-      of the spec is agreed.
-  * 2_design.md: the models, IN and OUT ports, endpoints, errors and authorization. Agreed before any code is written.
+      of the spec is agreed. They are inputs and the outputs expected for them, with nothing technical either.
+    * In the examples, what is enumerated is a bullet list. If the elements have separate parts, it is a table instead
+      (e.g. the plans that exist: a row for each, with its name, code, how often, interest and purchases accepted).
+  * 2_design.md: how the spec's inputs, outputs and state are reached and built. Agreed before any code is written. It
+    has at least two clear sections, MODELS and API:
+    * MODELS: the models, or the additions to the existing ones, that the feature needs, drafted.
+    * Models and any other object (exceptions, requests and responses, port inputs and outputs) are specified as
+      objects, in a pseudo-language that is not tied to Kotlin:
+      object A
+        - b: String
+        - c: Long?          (a ? marks what is optional)
+      A short comment says what a field is when its name does not (units, computed from other fields).
+    * API: precisely how the communication with the outside world will be. It does not have to be HTTP. For HTTP it has
+      * ENDPOINT: method and path, as in
+        GET /root-path/version-path/resource-path/id-of-the-resource?params
+        followed by the definition of the body, if the endpoint has one, and the headers.
+      * OUT: a table of what the user gets, one row per answer, e.g.
+        200 Success       You get the requested resource. Its definition.
+        404 Not found     This happens when ...
+        409 Illegal state This happens when ...
+        The error codes and messages are not free: they follow the format of ARCHITECTURE.md (ERRORS).
+    * Other sections as the feature needs: the IN and OUT ports, authorization, logging, API documentation...
   * 3_tasks.md: the numbered tasks to implement it, done one at a time and in order.
     * Each task adds a piece of code together with its tests (see ADDING NEW FUNCTIONALITY).
     * One line per task, with details only where something is not obvious.

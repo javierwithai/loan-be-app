@@ -14,6 +14,9 @@ interface PaymentPlanJpaRepository : JpaRepository<PaymentPlanEntity, Long> {
     /** The plans that have one of the [statuses], ordered by code. */
     fun findByStatusInOrderByCodeAsc(statuses: Collection<PlanStatus>): List<PaymentPlanEntity>
 
+    /** The plan with that [code] (the column does not tell upper from lower case), or null if no plan has it. */
+    fun findByCode(code: String): PaymentPlanEntity?
+
     /**
      * Retires the plan, but only if it is still active, and answers how many rows changed: 1, or 0 if the plan does not
      * exist or was already retired (also by another request an instant ago: the check and the change are one

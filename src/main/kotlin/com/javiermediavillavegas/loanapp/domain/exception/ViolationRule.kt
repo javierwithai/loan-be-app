@@ -22,4 +22,7 @@ enum class ViolationRule {
 
     /** Not greater than the value of another property, named by `field`. */
     NOT_GREATER_THAN_FIELD,
+
+    /** A date before today. */
+    NOT_IN_THE_PAST,
 }

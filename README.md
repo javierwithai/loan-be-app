@@ -16,6 +16,7 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `GET /v1/payment-plans/{planId}` | anyone | Reads a plan, active or retired. |
 | `GET /v1/payment-plans` | anyone; operator for `status=ALL` | Lists the active plans, or all of them with `?status=ALL`; `?amount=` keeps the plans that accept that purchase. |
 | `PATCH /v1/payment-plans/{planId}` | operator | Retires a plan (`{ "status": "RETIRED" }`). |
+| `GET /v1/quotes?amount=&plan=&startDate=` | anyone | The schedule of a purchase (`amount` in cents) paid with the plan that has that code; `startDate` (`yyyy-mm-dd`) is optional, default today. It stores nothing. |
 
 An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
 the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).

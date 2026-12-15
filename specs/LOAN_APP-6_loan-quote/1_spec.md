@@ -44,8 +44,9 @@ The plan's frequency and interest rate are part of the answer too, so the user c
    next one on the last day of the following month (February's last day is the real one, 28 or 29). If fewer than 15
    days are left in the start date's month, counting from the start date to the last day of the month, the first one is
    due on the last day of the next month instead, so a customer always has time before the first payment. The user is
-   told so in a notice: "Your first payment is due on April 30, 2026 and not on March 31, 2026, because fewer than 15 days
-   are left in March." (with the dates and the month of that quote).
+   told so in a notice: "Your first payment is due on April 30, 2026 and not on March 31, 2026, because it is a policy of
+   the company not to charge the first installment in the current month if there are less than 15 days left in the
+   month." (with the dates of that quote).
 
 ### Money
 6. All the money is in whole cents. Every rounding is half up.
@@ -144,7 +145,8 @@ A $300.00 purchase with `MONTHS_3`, each installment $100.00:
 The notice of the rule, in the quotes where it applies:
 
 * Start dates 2026-03-17 and 2026-03-20: "Your first payment is due on April 30, 2026 and not on March 31, 2026,
-  because fewer than 15 days are left in March."
+  because it is a policy of the company not to charge the first installment in the current month if there are less
+  than 15 days left in the month."
 * Start dates 2026-03-10 and 2026-03-16: no notice, the first installment is due at the end of March.
 
 ### 3. Six months at 15%

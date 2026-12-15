@@ -167,12 +167,11 @@ For example, `GET /loan-app/v1/quotes?amount=30000&plan=MONTHS_3&startDate=2026-
   "notices": [
     { "code": "FIRST_INSTALLMENT_POSTPONED",
       "params": { "dueDate": "2026-04-30", "postponedFrom": "2026-03-31" },
-      "message": "Your first payment is due on April 30, 2026 and not on March 31, 2026, because fewer than 15 days are left in March." }
+      "message": "Your first payment is due on April 30, 2026 and not on March 31, 2026, because it is a policy of the company not to charge the first installment in the current month if there are less than 15 days left in the month." }
   ]
 }
 ```
-The sentence is written in the controller (it is presentation, like the messages of `errors`); the month is the one of the
-start date.
+The sentence is written in the controller (it is presentation, like the messages of `errors`), with the two dates.
 
 ### Order of the checks
 The three groups of the spec, each reported all at once, in this order (`docs/ARCHITECTURE.md`: the controller's problems

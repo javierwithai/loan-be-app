@@ -22,7 +22,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]3. `LoanScheduleCalculator`, the due dates: every 2 weeks (14 days after the start date, then every 14), and monthly (the last day of each month, the 15-day rule and `postponedFrom`), with the spec's examples, February in a leap and a normal year, 14, 15 and 0 days left, and December to January.
 [x]4. `LoanScheduleCalculator`, the money: the rate of a period, the installment amount (with and without interest), the interest and the part that pays the purchase of each installment, the last installment, the totals, and `AmountTooSmallForPlanException`. Every example of the spec, exact half cents, `$100.01` in 4, 1 and 60 installments, and the same inputs twice.
 [x]5. Add `QuoteValidator`: the amount greater than 0 and the start date not in the past, all problems at once.
-[]6. The `QuoteLoan` IN port, the `FindPaymentPlanByCode` OUT port with its placeholder, and `QuoteLoanService`: validate, find the plan, refuse a retired plan and an amount outside its limits (one cent inside and outside), calculate, and the default start date from the clock. Finish the layer.
+[x]6. The `QuoteLoan` IN port, the `FindPaymentPlanByCode` OUT port with its placeholder, and `QuoteLoanService`: validate, find the plan, refuse a retired plan and an amount outside its limits (one cent inside and outside), calculate, and the default start date from the clock. Finish the layer.
 
 ## Repository
 []7. Implement `FindPaymentPlanByCode` with `findByCode` in `PaymentPlanJpaRepository` (found, not found, other case, several plans); remove its placeholder and test. Finish the layer.

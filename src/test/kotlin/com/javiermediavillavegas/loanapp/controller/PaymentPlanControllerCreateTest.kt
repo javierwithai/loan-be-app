@@ -6,6 +6,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
@@ -89,15 +90,15 @@ class PaymentPlanControllerCreateTest {
     @Test
     fun answersTheViolationsTheDomainFoundWithoutChangingThem() {
         val violations = listOf(
-            DomainViolation("code", "Only capital letters, digits and _, starting with a letter."),
-            DomainViolation("installments", "Must be between 1 and 60."),
+            DomainViolation("code", ViolationRule.INVALID_FORMAT),
+            DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)),
         )
         whenever(createPaymentPlan.create(CreatePaymentPlan.Input(1, values))).doThrow(ValidationFailedException(violations))
 
         assertThat(post()).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
             listOf(
-                mapOf("field" to "code", "code" to "INVALID", "message" to "Only capital letters, digits and _, starting with a letter."),
-                mapOf("field" to "installments", "code" to "INVALID", "message" to "Must be between 1 and 60."),
+                mapOf("field" to "code", "code" to "INVALID_FORMAT", "message" to "The plan code must start with a capital letter and use only capital letters, digits and _."),
+                mapOf("field" to "installments", "code" to "OUT_OF_RANGE", "params" to mapOf("min" to 1, "max" to 60), "message" to "The number of installments must be between 1 and 60."),
             )
         )
     }
@@ -122,8 +123,16 @@ class PaymentPlanControllerCreateTest {
     @Test
     fun reportsEveryMissingFieldAtOnce() {
         assertThat(post(body = "{}")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf("code", "name", "installments", "frequency", "aprBasisPoints", "minAmount", "maxAmount").map {
-                mapOf("field" to it, "code" to "REQUIRED", "message" to "Field is required.")
+            listOf(
+                "code" to "plan code",
+                "name" to "plan name",
+                "installments" to "number of installments",
+                "frequency" to "payment frequency",
+                "aprBasisPoints" to "interest rate",
+                "minAmount" to "minimum purchase",
+                "maxAmount" to "maximum purchase",
+            ).map { (field, label) ->
+                mapOf("field" to field, "code" to "REQUIRED", "message" to "Enter the $label.")
             }
         )
         verifyNoInteractions(createPaymentPlan)
@@ -137,7 +146,7 @@ class PaymentPlanControllerCreateTest {
         """.trimIndent()
 
         assertThat(post(body = withoutInstallments)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "installments", "code" to "REQUIRED", "message" to "Field is required."))
+            listOf(mapOf("field" to "installments", "code" to "REQUIRED", "message" to "Enter the number of installments."))
         )
         verifyNoInteractions(createPaymentPlan)
     }
@@ -147,7 +156,7 @@ class PaymentPlanControllerCreateTest {
         val nullName = validBody.replace("\"name\": \"Pay in 4\"", "\"name\": null")
 
         assertThat(post(body = nullName)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "name", "code" to "REQUIRED", "message" to "Field is required."))
+            listOf(mapOf("field" to "name", "code" to "REQUIRED", "message" to "Enter the plan name."))
         )
     }
 
@@ -156,7 +165,7 @@ class PaymentPlanControllerCreateTest {
         val body = validBody.replace("\"installments\": 4", "\"installments\": \"four\"")
 
         assertThat(post(body = body)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "installments", "code" to "INVALID", "message" to "Has an invalid value."))
+            listOf(mapOf("field" to "installments", "code" to "INVALID", "message" to "Choose a valid number of installments."))
         )
         verifyNoInteractions(createPaymentPlan)
     }
@@ -166,7 +175,7 @@ class PaymentPlanControllerCreateTest {
         val body = validBody.replace("BIWEEKLY", "WEEKLY")
 
         assertThat(post(body = body)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "frequency", "code" to "INVALID", "message" to "Has an invalid value."))
+            listOf(mapOf("field" to "frequency", "code" to "INVALID", "message" to "Choose a valid payment frequency."))
         )
     }
 
@@ -175,21 +184,21 @@ class PaymentPlanControllerCreateTest {
         val body = validBody.replace("\"BIWEEKLY\"", "1")
 
         assertThat(post(body = body)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "frequency", "code" to "INVALID", "message" to "Has an invalid value."))
+            listOf(mapOf("field" to "frequency", "code" to "INVALID", "message" to "Choose a valid payment frequency."))
         )
     }
 
     @Test
     fun reportsAMissingBody() {
         assertThat(post(body = null)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "<body>", "code" to "REQUIRED", "message" to "Request body is required."))
+            listOf(mapOf("field" to "<body>", "code" to "REQUIRED", "message" to "We could not read your request. Please try again."))
         )
     }
 
     @Test
     fun reportsAMissingOperatorHeader() {
         assertThat(post(userId = null)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-User-Id", "code" to "REQUIRED", "message" to "Header is required."))
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "REQUIRED", "message" to "We could not tell who you are. Please sign in again."))
         )
         verifyNoInteractions(createPaymentPlan)
     }
@@ -197,7 +206,7 @@ class PaymentPlanControllerCreateTest {
     @Test
     fun reportsAnOperatorHeaderThatIsNotANumber() {
         assertThat(post(userId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-User-Id", "code" to "INVALID", "message" to "Must be a number."))
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "NOT_A_NUMBER", "message" to "We could not tell who you are. Please sign in again."))
         )
         verifyNoInteractions(createPaymentPlan)
     }

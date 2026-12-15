@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test
 /** Unit test of [ValidationFailedException]: a validation failure always reports at least one problem. */
 class ValidationFailedExceptionTest {
 
-    private val installments = DomainViolation("installments", "Must be between 1 and 60.")
-    private val name = DomainViolation("name", "Must not be blank.")
+    private val installments = DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60))
+    private val name = DomainViolation("name", ViolationRule.BLANK)
 
     @Test
     fun rejectsAnEmptyListOfViolations() {
@@ -41,7 +41,7 @@ class ValidationFailedExceptionTest {
         val exception = ValidationFailedException(listOf(installments, name))
 
         assertThat(exception).hasMessage(
-            "Invalid values: installments: Must be between 1 and 60., name: Must not be blank."
+            "Invalid values: installments: OUT_OF_RANGE, name: BLANK"
         )
     }
 }

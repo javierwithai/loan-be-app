@@ -59,7 +59,7 @@ class ApiExceptionHandlerFallbacksTest {
         )
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("page", FieldViolation.Code.INVALID, "Must be a number.")
+            FieldViolation("page", FieldViolation.Code.NOT_A_NUMBER)
         )
     }
 
@@ -70,7 +70,7 @@ class ApiExceptionHandlerFallbacksTest {
         )
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("from", FieldViolation.Code.INVALID, "Has an invalid value.")
+            FieldViolation("from", FieldViolation.Code.INVALID)
         )
     }
 
@@ -81,7 +81,7 @@ class ApiExceptionHandlerFallbacksTest {
         )
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("from", FieldViolation.Code.INVALID, "Has an invalid value.")
+            FieldViolation("from", FieldViolation.Code.INVALID)
         )
     }
 
@@ -94,7 +94,7 @@ class ApiExceptionHandlerFallbacksTest {
         val response = handler.handleHttpMessageNotReadable(unreadable, HttpHeaders(), HttpStatus.BAD_REQUEST, webRequest)
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("<body>", FieldViolation.Code.MALFORMED, "Request body is not valid JSON.")
+            FieldViolation("<body>", FieldViolation.Code.MALFORMED)
         )
     }
 
@@ -110,7 +110,7 @@ class ApiExceptionHandlerFallbacksTest {
         val response = handler.handleHttpMessageNotReadable(unreadable, HttpHeaders(), HttpStatus.BAD_REQUEST, webRequest)
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("count", FieldViolation.Code.INVALID, "Has an invalid value.")
+            FieldViolation("count", FieldViolation.Code.INVALID)
         )
     }
 

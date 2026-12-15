@@ -8,6 +8,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyReti
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -61,8 +62,8 @@ class RefusalLogTest {
     fun namesTheInvalidFieldsButNotWhatIsWrongWithTheirValues() {
         val exception = ValidationFailedException(
             listOf(
-                DomainViolation("name", "Must not be blank."),
-                DomainViolation("installments", "Must be between 1 and 60."),
+                DomainViolation("name", ViolationRule.BLANK),
+                DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)),
             )
         )
 

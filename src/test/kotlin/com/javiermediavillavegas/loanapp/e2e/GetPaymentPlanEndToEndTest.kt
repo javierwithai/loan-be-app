@@ -58,7 +58,7 @@ class GetPaymentPlanEndToEndTest {
 
         assertThat(reply.status).isEqualTo(404)
         assertThat(reply.problemCode()).isEqualTo("PLAN_NOT_FOUND")
-        assertThat(reply.json.path("detail").asString()).isEqualTo("Payment plan 99 does not exist.")
+        assertThat(reply.json.path("detail").asString()).isEqualTo("We could not find that payment plan.")
     }
 
     @Test

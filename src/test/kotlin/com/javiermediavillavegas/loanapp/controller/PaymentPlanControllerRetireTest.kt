@@ -57,6 +57,9 @@ class PaymentPlanControllerRetireTest {
     private fun fieldError(field: String, code: String, message: String) =
         listOf(mapOf("field" to field, "code" to code, "message" to message))
 
+    private fun fieldError(field: String, code: String, message: String, params: Map<String, Any>) =
+        listOf(mapOf("field" to field, "code" to code, "params" to params, "message" to message))
+
     @Test
     fun retiresThePlanAndAnswers200WithItRetired() {
         whenever(retirePaymentPlan.retire(RetirePaymentPlan.Input(1, 1))).thenReturn(RetirePaymentPlan.Output(retiredPlan))
@@ -100,7 +103,7 @@ class PaymentPlanControllerRetireTest {
 
         assertThat(patch()).hasStatus(409).bodyJson().isStrictlyEqualTo(
             """
-            { "title": "Conflict", "status": 409, "detail": "Payment plan 1 is already retired.",
+            { "title": "Conflict", "status": 409, "detail": "This plan is already retired.",
               "code": "PLAN_ALREADY_RETIRED" }
             """.trimIndent()
         )
@@ -111,54 +114,54 @@ class PaymentPlanControllerRetireTest {
     @Test
     fun rejectsAStatusOtherThanRetiredAndAsksNothing() {
         assertThat(patch(body = """{ "status": "ACTIVE" }""")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("status", "INVALID", "Must be RETIRED."))
+            .isEqualTo(fieldError("status", "NOT_ALLOWED", "Choose a valid plan status.", mapOf("allowed" to listOf("RETIRED"))))
         verifyNoInteractions(retirePaymentPlan)
     }
 
     @Test
     fun theStatusIsWrittenInCapitals() {
         assertThat(patch(body = """{ "status": "retired" }""")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("status", "INVALID", "Must be RETIRED."))
+            .isEqualTo(fieldError("status", "NOT_ALLOWED", "Choose a valid plan status.", mapOf("allowed" to listOf("RETIRED"))))
     }
 
     @Test
     fun reportsAMissingStatusAsRequired() {
         assertThat(patch(body = "{}")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("status", "REQUIRED", "Field is required."))
+            .isEqualTo(fieldError("status", "REQUIRED", "Enter the plan status."))
         verifyNoInteractions(retirePaymentPlan)
     }
 
     @Test
     fun aStatusThatIsExplicitlyNullIsMissingToo() {
         assertThat(patch(body = """{ "status": null }""")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("status", "REQUIRED", "Field is required."))
+            .isEqualTo(fieldError("status", "REQUIRED", "Enter the plan status."))
     }
 
     @Test
     fun reportsAMissingBody() {
         assertThat(patch(body = null)).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("<body>", "REQUIRED", "Request body is required."))
+            .isEqualTo(fieldError("<body>", "REQUIRED", "We could not read your request. Please try again."))
         verifyNoInteractions(retirePaymentPlan)
     }
 
     @Test
     fun reportsAMissingOperatorHeader() {
         assertThat(patch(userId = null)).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("Requesting-User-Id", "REQUIRED", "Header is required."))
+            .isEqualTo(fieldError("Requesting-User-Id", "REQUIRED", "We could not tell who you are. Please sign in again."))
         verifyNoInteractions(retirePaymentPlan)
     }
 
     @Test
     fun reportsAnOperatorHeaderThatIsNotANumber() {
         assertThat(patch(userId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("Requesting-User-Id", "INVALID", "Must be a number."))
+            .isEqualTo(fieldError("Requesting-User-Id", "NOT_A_NUMBER", "We could not tell who you are. Please sign in again."))
         verifyNoInteractions(retirePaymentPlan)
     }
 
     @Test
     fun reportsAPlanIdThatIsNotANumber() {
         assertThat(patch(path = "/loan-app/v1/payment-plans/abc")).hasStatus(400).bodyJson().extractingPath("\$.errors")
-            .isEqualTo(fieldError("planId", "INVALID", "Must be a number."))
+            .isEqualTo(fieldError("planId", "NOT_A_NUMBER", "The plan must be a number."))
         verifyNoInteractions(retirePaymentPlan)
     }
 }

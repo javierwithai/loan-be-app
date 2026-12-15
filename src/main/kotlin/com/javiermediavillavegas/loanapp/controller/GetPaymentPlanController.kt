@@ -33,7 +33,7 @@ class GetPaymentPlanController(
     @ApiResponse(responseCode = "200", description = "The plan.")
     @ApiResponse(
         responseCode = "400",
-        description = "The id in the path is not a number.",
+        description = "The id in the path is not a number.$ERRORS_DESCRIPTION",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(

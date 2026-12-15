@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.domain.validators
 
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import org.springframework.stereotype.Component
 
@@ -29,19 +30,19 @@ class PaymentPlanValidator {
 
     private fun codeViolation(code: String): DomainViolation? =
         when {
-            !CODE_FORMAT.matches(code) ->
-                DomainViolation("code", "Only capital letters, digits and _, starting with a letter.")
+            !CODE_FORMAT.matches(code) -> DomainViolation("code", ViolationRule.INVALID_FORMAT)
 
             code.length > MAX_CODE_LENGTH ->
-                DomainViolation("code", "Must have at most $MAX_CODE_LENGTH characters.")
+                DomainViolation("code", ViolationRule.TOO_LONG, mapOf("max" to MAX_CODE_LENGTH))
 
             else -> null
         }
 
     private fun nameViolation(name: String): DomainViolation? =
         when {
-            name.isBlank() -> DomainViolation("name", "Must not be blank.")
-            name.length > MAX_NAME_LENGTH -> DomainViolation("name", "Must have at most $MAX_NAME_LENGTH characters.")
+            name.isBlank() -> DomainViolation("name", ViolationRule.BLANK)
+            name.length > MAX_NAME_LENGTH ->
+                DomainViolation("name", ViolationRule.TOO_LONG, mapOf("max" to MAX_NAME_LENGTH))
             else -> null
         }
 
@@ -49,29 +50,32 @@ class PaymentPlanValidator {
         if (installments in INSTALLMENTS) {
             null
         } else {
-            DomainViolation("installments", "Must be between ${INSTALLMENTS.first} and ${INSTALLMENTS.last}.")
+            DomainViolation("installments", ViolationRule.OUT_OF_RANGE, rangeParams(INSTALLMENTS))
         }
 
     private fun aprViolation(aprBasisPoints: Int): DomainViolation? =
         if (aprBasisPoints in APR_BASIS_POINTS) {
             null
         } else {
-            DomainViolation(
-                "aprBasisPoints",
-                "Must be between ${APR_BASIS_POINTS.first} and ${APR_BASIS_POINTS.last}.",
-            )
+            DomainViolation("aprBasisPoints", ViolationRule.OUT_OF_RANGE, rangeParams(APR_BASIS_POINTS))
         }
 
     private fun minAmountViolation(minAmount: Long): DomainViolation? =
-        if (minAmount > 0) null else DomainViolation("minAmount", "Must be greater than 0.")
+        if (minAmount > 0) {
+            null
+        } else {
+            DomainViolation("minAmount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0))
+        }
 
     /** Only compared with a valid minimum, so one mistake is not reported twice. */
     private fun maxAmountViolation(minAmount: Long, maxAmount: Long): DomainViolation? =
         if (minAmount <= 0 || maxAmount > minAmount) {
             null
         } else {
-            DomainViolation("maxAmount", "Must be greater than minAmount.")
+            DomainViolation("maxAmount", ViolationRule.NOT_GREATER_THAN_FIELD, mapOf("field" to "minAmount"))
         }
+
+    private fun rangeParams(range: IntRange) = mapOf("min" to range.first, "max" to range.last)
 
     private companion object {
         val CODE_FORMAT = Regex("[A-Z][A-Z0-9_]*")

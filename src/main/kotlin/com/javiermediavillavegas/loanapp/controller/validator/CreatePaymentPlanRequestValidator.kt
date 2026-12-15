@@ -23,7 +23,7 @@ class CreatePaymentPlanRequestValidator {
         )
         val missing = fields
             .filter { (_, value) -> value == null }
-            .map { (field, _) -> FieldViolation(field, FieldViolation.Code.REQUIRED, "Field is required.") }
+            .map { (field, _) -> FieldViolation(field, FieldViolation.Code.REQUIRED) }
         if (missing.isNotEmpty()) {
             throw ValidationException(missing)
         }

@@ -1,4 +1,4 @@
-Ticket state: NOT_STARTED
+Ticket state: FINISHED
 
 # LOAN_APP-5: Error messages a user can read
 

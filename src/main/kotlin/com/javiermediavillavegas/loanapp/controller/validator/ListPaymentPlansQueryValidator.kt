@@ -14,10 +14,10 @@ class ListPaymentPlansQueryValidator {
     fun validate(status: String?, userId: Long?) {
         val violation = when {
             status != null && status !in STATUSES ->
-                FieldViolation("status", FieldViolation.Code.INVALID, "Must be ACTIVE or ALL.")
+                FieldViolation("status", FieldViolation.Code.NOT_ALLOWED, mapOf("allowed" to listOf("ACTIVE", ALL)))
 
             status == ALL && userId == null ->
-                FieldViolation("Requesting-User-Id", FieldViolation.Code.REQUIRED, "Header is required.")
+                FieldViolation("Requesting-User-Id", FieldViolation.Code.REQUIRED)
 
             else -> null
         }

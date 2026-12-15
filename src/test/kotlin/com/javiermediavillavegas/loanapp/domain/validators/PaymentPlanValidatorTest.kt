@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.domain.validators
 
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import org.assertj.core.api.Assertions.assertThat
@@ -13,8 +14,6 @@ import org.junit.jupiter.api.Test
 class PaymentPlanValidatorTest {
 
     private val validator = PaymentPlanValidator()
-
-    private val codeMessage = "Only capital letters, digits and _, starting with a letter."
 
     private fun validate(
         code: String = "PAY_IN_4",
@@ -53,37 +52,37 @@ class PaymentPlanValidatorTest {
     @Test
     fun rejectsACodeOf41Characters() {
         assertThat(violationsOf { validate(code = "A".repeat(41)) })
-            .containsExactly(DomainViolation("code", "Must have at most 40 characters."))
+            .containsExactly(DomainViolation("code", ViolationRule.TOO_LONG, mapOf("max" to 40)))
     }
 
     @Test
     fun rejectsAnEmptyCode() {
         assertThat(violationsOf { validate(code = "") })
-            .containsExactly(DomainViolation("code", codeMessage))
+            .containsExactly(DomainViolation("code", ViolationRule.INVALID_FORMAT))
     }
 
     @Test
     fun rejectsACodeWithLowercaseLettersAndSpaces() {
         assertThat(violationsOf { validate(code = "pay in 4") })
-            .containsExactly(DomainViolation("code", codeMessage))
+            .containsExactly(DomainViolation("code", ViolationRule.INVALID_FORMAT))
     }
 
     @Test
     fun rejectsACodeThatStartsWithADigit() {
         assertThat(violationsOf { validate(code = "4_PAYMENTS") })
-            .containsExactly(DomainViolation("code", codeMessage))
+            .containsExactly(DomainViolation("code", ViolationRule.INVALID_FORMAT))
     }
 
     @Test
     fun rejectsACodeThatStartsWithAnUnderscore() {
         assertThat(violationsOf { validate(code = "_PAY") })
-            .containsExactly(DomainViolation("code", codeMessage))
+            .containsExactly(DomainViolation("code", ViolationRule.INVALID_FORMAT))
     }
 
     @Test
     fun reportsOnlyTheFormatOfACodeThatIsTooLongAndHasBadCharacters() {
         assertThat(violationsOf { validate(code = "a".repeat(41)) })
-            .containsExactly(DomainViolation("code", codeMessage))
+            .containsExactly(DomainViolation("code", ViolationRule.INVALID_FORMAT))
     }
 
     // name
@@ -96,19 +95,19 @@ class PaymentPlanValidatorTest {
     @Test
     fun rejectsANameOf101Characters() {
         assertThat(violationsOf { validate(name = "n".repeat(101)) })
-            .containsExactly(DomainViolation("name", "Must have at most 100 characters."))
+            .containsExactly(DomainViolation("name", ViolationRule.TOO_LONG, mapOf("max" to 100)))
     }
 
     @Test
     fun rejectsAnEmptyName() {
         assertThat(violationsOf { validate(name = "") })
-            .containsExactly(DomainViolation("name", "Must not be blank."))
+            .containsExactly(DomainViolation("name", ViolationRule.BLANK))
     }
 
     @Test
     fun rejectsANameOfOnlySpaces() {
         assertThat(violationsOf { validate(name = "   ") })
-            .containsExactly(DomainViolation("name", "Must not be blank."))
+            .containsExactly(DomainViolation("name", ViolationRule.BLANK))
     }
 
     // installments
@@ -126,19 +125,19 @@ class PaymentPlanValidatorTest {
     @Test
     fun rejectsZeroInstallments() {
         assertThat(violationsOf { validate(installments = 0) })
-            .containsExactly(DomainViolation("installments", "Must be between 1 and 60."))
+            .containsExactly(DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)))
     }
 
     @Test
     fun rejectsSixtyOneInstallments() {
         assertThat(violationsOf { validate(installments = 61) })
-            .containsExactly(DomainViolation("installments", "Must be between 1 and 60."))
+            .containsExactly(DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)))
     }
 
     @Test
     fun rejectsNegativeInstallments() {
         assertThat(violationsOf { validate(installments = -4) })
-            .containsExactly(DomainViolation("installments", "Must be between 1 and 60."))
+            .containsExactly(DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)))
     }
 
     // aprBasisPoints
@@ -156,13 +155,13 @@ class PaymentPlanValidatorTest {
     @Test
     fun rejectsANegativeRate() {
         assertThat(violationsOf { validate(aprBasisPoints = -1) })
-            .containsExactly(DomainViolation("aprBasisPoints", "Must be between 0 and 3600."))
+            .containsExactly(DomainViolation("aprBasisPoints", ViolationRule.OUT_OF_RANGE, mapOf("min" to 0, "max" to 3600)))
     }
 
     @Test
     fun rejectsARateAbove3600() {
         assertThat(violationsOf { validate(aprBasisPoints = 3601) })
-            .containsExactly(DomainViolation("aprBasisPoints", "Must be between 0 and 3600."))
+            .containsExactly(DomainViolation("aprBasisPoints", ViolationRule.OUT_OF_RANGE, mapOf("min" to 0, "max" to 3600)))
     }
 
     // minAmount and maxAmount
@@ -175,13 +174,13 @@ class PaymentPlanValidatorTest {
     @Test
     fun rejectsAMinimumAmountOfZero() {
         assertThat(violationsOf { validate(minAmount = 0) })
-            .containsExactly(DomainViolation("minAmount", "Must be greater than 0."))
+            .containsExactly(DomainViolation("minAmount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
     }
 
     @Test
     fun rejectsANegativeMinimumAmount() {
         assertThat(violationsOf { validate(minAmount = -5000) })
-            .containsExactly(DomainViolation("minAmount", "Must be greater than 0."))
+            .containsExactly(DomainViolation("minAmount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
     }
 
     @Test
@@ -192,19 +191,19 @@ class PaymentPlanValidatorTest {
     @Test
     fun rejectsAMaximumAmountEqualToTheMinimum() {
         assertThat(violationsOf { validate(minAmount = 5000, maxAmount = 5000) })
-            .containsExactly(DomainViolation("maxAmount", "Must be greater than minAmount."))
+            .containsExactly(DomainViolation("maxAmount", ViolationRule.NOT_GREATER_THAN_FIELD, mapOf("field" to "minAmount")))
     }
 
     @Test
     fun rejectsAMaximumAmountBelowTheMinimum() {
         assertThat(violationsOf { validate(minAmount = 5000, maxAmount = 4999) })
-            .containsExactly(DomainViolation("maxAmount", "Must be greater than minAmount."))
+            .containsExactly(DomainViolation("maxAmount", ViolationRule.NOT_GREATER_THAN_FIELD, mapOf("field" to "minAmount")))
     }
 
     @Test
     fun doesNotCompareTheMaximumWithAnInvalidMinimum() {
         assertThat(violationsOf { validate(minAmount = 0, maxAmount = 0) })
-            .containsExactly(DomainViolation("minAmount", "Must be greater than 0."))
+            .containsExactly(DomainViolation("minAmount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
     }
 
     // several problems
@@ -223,11 +222,11 @@ class PaymentPlanValidatorTest {
         }
 
         assertThat(violations).containsExactly(
-            DomainViolation("code", codeMessage),
-            DomainViolation("name", "Must not be blank."),
-            DomainViolation("installments", "Must be between 1 and 60."),
-            DomainViolation("aprBasisPoints", "Must be between 0 and 3600."),
-            DomainViolation("maxAmount", "Must be greater than minAmount."),
+            DomainViolation("code", ViolationRule.INVALID_FORMAT),
+            DomainViolation("name", ViolationRule.BLANK),
+            DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)),
+            DomainViolation("aprBasisPoints", ViolationRule.OUT_OF_RANGE, mapOf("min" to 0, "max" to 3600)),
+            DomainViolation("maxAmount", ViolationRule.NOT_GREATER_THAN_FIELD, mapOf("field" to "minAmount")),
         )
     }
 }

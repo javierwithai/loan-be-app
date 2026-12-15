@@ -84,7 +84,7 @@ class PaymentPlanControllerGetTest {
 
         assertThat(get("/loan-app/v1/payment-plans/99")).hasStatus(404).bodyJson().isStrictlyEqualTo(
             """
-            { "title": "Not Found", "status": 404, "detail": "Payment plan 99 does not exist.", "code": "PLAN_NOT_FOUND" }
+            { "title": "Not Found", "status": 404, "detail": "We could not find that payment plan.", "code": "PLAN_NOT_FOUND" }
             """.trimIndent()
         )
     }
@@ -92,7 +92,7 @@ class PaymentPlanControllerGetTest {
     @Test
     fun reportsAnIdThatIsNotANumberAsInvalidAndAsksNothing() {
         assertThat(get("/loan-app/v1/payment-plans/abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "planId", "code" to "INVALID", "message" to "Must be a number."))
+            listOf(mapOf("field" to "planId", "code" to "NOT_A_NUMBER", "message" to "The plan must be a number."))
         )
         verifyNoInteractions(getPaymentPlan)
     }

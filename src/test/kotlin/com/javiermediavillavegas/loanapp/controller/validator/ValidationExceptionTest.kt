@@ -18,7 +18,7 @@ class ValidationExceptionTest {
 
     @Test
     fun keepsTheViolationsItWasGiven() {
-        val violation = FieldViolation("title", FieldViolation.Code.REQUIRED, "Title is required.")
+        val violation = FieldViolation("title", FieldViolation.Code.REQUIRED)
 
         val exception = ValidationException(listOf(violation))
 

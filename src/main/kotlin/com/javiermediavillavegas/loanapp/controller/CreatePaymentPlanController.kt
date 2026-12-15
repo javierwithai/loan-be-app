@@ -41,7 +41,7 @@ class CreatePaymentPlanController(
     @ApiResponse(
         responseCode = "400",
         description = "A field is missing or has a wrong type, a value breaks a rule (the `errors` list has every " +
-            "problem), or the `Requesting-User-Id` header is missing or not a number.",
+            "problem), or the `Requesting-User-Id` header is missing or not a number.$ERRORS_DESCRIPTION",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(

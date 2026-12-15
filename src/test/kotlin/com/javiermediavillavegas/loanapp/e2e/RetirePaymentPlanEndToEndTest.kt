@@ -44,7 +44,7 @@ class RetirePaymentPlanEndToEndTest {
 
         assertThat(reply.status).isEqualTo(409)
         assertThat(reply.problemCode()).isEqualTo("PLAN_ALREADY_RETIRED")
-        assertThat(reply.json.path("detail").asString()).isEqualTo("Payment plan $id is already retired.")
+        assertThat(reply.json.path("detail").asString()).isEqualTo("This plan is already retired.")
     }
 
     @Test

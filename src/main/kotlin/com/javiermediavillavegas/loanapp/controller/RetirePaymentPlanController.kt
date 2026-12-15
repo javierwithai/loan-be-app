@@ -39,7 +39,7 @@ class RetirePaymentPlanController(
     @ApiResponse(
         responseCode = "400",
         description = "`status` is missing or is not `RETIRED`, the id in the path is not a number, or the " +
-            "`Requesting-User-Id` header is missing or not a number.",
+            "`Requesting-User-Id` header is missing or not a number.$ERRORS_DESCRIPTION",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(

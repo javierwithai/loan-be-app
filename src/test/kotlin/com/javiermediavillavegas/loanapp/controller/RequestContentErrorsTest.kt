@@ -38,10 +38,10 @@ class RequestContentErrorsTest {
                 {
                   "title": "Bad Request",
                   "status": 400,
-                  "detail": "The request has 1 invalid field.",
+                  "detail": "Please correct 1 field.",
                   "code": "VALIDATION_FAILED",
                   "errors": [
-                    { "field": "Requesting-User-Id", "code": "REQUIRED", "message": "Header is required." }
+                    { "field": "Requesting-User-Id", "code": "REQUIRED", "message": "We could not tell who you are. Please sign in again." }
                   ]
                 }
                 """.trimIndent()
@@ -53,7 +53,7 @@ class RequestContentErrorsTest {
         assertThat(mvc.get().uri("/request-errors/users/7/tasks?page=1").header("Requesting-User-Id", "abc"))
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "Requesting-User-Id", "code" to "INVALID", "message" to "Must be a number."))
+                listOf(mapOf("field" to "Requesting-User-Id", "code" to "NOT_A_NUMBER", "message" to "We could not tell who you are. Please sign in again."))
             )
     }
 
@@ -62,7 +62,7 @@ class RequestContentErrorsTest {
         assertThat(mvc.get().uri("/request-errors/users/abc/tasks?page=1").header("Requesting-User-Id", "7"))
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "userId", "code" to "INVALID", "message" to "Must be a number."))
+                listOf(mapOf("field" to "userId", "code" to "NOT_A_NUMBER", "message" to "The userId must be a number."))
             )
     }
 
@@ -71,7 +71,7 @@ class RequestContentErrorsTest {
         assertThat(mvc.get().uri("/request-errors/users/7/tasks").header("Requesting-User-Id", "7"))
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "page", "code" to "REQUIRED", "message" to "Parameter is required."))
+                listOf(mapOf("field" to "page", "code" to "REQUIRED", "message" to "Enter the page."))
             )
     }
 
@@ -80,7 +80,7 @@ class RequestContentErrorsTest {
         assertThat(mvc.get().uri("/request-errors/users/7/tasks?page=first").header("Requesting-User-Id", "7"))
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "page", "code" to "INVALID", "message" to "Must be a number."))
+                listOf(mapOf("field" to "page", "code" to "NOT_A_NUMBER", "message" to "The page must be a number."))
             )
     }
 
@@ -97,7 +97,7 @@ class RequestContentErrorsTest {
         )
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "count", "code" to "INVALID", "message" to "Has an invalid value."))
+                listOf(mapOf("field" to "count", "code" to "INVALID", "message" to "Choose a valid count."))
             )
     }
 
@@ -115,7 +115,7 @@ class RequestContentErrorsTest {
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
                 listOf(
-                    mapOf("field" to "lines[0].quantity", "code" to "INVALID", "message" to "Has an invalid value.")
+                    mapOf("field" to "lines[0].quantity", "code" to "INVALID", "message" to "Choose a valid lines[0].quantity.")
                 )
             )
     }
@@ -129,7 +129,7 @@ class RequestContentErrorsTest {
         )
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "<body>", "code" to "INVALID", "message" to "Has an invalid value."))
+                listOf(mapOf("field" to "<body>", "code" to "INVALID", "message" to "We could not read your request. Please try again."))
             )
     }
 
@@ -138,7 +138,7 @@ class RequestContentErrorsTest {
         assertThat(mvc.post().uri("/request-errors/orders").contentType(MediaType.APPLICATION_JSON))
             .hasStatus(400)
             .bodyJson().extractingPath("\$.errors").isEqualTo(
-                listOf(mapOf("field" to "<body>", "code" to "REQUIRED", "message" to "Request body is required."))
+                listOf(mapOf("field" to "<body>", "code" to "REQUIRED", "message" to "We could not read your request. Please try again."))
             )
     }
 

@@ -232,8 +232,8 @@ ERRORS
     * "field": the name as the client sent it (a JSON property or path such as items[0].quantity, a query parameter, a
       path variable, or a header such as Requesting-User-Id), or <body> for the request body as a whole.
     * "code": the rule that failed, from the FieldViolation.Code enum: REQUIRED, INVALID, NOT_A_NUMBER, NOT_ALLOWED,
-      MALFORMED, and the rules of the domain INVALID_FORMAT, TOO_LONG, BLANK, OUT_OF_RANGE, NOT_GREATER_THAN and
-      NOT_GREATER_THAN_FIELD. A code names the kind of rule, so it is reused (OUT_OF_RANGE for any range).
+      MALFORMED, and the rules of the domain INVALID_FORMAT, TOO_LONG, BLANK, OUT_OF_RANGE, NOT_GREATER_THAN,
+      NOT_GREATER_THAN_FIELD and NOT_IN_THE_PAST. A code names the kind of rule, so it is reused (OUT_OF_RANGE for any range).
     * "params": the rule's limits in API units (basis points, cents), e.g. {"min": 0, "max": 3600}. It is left out when
       the rule has none. A client can word the error itself, or translate it, from "code" and "params".
     * "message": a sentence a user can read as it is, in English, e.g. "The interest rate must be between 0% and 36%."
@@ -251,6 +251,12 @@ ERRORS
     params it has, and gets its sentence in ViolationMessages with a test.
   * Each layer reports all its own problems at once. A request with problems of both kinds gets the controller's
     first: a client that sends a missing name and a blank surname learns about the surname on the next attempt.
+* Notices (successful answers)
+  * A successful answer can tell the user something about the result that they could not guess, in a "notices" list
+    that is always there and empty when there is nothing to say.
+  * Each entry has the shape of an entry of "errors": "code" (what it is about, e.g. FIRST_INSTALLMENT_POSTPONED),
+    "params" (the values the sentence is made of) and "message" (a sentence to show as it is). The domain only carries
+    the facts; the sentence is written in the controller, like the messages of "errors".
 * Who knows what
   * Domain exceptions carry business information (e.g. the limit, the user id) but no HTTP information.
   * ProblemCode lives in the controller package. The single @RestControllerAdvice maps each exception to a code and

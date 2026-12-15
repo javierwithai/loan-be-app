@@ -128,8 +128,9 @@ Given an amount and a plan, the exact schedule of installments, before any loan 
 
 **Requirements**
 1. `GET /v1/quotes?amount=...&plan=<plan code>&startDate=...` (`startDate` is optional, default today) returns the schedule.
-2. The response has: `amount`, `plan`, `apr`, `installments[]` (`number`, `dueDate`, `principal`, `interest`, `total`),
-   `totalInterest` and `totalToPay`.
+2. The response has: `amount`, `plan`, `frequency`, `aprBasisPoints`, `startDate`, `installments[]` (`number`, `dueDate`,
+   `principal`, `interest`, `total`), `totalInterest`, `totalToPay` and `notices[]` (when the first installment of a
+   monthly plan moves to the next month, a notice with a sentence says why).
 3. **Due dates:**
    * `BIWEEKLY`: the first installment is due 14 days after the start date, the next ones every 14 days.
    * `MONTHLY`: the first installment is due on the last day of the start date's month, and the next ones on the last day
@@ -145,10 +146,13 @@ Given an amount and a plan, the exact schedule of installments, before any loan 
    the difference, so the principals always add up to the amount exactly and the totals are the sum of the installments.
    No installment can be 0 or negative.
 6. The same inputs always give the same result.
-7. The amount must be within the plan's min and max.
+7. The amount must be within the plan's min and max, and the start date cannot be in the past.
+8. The problems are told in this order, each group all at once: what cannot be read, then the values that break a rule
+   (amount not greater than 0, start date in the past), then the plan (not found, retired, amount outside its limits, or
+   too small to split).
 
 **Out of scope:** variable rates, down payments other than the first installment, other currencies.
-**Errors:** `VALIDATION_FAILED`, `PLAN_NOT_FOUND` (404), `PLAN_RETIRED` (422), `AMOUNT_NOT_ALLOWED_FOR_PLAN` (422).
+**Errors:** `VALIDATION_FAILED`, `PLAN_NOT_FOUND` (404), `PLAN_RETIRED` (422), `AMOUNT_NOT_ALLOWED_FOR_PLAN` (422), `AMOUNT_TOO_SMALL_FOR_PLAN` (422).
 
 **Examples** (to be generated for the ticket): $100.00 in PAY_IN_4 gives four installments of $25.00; $100.01 gives
 $25.00, $25.00, $25.00 and $25.01; $300.00 in MONTHS_3 on March 10 gives $100.00 on March 31, April 30 and May 31, and on March 20 gives them on April 30,

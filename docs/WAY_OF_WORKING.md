@@ -90,6 +90,8 @@ TICKETS
       Amounts, dates and sentences are written as the user sees them (e.g. $100.00, not 10000 cents).
     * The developer does not write the examples: the agent generates all the ones needed from the spec, once the rest
       of the spec is agreed. They are inputs and the outputs expected for them, with nothing technical either.
+    * In the examples, what is enumerated is a bullet list. If the elements have separate parts, it is a table instead
+      (e.g. the plans that exist: a row for each, with its name, code, how often, interest and purchases accepted).
   * 2_design.md: how the spec's inputs, outputs and state are reached and built. Agreed before any code is written. It
     has at least two clear sections, MODELS and API:
     * MODELS: the models, or the additions to the existing ones, that the feature needs, drafted.

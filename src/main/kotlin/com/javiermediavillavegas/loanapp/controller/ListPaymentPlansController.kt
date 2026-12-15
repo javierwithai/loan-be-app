@@ -37,7 +37,7 @@ class ListPaymentPlansController(
     @ApiResponse(
         responseCode = "400",
         description = "`status` is not `ACTIVE` or `ALL`, `amount` is not a number or not greater than 0, or " +
-            "`status=ALL` comes without the `Requesting-User-Id` header (or it is not a number).",
+            "`status=ALL` comes without the `Requesting-User-Id` header (or it is not a number).$ERRORS_DESCRIPTION",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(

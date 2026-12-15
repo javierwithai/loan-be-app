@@ -38,11 +38,11 @@ class ApiExceptionHandlerTest {
                 {
                   "title": "Bad Request",
                   "status": 400,
-                  "detail": "The request has 2 invalid fields.",
+                  "detail": "Please correct 2 fields.",
                   "code": "VALIDATION_FAILED",
                   "errors": [
-                    { "field": "title", "code": "REQUIRED", "message": "Title is required." },
-                    { "field": "Requesting-User-Id", "code": "INVALID", "message": "Must be a number." }
+                    { "field": "title", "code": "REQUIRED", "message": "Enter the title." },
+                    { "field": "Requesting-User-Id", "code": "NOT_A_NUMBER", "message": "We could not tell who you are. Please sign in again." }
                   ]
                 }
                 """.trimIndent()
@@ -59,7 +59,7 @@ class ApiExceptionHandlerTest {
                 {
                   "title": "Internal Server Error",
                   "status": 500,
-                  "detail": "An unexpected error occurred.",
+                  "detail": "Something went wrong on our side. Please try again.",
                   "code": "INTERNAL_ERROR"
                 }
                 """.trimIndent()
@@ -80,10 +80,10 @@ class ApiExceptionHandlerTest {
                 {
                   "title": "Bad Request",
                   "status": 400,
-                  "detail": "The request has 1 invalid field.",
+                  "detail": "Please correct 1 field.",
                   "code": "VALIDATION_FAILED",
                   "errors": [
-                    { "field": "<body>", "code": "MALFORMED", "message": "Request body is not valid JSON." }
+                    { "field": "<body>", "code": "MALFORMED", "message": "We could not read your request. Please try again." }
                   ]
                 }
                 """.trimIndent()
@@ -108,8 +108,8 @@ class ApiExceptionHandlerTest {
         fun validation() {
             throw ValidationException(
                 listOf(
-                    FieldViolation("title", FieldViolation.Code.REQUIRED, "Title is required."),
-                    FieldViolation("Requesting-User-Id", FieldViolation.Code.INVALID, "Must be a number."),
+                    FieldViolation("title", FieldViolation.Code.REQUIRED),
+                    FieldViolation("Requesting-User-Id", FieldViolation.Code.NOT_A_NUMBER),
                 )
             )
         }

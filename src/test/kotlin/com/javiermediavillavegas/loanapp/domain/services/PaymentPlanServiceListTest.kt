@@ -4,6 +4,7 @@ import com.javiermediavillavegas.loanapp.domain.authorization.OperatorAuthorizat
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
@@ -115,7 +116,7 @@ class PaymentPlanServiceListTest {
 
     @Test
     fun doesNotAskForPlansWhenTheAmountIsNotValid() {
-        val violations = listOf(DomainViolation("amount", "Must be greater than 0."))
+        val violations = listOf(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
         whenever(paymentPlanFilterValidator.validate(0)).doThrow(ValidationFailedException(violations))
 
         assertThatThrownBy { service.list(ListPaymentPlans.Input(null, includeRetired = false, amount = 0)) }

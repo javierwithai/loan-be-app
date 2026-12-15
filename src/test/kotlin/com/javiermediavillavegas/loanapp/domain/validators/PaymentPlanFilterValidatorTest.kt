@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.domain.validators
 
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
 import org.assertj.core.api.Assertions.catchThrowableOfType
@@ -27,7 +28,7 @@ class PaymentPlanFilterValidatorTest {
         val exception = catchThrowableOfType(ValidationFailedException::class.java) { validator.validate(0) }
 
         assertThat(exception.violations)
-            .containsExactly(DomainViolation("amount", "Must be greater than 0."))
+            .containsExactly(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
     }
 
     @Test
@@ -35,6 +36,6 @@ class PaymentPlanFilterValidatorTest {
         val exception = catchThrowableOfType(ValidationFailedException::class.java) { validator.validate(-5) }
 
         assertThat(exception.violations)
-            .containsExactly(DomainViolation("amount", "Must be greater than 0."))
+            .containsExactly(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
     }
 }

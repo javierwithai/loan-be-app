@@ -35,8 +35,8 @@ class UnreadableAndFailedRequestLogTest {
     fun warnsWithTheFieldsOurValidatorsRefused() {
         val exception = ValidationException(
             listOf(
-                FieldViolation("code", FieldViolation.Code.REQUIRED, "Field is required."),
-                FieldViolation("name", FieldViolation.Code.REQUIRED, "Field is required."),
+                FieldViolation("code", FieldViolation.Code.REQUIRED),
+                FieldViolation("name", FieldViolation.Code.REQUIRED),
             )
         )
 

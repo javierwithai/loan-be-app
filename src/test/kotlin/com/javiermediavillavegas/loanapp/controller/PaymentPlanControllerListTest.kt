@@ -5,6 +5,7 @@ import com.javiermediavillavegas.loanapp.controller.validator.ListPaymentPlansQu
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
 import com.javiermediavillavegas.loanapp.domain.model.PlanFrequency
 import com.javiermediavillavegas.loanapp.domain.model.PlanStatus
@@ -134,7 +135,7 @@ class PaymentPlanControllerListTest {
     @Test
     fun statusAllWithoutTheOperatorHeaderIsRejectedAndAsksNothing() {
         assertThat(get("?status=ALL")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-User-Id", "code" to "REQUIRED", "message" to "Header is required."))
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "REQUIRED", "message" to "We could not tell who you are. Please sign in again."))
         )
         verifyNoInteractions(listPaymentPlans)
     }
@@ -150,7 +151,7 @@ class PaymentPlanControllerListTest {
     @Test
     fun anUnknownStatusIsRejectedAndAsksNothing() {
         assertThat(get("?status=DONE")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "status", "code" to "INVALID", "message" to "Must be ACTIVE or ALL."))
+            listOf(mapOf("field" to "status", "code" to "NOT_ALLOWED", "params" to mapOf("allowed" to listOf("ACTIVE", "ALL")), "message" to "Choose a valid plan status."))
         )
         verifyNoInteractions(listPaymentPlans)
     }
@@ -158,32 +159,32 @@ class PaymentPlanControllerListTest {
     @Test
     fun theStatusIsWrittenInCapitals() {
         assertThat(get("?status=all", userId = "1")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "status", "code" to "INVALID", "message" to "Must be ACTIVE or ALL."))
+            listOf(mapOf("field" to "status", "code" to "NOT_ALLOWED", "params" to mapOf("allowed" to listOf("ACTIVE", "ALL")), "message" to "Choose a valid plan status."))
         )
     }
 
     @Test
     fun anAmountThatIsNotANumberIsRejectedAndAsksNothing() {
         assertThat(get("?amount=abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "amount", "code" to "INVALID", "message" to "Must be a number."))
+            listOf(mapOf("field" to "amount", "code" to "NOT_A_NUMBER", "message" to "The purchase amount must be a number."))
         )
         verifyNoInteractions(listPaymentPlans)
     }
 
     @Test
     fun anAmountThatBreaksTheDomainRuleIsAnsweredAsTheDomainSaysIt() {
-        val violations = listOf(DomainViolation("amount", "Must be greater than 0."))
+        val violations = listOf(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
         whenever(listPaymentPlans.list(ListPaymentPlans.Input(null, false, 0))).doThrow(ValidationFailedException(violations))
 
         assertThat(get("?amount=0")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "amount", "code" to "INVALID", "message" to "Must be greater than 0."))
+            listOf(mapOf("field" to "amount", "code" to "NOT_GREATER_THAN", "params" to mapOf("limit" to 0), "message" to "The purchase amount must be greater than $0.00."))
         )
     }
 
     @Test
     fun anOperatorHeaderThatIsNotANumberIsRejectedAndAsksNothing() {
         assertThat(get(userId = "abc")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
-            listOf(mapOf("field" to "Requesting-User-Id", "code" to "INVALID", "message" to "Must be a number."))
+            listOf(mapOf("field" to "Requesting-User-Id", "code" to "NOT_A_NUMBER", "message" to "We could not tell who you are. Please sign in again."))
         )
         verifyNoInteractions(listPaymentPlans)
     }

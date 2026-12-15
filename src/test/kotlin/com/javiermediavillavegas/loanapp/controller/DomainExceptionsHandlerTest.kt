@@ -6,6 +6,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyReti
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,11 +39,11 @@ class DomainExceptionsHandlerTest {
                 {
                   "title": "Bad Request",
                   "status": 400,
-                  "detail": "The request has 2 invalid fields.",
+                  "detail": "Please correct 2 fields.",
                   "code": "VALIDATION_FAILED",
                   "errors": [
-                    { "field": "installments", "code": "INVALID", "message": "Must be between 1 and 60." },
-                    { "field": "name", "code": "INVALID", "message": "Must not be blank." }
+                    { "field": "installments", "code": "OUT_OF_RANGE", "params": { "min": 1, "max": 60 }, "message": "The number of installments must be between 1 and 60." },
+                    { "field": "name", "code": "BLANK", "message": "Enter the plan name." }
                   ]
                 }
                 """.trimIndent()
@@ -53,7 +54,7 @@ class DomainExceptionsHandlerTest {
     fun aSingleInvalidValueSaysOneInvalidField() {
         assertThat(mvc.get().uri("/domain-errors/validation-single"))
             .hasStatus(400)
-            .bodyJson().extractingPath("\$.detail").isEqualTo("The request has 1 invalid field.")
+            .bodyJson().extractingPath("\$.detail").isEqualTo("Please correct 1 field.")
     }
 
     @Test
@@ -66,7 +67,7 @@ class DomainExceptionsHandlerTest {
                 {
                   "title": "Forbidden",
                   "status": 403,
-                  "detail": "The requesting user is not allowed to perform this operation.",
+                  "detail": "You do not have permission to do this.",
                   "code": "FORBIDDEN"
                 }
                 """.trimIndent()
@@ -83,7 +84,7 @@ class DomainExceptionsHandlerTest {
                 {
                   "title": "Not Found",
                   "status": 404,
-                  "detail": "Payment plan 99 does not exist.",
+                  "detail": "We could not find that payment plan.",
                   "code": "PLAN_NOT_FOUND"
                 }
                 """.trimIndent()
@@ -100,7 +101,7 @@ class DomainExceptionsHandlerTest {
                 {
                   "title": "Conflict",
                   "status": 409,
-                  "detail": "A payment plan with code PAY_IN_4 already exists.",
+                  "detail": "There is already a plan with the code PAY_IN_4. Choose another code.",
                   "code": "PLAN_CODE_ALREADY_EXISTS"
                 }
                 """.trimIndent()
@@ -117,7 +118,7 @@ class DomainExceptionsHandlerTest {
                 {
                   "title": "Conflict",
                   "status": 409,
-                  "detail": "Payment plan 1 is already retired.",
+                  "detail": "This plan is already retired.",
                   "code": "PLAN_ALREADY_RETIRED"
                 }
                 """.trimIndent()
@@ -133,15 +134,15 @@ class DomainExceptionsHandlerTest {
         fun validation() {
             throw ValidationFailedException(
                 listOf(
-                    DomainViolation("installments", "Must be between 1 and 60."),
-                    DomainViolation("name", "Must not be blank."),
+                    DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)),
+                    DomainViolation("name", ViolationRule.BLANK),
                 )
             )
         }
 
         @GetMapping("/validation-single")
         fun validationSingle() {
-            throw ValidationFailedException(listOf(DomainViolation("name", "Must not be blank.")))
+            throw ValidationFailedException(listOf(DomainViolation("name", ViolationRule.BLANK)))
         }
 
         @GetMapping("/forbidden")

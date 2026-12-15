@@ -224,21 +224,31 @@ ERRORS
   * "type" is left out, which RFC 9457 defines as "about:blank" (Spring does the same for its own errors).
   * "code" is a single specific code from the ProblemCode enum (e.g. VALIDATION_FAILED, USER_ALREADY_EXISTS). Each
     value of the enum carries its HTTP status: the status is the general category and the code is the precise reason.
-  * "detail" is for humans and may change. Clients must not rely on it.
+  * "detail" is a sentence a user can read as it is: it says what happened in a person's words and never names an API
+    field or a technical term. It may change: clients decide by "code", never by "detail".
 * Validation errors (400)
   * code: VALIDATION_FAILED, with an "errors" list that reports all the problems at once, not only the first one.
   * Each entry has
     * "field": the name as the client sent it (a JSON property or path such as items[0].quantity, a query parameter, a
       path variable, or a header such as Requesting-User-Id), or <body> for the request body as a whole.
-    * "code": from an enum (e.g. REQUIRED, INVALID, MALFORMED).
-    * "message": for humans.
+    * "code": the rule that failed, from the FieldViolation.Code enum: REQUIRED, INVALID, NOT_A_NUMBER, NOT_ALLOWED,
+      MALFORMED, and the rules of the domain INVALID_FORMAT, TOO_LONG, BLANK, OUT_OF_RANGE, NOT_GREATER_THAN and
+      NOT_GREATER_THAN_FIELD. A code names the kind of rule, so it is reused (OUT_OF_RANGE for any range).
+    * "params": the rule's limits in API units (basis points, cents), e.g. {"min": 0, "max": 3600}. It is left out when
+      the rule has none. A client can word the error itself, or translate it, from "code" and "params".
+    * "message": a sentence a user can read as it is, in English, e.g. "The interest rate must be between 0% and 36%."
+      It calls fields what a person calls them and shows limits in a person's units (percentages, dollars).
   * Two sources produce them, in the same format:
     * The controller, for a request that cannot be read: its validators (a missing field, header or parameter) throw a
       ValidationException (controller/validator) with that list, and Spring detects wrong types and unreadable
       bodies.
     * The domain, for a value that breaks a business rule (e.g. a blank name): a domain exception lists the problems
       in domain terms, and the advice maps it to VALIDATION_FAILED, translating each property to the field name the
-      client sent.
+      client sent. A problem of the domain is a ViolationRule and its params, never a sentence: the words are
+      presentation, so they are written in the controller (ViolationMessages), where the labels of the fields and the
+      units of the screens live.
+  * A new rule adds its ViolationRule (and the FieldViolation.Code with the same name), says in its documentation which
+    params it has, and gets its sentence in ViolationMessages with a test.
   * Each layer reports all its own problems at once. A request with problems of both kinds gets the controller's
     first: a client that sends a missing name and a blank surname learns about the surname on the next attempt.
 * Who knows what

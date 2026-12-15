@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.controller
 
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
 import com.javiermediavillavegas.loanapp.controller.validator.ValidationException
+import com.javiermediavillavegas.loanapp.controller.validator.ViolationMessages
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
@@ -59,23 +60,25 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         return when (exception) {
             is ValidationFailedException ->
                 validationProblem(
-                    exception.violations.map { FieldViolation(it.property, FieldViolation.Code.INVALID, it.message) }
+                    exception.violations.map {
+                        FieldViolation(it.property, FieldViolation.Code.valueOf(it.rule.name), it.params)
+                    }
                 )
 
             is ForbiddenException ->
-                problem(ProblemCode.FORBIDDEN, "The requesting user is not allowed to perform this operation.")
+                problem(ProblemCode.FORBIDDEN, "You do not have permission to do this.")
 
             is PaymentPlanNotFoundException ->
-                problem(ProblemCode.PLAN_NOT_FOUND, "Payment plan ${exception.planId} does not exist.")
+                problem(ProblemCode.PLAN_NOT_FOUND, "We could not find that payment plan.")
 
             is PaymentPlanCodeAlreadyExistsException ->
                 problem(
                     ProblemCode.PLAN_CODE_ALREADY_EXISTS,
-                    "A payment plan with code ${exception.code} already exists.",
+                    "There is already a plan with the code ${exception.code}. Choose another code.",
                 )
 
             is PaymentPlanAlreadyRetiredException ->
-                problem(ProblemCode.PLAN_ALREADY_RETIRED, "Payment plan ${exception.planId} is already retired.")
+                problem(ProblemCode.PLAN_ALREADY_RETIRED, "This plan is already retired.")
         }
     }
 
@@ -93,7 +96,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             requestingUserForLog(request),
             exception,
         )
-        val problem = problem(ProblemCode.INTERNAL_ERROR, "An unexpected error occurred.")
+        val problem = problem(ProblemCode.INTERNAL_ERROR, "Something went wrong on our side. Please try again.")
         val requestId = request.getAttribute(RequestIdFilter.ATTRIBUTE)
         if (requestId is String) {
             problem.setProperty("requestId", requestId)
@@ -112,7 +115,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         if (exception is MissingRequestHeaderException) {
             return validationFailure(
                 exception, headers, request,
-                FieldViolation(exception.headerName, FieldViolation.Code.REQUIRED, "Header is required."),
+                FieldViolation(exception.headerName, FieldViolation.Code.REQUIRED),
             )
         }
         return super.handleServletRequestBindingException(exception, headers, status, request)
@@ -126,7 +129,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     ): ResponseEntity<Any>? =
         validationFailure(
             exception, headers, request,
-            FieldViolation(exception.parameterName, FieldViolation.Code.REQUIRED, "Parameter is required."),
+            FieldViolation(exception.parameterName, FieldViolation.Code.REQUIRED),
         )
 
     /** A path variable, query parameter or header whose value cannot be converted (e.g. /users/abc/tasks). */
@@ -142,7 +145,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         }
         return validationFailure(
             exception, headers, request,
-            FieldViolation(name, FieldViolation.Code.INVALID, invalidValueMessage(exception.requiredType)),
+            FieldViolation(name, codeForType(exception.requiredType)),
         )
     }
 
@@ -169,8 +172,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     private companion object {
         val LOG = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
 
-        /** How the request body as a whole is named in a violation (no field can be called that). */
-        const val BODY = "<body>"
+        private const val BODY = ViolationMessages.BODY
 
         /** A refusal is logged once, here, where the request is answered. */
         fun logRefusal(request: HttpServletRequest, reason: String) {
@@ -207,14 +209,14 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             return when {
                 // Spring raises it without a cause when a required body is absent.
                 jackson == null && exception.cause == null ->
-                    FieldViolation(BODY, FieldViolation.Code.REQUIRED, "Request body is required.")
+                    FieldViolation(BODY, FieldViolation.Code.REQUIRED)
 
                 jackson == null || jackson is StreamReadException ->
-                    FieldViolation(BODY, FieldViolation.Code.MALFORMED, "Request body is not valid JSON.")
+                    FieldViolation(BODY, FieldViolation.Code.MALFORMED)
 
                 else -> {
                     val path = jsonPath(jackson.path)
-                    FieldViolation(path.ifEmpty { BODY }, FieldViolation.Code.INVALID, "Has an invalid value.")
+                    FieldViolation(path.ifEmpty { BODY }, FieldViolation.Code.INVALID)
                 }
             }
         }
@@ -241,17 +243,18 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             return path.toString()
         }
 
-        fun invalidValueMessage(requiredType: Class<*>?): String {
+        /** A number is expected where the required type is one; for any other type the value is just not valid. */
+        fun codeForType(requiredType: Class<*>?): FieldViolation.Code {
             val numeric = requiredType != null &&
                 Number::class.java.isAssignableFrom(ClassUtils.resolvePrimitiveIfNecessary(requiredType))
-            return if (numeric) "Must be a number." else "Has an invalid value."
+            return if (numeric) FieldViolation.Code.NOT_A_NUMBER else FieldViolation.Code.INVALID
         }
 
         fun validationProblem(violations: List<FieldViolation>): ProblemDetail {
             val count = violations.size
             val problem = problem(
                 ProblemCode.VALIDATION_FAILED,
-                "The request has $count invalid ${if (count == 1) "field." else "fields."}",
+                "Please correct $count ${if (count == 1) "field." else "fields."}",
             )
             problem.setProperty("errors", violations)
             return problem

@@ -34,9 +34,8 @@ class PaymentPlanRepository(
     override fun find(input: FindPaymentPlan.Input): FindPaymentPlan.Output =
         FindPaymentPlan.Output(jpaRepository.findById(input.planId).orElse(null)?.let(adapter::toModel))
 
-    // TODO(2026-12-15, Javier) LOAN_APP-6: implemented in Repositories (task 7).
     override fun find(input: FindPaymentPlanByCode.Input): FindPaymentPlanByCode.Output =
-        throw UnsupportedOperationException("Not implemented yet")
+        FindPaymentPlanByCode.Output(jpaRepository.findByCode(input.code)?.let(adapter::toModel))
 
     override fun find(input: FindPaymentPlans.Input): FindPaymentPlans.Output =
         FindPaymentPlans.Output(

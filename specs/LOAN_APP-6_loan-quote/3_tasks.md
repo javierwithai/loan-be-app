@@ -25,7 +25,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]6. The `QuoteLoan` IN port, the `FindPaymentPlanByCode` OUT port with its placeholder, and `QuoteLoanService`: validate, find the plan, refuse a retired plan and an amount outside its limits (one cent inside and outside), calculate, and the default start date from the clock. Finish the layer.
 
 ## Repository
-[]7. Implement `FindPaymentPlanByCode` with `findByCode` in `PaymentPlanJpaRepository` (found, not found, other case, several plans); remove its placeholder and test. Finish the layer.
+[x]7. Implement `FindPaymentPlanByCode` with `findByCode` in `PaymentPlanJpaRepository` (found, not found, other case, several plans); remove its placeholder and test. Finish the layer.
 
 ## Controller
 []8. The advice's answers for the four new exceptions (the `params` of the amount one), replacing the placeholder of task 1 and its test. New test classes only, except where the existing ones need permission.

@@ -95,6 +95,12 @@ TICKETS
   * 2_design.md: how the spec's inputs, outputs and state are reached and built. Agreed before any code is written. It
     has at least two clear sections, MODELS and API:
     * MODELS: the models, or the additions to the existing ones, that the feature needs, drafted.
+    * Models and any other object (exceptions, requests and responses, port inputs and outputs) are specified as
+      objects, in a pseudo-language that is not tied to Kotlin:
+      object A
+        - b: String
+        - c: Long?          (a ? marks what is optional)
+      A short comment says what a field is when its name does not (units, computed from other fields).
     * API: precisely how the communication with the outside world will be. It does not have to be HTTP. For HTTP it has
       * ENDPOINT: method and path, as in
         GET /root-path/version-path/resource-path/id-of-the-resource?params

@@ -14,6 +14,9 @@ import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundExc
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import jakarta.servlet.http.HttpServletRequest
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.Locale
 import org.slf4j.LoggerFactory
 import org.springframework.beans.TypeMismatchException
 import org.springframework.http.HttpHeaders
@@ -84,12 +87,24 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is PaymentPlanAlreadyRetiredException ->
                 problem(ProblemCode.PLAN_ALREADY_RETIRED, "This plan is already retired.")
 
-            // TODO(2026-12-15, Javier) LOAN_APP-6: answered in Controller (task 8).
-            is PaymentPlanCodeNotFoundException,
-            is PaymentPlanRetiredException,
-            is AmountNotAllowedForPlanException,
-            is AmountTooSmallForPlanException,
-            -> throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
+            is PaymentPlanCodeNotFoundException ->
+                problem(ProblemCode.PLAN_NOT_FOUND, "We could not find that payment plan.")
+
+            is PaymentPlanRetiredException ->
+                problem(ProblemCode.PLAN_RETIRED, "This plan is not offered any more.")
+
+            is AmountNotAllowedForPlanException ->
+                problem(
+                    ProblemCode.AMOUNT_NOT_ALLOWED_FOR_PLAN,
+                    "This plan accepts purchases from ${dollars(exception.minAmount)} " +
+                        "to ${dollars(exception.maxAmount)}.",
+                ).also {
+                    val limits = mapOf("minAmount" to exception.minAmount, "maxAmount" to exception.maxAmount)
+                    it.setProperty("params", limits)
+                }
+
+            is AmountTooSmallForPlanException ->
+                problem(ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN, "The purchase is too small to split with this plan.")
         }
     }
 
@@ -278,6 +293,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             problem.setProperty("errors", violations)
             return problem
         }
+
+        /** An amount in cents as a person reads it: $1,000.00. */
+        fun dollars(cents: Long): String =
+            NumberFormat.getCurrencyInstance(Locale.US).format(BigDecimal.valueOf(cents, 2))
 
         fun problem(code: ProblemCode, detail: String): ProblemDetail {
             val problem = ProblemDetail.forStatusAndDetail(code.status, detail)

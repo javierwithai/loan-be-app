@@ -28,7 +28,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]7. Implement `FindPaymentPlanByCode` with `findByCode` in `PaymentPlanJpaRepository` (found, not found, other case, several plans); remove its placeholder and test. Finish the layer.
 
 ## Controller
-[]8. The advice's answers for the four new exceptions (the `params` of the amount one), replacing the placeholder of task 1 and its test. New test classes only, except where the existing ones need permission.
+[x]8. The advice's answers for the four new exceptions (the `params` of the amount one), replacing the placeholder of task 1 and its test. New test classes only, except where the existing ones need permission.
 []9. `GET /v1/quotes`: `QuoteQueryValidator` (text read, all unreadable inputs at once), `QuoteAdapter`, the answer objects with the notice and its sentence, `QuoteLoanController` and its OpenAPI annotations. The tests cover every row of the OUT table and of the 400 table of the design, no header needed, and a header ignored. Finish the layer.
 
 ## End to end and docs

@@ -18,7 +18,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 
 ## Domain
 [x]1. Add `ViolationRule.NOT_IN_THE_PAST` (with its `FieldViolation.Code`, its sentence and the labels `plan` and `startDate`, which the existing `ViolationMessagesTest` needs), the three `ProblemCode` values, the lines of `refusalForLog` and the four domain exceptions, which the advice answers with a placeholder until task 8: `PaymentPlanCodeNotFoundException`, `PaymentPlanRetiredException`, `AmountNotAllowedForPlanException` (with the plan's limits) and `AmountTooSmallForPlanException`.
-[]2. Add the models `LoanQuote` and `QuoteInstallment`, with their computed totals.
+[x]2. Add the models `LoanQuote` and `QuoteInstallment`, with their computed totals.
 []3. `LoanScheduleCalculator`, the due dates: every 2 weeks (14 days after the start date, then every 14), and monthly (the last day of each month, the 15-day rule and `postponedFrom`), with the spec's examples, February in a leap and a normal year, 14, 15 and 0 days left, and December to January.
 []4. `LoanScheduleCalculator`, the money: the rate of a period, the installment amount (with and without interest), the interest and the part that pays the purchase of each installment, the last installment, the totals, and `AmountTooSmallForPlanException`. Every example of the spec, exact half cents, `$100.01` in 4, 1 and 60 installments, and the same inputs twice.
 []5. Add `QuoteValidator`: the amount greater than 0 and the start date not in the past, all problems at once.

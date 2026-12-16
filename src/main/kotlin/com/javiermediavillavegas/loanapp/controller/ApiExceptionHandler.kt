@@ -6,13 +6,17 @@ import com.javiermediavillavegas.loanapp.controller.validator.ViolationMessages
 import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
+import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
+import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.Subject
+import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
+import com.javiermediavillavegas.loanapp.domain.exception.UserNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import jakarta.servlet.http.HttpServletRequest
 import java.math.BigDecimal
@@ -107,6 +111,13 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is AmountTooSmallForPlanException ->
                 problem(ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN, "The purchase is too small to split with this plan.")
+
+            // TODO(2026-12-16, Javier) LOAN_APP-7: answered in Controller (task 12).
+            is UserNotFoundException,
+            is UserAlreadyRegisteredException,
+            is EmailAlreadyRegisteredException,
+            is MerchantNotFoundException,
+            -> throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
         }
     }
 
@@ -241,6 +252,11 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
                 is AmountTooSmallForPlanException ->
                     "${ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN}, plan ${exception.code}"
+
+                is UserNotFoundException -> "${ProblemCode.USER_NOT_FOUND}, id ${exception.userId}"
+                is UserAlreadyRegisteredException -> "${ProblemCode.USER_ALREADY_REGISTERED}, id ${exception.userId}"
+                is EmailAlreadyRegisteredException -> ProblemCode.EMAIL_ALREADY_REGISTERED.name
+                is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {

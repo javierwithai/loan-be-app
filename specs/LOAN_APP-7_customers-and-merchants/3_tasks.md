@@ -19,7 +19,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 ## Domain
 [x]2. Add the subjects `USER` and `MERCHANT`, the rules `HAS_EMOJI`, `AT_LEAST` and `AT_MOST` (with their `FieldViolation.Code`) and their sentences.
 [x]3. Add the four domain exceptions, their `ProblemCode` values and lines of `refusalForLog`; the advice answers them with a placeholder until task 12.
-[]4. Add the models `User`, `UserValues`, `Merchant` and `MerchantValues`, with `UserValidator` and `MerchantValidator` (every rule at its limits, emojis, all problems at once).
+[x]4. Add the models `User`, `UserValues`, `Merchant` and `MerchantValues`, with `UserValidator` and `MerchantValidator` (every rule at its limits, emojis, all problems at once).
 []5. Add `UserAuthorization`, `DefaultCreditLimit`, `UserProperties`, its configuration class and `app.users.default-credit-limit`.
 []6. Register a user: the `RegisterUser` IN port, the `SaveUser` and `FindUser` OUT ports with their placeholders, and `RegisterUserService`.
 []7. Get a user: the `GetUser` IN port and `GetUserService`.

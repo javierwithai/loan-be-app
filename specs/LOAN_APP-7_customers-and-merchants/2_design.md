@@ -53,7 +53,8 @@ an operator. A user's id is assigned by the login application and comes in the r
 | merchant `name` | not blank, at most 100 | `BLANK`, `TOO_LONG` | As for `firstName`. |
 
 `UserValidator` and `MerchantValidator`, one per model, report all problems at once. An emoji is any character matching
-`\p{IsExtended_Pictographic}` or `\p{IsEmoji_Presentation}` (this also refuses © ® ™).
+`\p{IsExtended_Pictographic}` or `\p{IsEmoji_Presentation}` (this also refuses © ® ™), or the keycap mark
+`\u20E3`.
 
 ## API
 All under `/v1`. `Requesting-User-Id` is a number, required by every endpoint but `POST /v1/users`, which is open. It

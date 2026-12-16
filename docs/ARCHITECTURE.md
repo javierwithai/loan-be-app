@@ -247,6 +247,9 @@ ERRORS
       client sent. A problem of the domain is a ViolationRule and its params, never a sentence: the words are
       presentation, so they are written in the controller (ViolationMessages), where the labels of the fields and the
       units of the screens live.
+  * Every problem says what it is about (its subject: a payment plan, a merchant...), and the words for a field are
+    chosen by subject and field, so two resources can both have a "name". All resources are treated the same: no subject
+    is the default.
   * A new rule adds its ViolationRule (and the FieldViolation.Code with the same name), says in its documentation which
     params it has, and gets its sentence in ViolationMessages with a test.
   * Each layer reports all its own problems at once. A request with problems of both kinds gets the controller's

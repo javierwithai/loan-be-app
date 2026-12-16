@@ -183,8 +183,8 @@ the same way, with no default:
 * A duplicate primary key or email becomes its domain exception, so two requests at once end with one success.
 
 ## Configuration
-* `app.users.default-credit-limit=150000` (cents), bound to `UserProperties`; a configuration class builds
-  `DefaultCreditLimit`.
+* `app.users.default-credit-limit` (cents), bound to `UserProperties`, whose default is 150000; a configuration class
+  builds `DefaultCreditLimit`.
 
 ## Logging
 * `User {} registered` and `Merchant {} registered by user {}`. Never names, age or email.

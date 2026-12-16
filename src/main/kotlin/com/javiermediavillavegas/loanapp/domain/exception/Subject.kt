@@ -7,6 +7,8 @@ package com.javiermediavillavegas.loanapp.domain.exception
 enum class Subject {
     PAYMENT_PLAN,
     QUOTE,
+    USER,
+    MERCHANT,
 
     /** The request itself and no resource: who is asking, a body that cannot be read, an unknown endpoint. */
     REQUEST,

@@ -47,5 +47,8 @@ data class FieldViolation(
         NOT_GREATER_THAN,
         NOT_GREATER_THAN_FIELD,
         NOT_IN_THE_PAST,
+        HAS_EMOJI,
+        AT_LEAST,
+        AT_MOST,
     }
 }

@@ -17,7 +17,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]1. Give every violation a `Subject` (`PAYMENT_PLAN`, `QUOTE`): `ValidationFailedException`, `FieldViolation`, the validators, the advice, and `ViolationMessages` with labels per subject and no default. No message or response changes. The list of changes to the existing tests is approved first; having no behavior to add, it has no failing run.
 
 ## Domain
-[]2. Add the subjects `USER` and `MERCHANT`, the rules `HAS_EMOJI`, `AT_LEAST` and `AT_MOST` (with their `FieldViolation.Code`) and their sentences.
+[x]2. Add the subjects `USER` and `MERCHANT`, the rules `HAS_EMOJI`, `AT_LEAST` and `AT_MOST` (with their `FieldViolation.Code`) and their sentences.
 []3. Add the four domain exceptions, their `ProblemCode` values and lines of `refusalForLog`; the advice answers them with a placeholder until task 12.
 []4. Add the models `User`, `UserValues`, `Merchant` and `MerchantValues`, with `UserValidator` and `MerchantValidator` (every rule at its limits, emojis, all problems at once).
 []5. Add `UserAuthorization`, `DefaultCreditLimit`, `UserProperties`, its configuration class and `app.users.default-credit-limit`.

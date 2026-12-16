@@ -27,7 +27,7 @@ COMMITS
   * Keep it short (around 50 characters at most).
 * The body of the commit message has to include the reason (why) we do things. Listing which things we do without a
   why is not really necessary. For that, we already have `git show <commit>`.
-* Commit messages do not include the Claude-Session trailer.
+* Commit messages do not include the Claude-Session or Co-Authored-By trailers.
 * Commit discipline
   * Use small, frequent commits rather than large, infrequent ones.
   * Only commit when:

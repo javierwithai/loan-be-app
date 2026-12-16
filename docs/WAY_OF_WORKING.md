@@ -6,6 +6,11 @@ BRANCHES
 * The idea is to keep them short-lived.
 * When we finish a feature, we merge back those branches to main using a merge commit (no squash), so that the commit
   messages, and the reasons in them, are kept.
+  * We do it with a pull request (PR), never by merging into main locally:
+    1. The agent pushes the branch and creates the PR.
+    2. The developer merges it into main in GitHub, with a merge commit.
+    3. We check out main and pull.
+  * PR descriptions do not include the Claude session link.
 * Branch names must be like
   <keyword>-<number>_<short-description>
   For example: TODO-12_add-due-date
@@ -22,6 +27,7 @@ COMMITS
   * Keep it short (around 50 characters at most).
 * The body of the commit message has to include the reason (why) we do things. Listing which things we do without a
   why is not really necessary. For that, we already have `git show <commit>`.
+* Commit messages do not include the Claude-Session trailer.
 * Commit discipline
   * Use small, frequent commits rather than large, infrequent ones.
   * Only commit when:

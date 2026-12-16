@@ -23,7 +23,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]5.1. Add `UserAuthorization`: a user can only see their own data.
 [x]5.2. Add `DefaultCreditLimit`, `UserProperties`, its configuration class and `app.users.default-credit-limit`.
 [x]6. Register a user: the `RegisterUser` IN port, the `SaveUser` OUT port with its placeholder, and `RegisterUserService`.
-[]7. Get a user: the `GetUser` IN port, the `FindUser` OUT port with its placeholder, and `GetUserService`.
+[x]7. Get a user: the `GetUser` IN port, the `FindUser` OUT port with its placeholder, and `GetUserService`.
 []8. Register a merchant: the `RegisterMerchant` IN port, the `SaveMerchant` OUT port with its placeholder, and `RegisterMerchantService`.
 []9. Get a merchant: the `GetMerchant` IN port, the `FindMerchant` OUT port with its placeholder, and `GetMerchantService`. Finish the layer.
 

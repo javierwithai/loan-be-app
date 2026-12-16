@@ -22,8 +22,8 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]4. Add the models `User`, `UserValues`, `Merchant` and `MerchantValues`, with `UserValidator` and `MerchantValidator` (every rule at its limits, emojis, all problems at once).
 [x]5.1. Add `UserAuthorization`: a user can only see their own data.
 [x]5.2. Add `DefaultCreditLimit`, `UserProperties`, its configuration class and `app.users.default-credit-limit`.
-[]6. Register a user: the `RegisterUser` IN port, the `SaveUser` and `FindUser` OUT ports with their placeholders, and `RegisterUserService`.
-[]7. Get a user: the `GetUser` IN port and `GetUserService`.
+[x]6. Register a user: the `RegisterUser` IN port, the `SaveUser` OUT port with its placeholder, and `RegisterUserService`.
+[]7. Get a user: the `GetUser` IN port, the `FindUser` OUT port with its placeholder, and `GetUserService`.
 []8. Register a merchant: the `RegisterMerchant` IN port, the `SaveMerchant` OUT port with its placeholder, and `RegisterMerchantService`.
 []9. Get a merchant: the `GetMerchant` IN port, the `FindMerchant` OUT port with its placeholder, and `GetMerchantService`. Finish the layer.
 

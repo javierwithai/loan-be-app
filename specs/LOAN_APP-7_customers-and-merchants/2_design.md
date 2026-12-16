@@ -162,8 +162,8 @@ the same way, with no default:
 | `FindMerchant` | `merchantId` | `merchant: Merchant?` |
 
 ## Services (one per IN port)
-* `RegisterUserService`: validate; if `FindUser` finds the id, already registered; build the user with the
-  default limit and the `Clock`; `SaveUser`.
+* `RegisterUserService`: validate; build the user with the default limit and the `Clock`; `SaveUser`. It does not look
+  the id up first: the database refuses a duplicate anyway, and reports the id (the primary key) before the email.
 * `GetUserService`: `requireSelf`; find, or not found.
 * `RegisterMerchantService`: `requireOperator`; validate; save.
 * `GetMerchantService`: `requireOperator`; find, or not found.

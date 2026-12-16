@@ -12,6 +12,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlready
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import jakarta.servlet.http.HttpServletRequest
 import java.math.BigDecimal
@@ -68,7 +69,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is ValidationFailedException ->
                 validationProblem(
                     exception.violations.map {
-                        FieldViolation(it.property, FieldViolation.Code.valueOf(it.rule.name), it.params)
+                        val code = FieldViolation.Code.valueOf(it.rule.name)
+                        FieldViolation(exception.subject, it.property, code, it.params)
                     }
                 )
 
@@ -141,7 +143,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         if (exception is MissingRequestHeaderException) {
             return validationFailure(
                 exception, headers, request,
-                FieldViolation(exception.headerName, FieldViolation.Code.REQUIRED),
+                FieldViolation(Subject.REQUEST, exception.headerName, FieldViolation.Code.REQUIRED),
             )
         }
         return super.handleServletRequestBindingException(exception, headers, status, request)
@@ -155,7 +157,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     ): ResponseEntity<Any>? =
         validationFailure(
             exception, headers, request,
-            FieldViolation(exception.parameterName, FieldViolation.Code.REQUIRED),
+            FieldViolation(subjectOf(request), exception.parameterName, FieldViolation.Code.REQUIRED),
         )
 
     /** A path variable, query parameter or header whose value cannot be converted (e.g. /users/abc/tasks). */
@@ -171,7 +173,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         }
         return validationFailure(
             exception, headers, request,
-            FieldViolation(name, codeForType(exception.requiredType)),
+            FieldViolation(subjectOf(request), name, codeForType(exception.requiredType)),
         )
     }
 
@@ -181,7 +183,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         headers: HttpHeaders,
         status: HttpStatusCode,
         request: WebRequest,
-    ): ResponseEntity<Any>? = validationFailure(exception, headers, request, unreadableBodyViolation(exception))
+    ): ResponseEntity<Any>? {
+        val violation = unreadableBodyViolation(exception, subjectOf(request))
+        return validationFailure(exception, headers, request, violation)
+    }
 
     private fun validationFailure(
         exception: Exception,
@@ -238,19 +243,19 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                     "${ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN}, plan ${exception.code}"
             }
 
-        fun unreadableBodyViolation(exception: HttpMessageNotReadableException): FieldViolation {
+        fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {
             val jackson = jacksonCause(exception)
             return when {
                 // Spring raises it without a cause when a required body is absent.
                 jackson == null && exception.cause == null ->
-                    FieldViolation(BODY, FieldViolation.Code.REQUIRED)
+                    FieldViolation(Subject.REQUEST, BODY, FieldViolation.Code.REQUIRED)
 
                 jackson == null || jackson is StreamReadException ->
-                    FieldViolation(BODY, FieldViolation.Code.MALFORMED)
+                    FieldViolation(Subject.REQUEST, BODY, FieldViolation.Code.MALFORMED)
 
                 else -> {
                     val path = jsonPath(jackson.path)
-                    FieldViolation(path.ifEmpty { BODY }, FieldViolation.Code.INVALID)
+                    FieldViolation(subject, path.ifEmpty { BODY }, FieldViolation.Code.INVALID)
                 }
             }
         }
@@ -303,5 +308,16 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             problem.setProperty("code", code.name)
             return problem
         }
+    }
+}
+
+/** The errors Spring finds come with no subject: it is the one of the resource the request was for. */
+private fun subjectOf(request: WebRequest): Subject {
+    val servletRequest = (request as ServletWebRequest).request
+    val path = servletRequest.requestURI.removePrefix(servletRequest.contextPath)
+    return when {
+        path.startsWith(PAYMENT_PLANS_PATH) -> Subject.PAYMENT_PLAN
+        path.startsWith(QUOTES_PATH) -> Subject.QUOTE
+        else -> Subject.REQUEST
     }
 }

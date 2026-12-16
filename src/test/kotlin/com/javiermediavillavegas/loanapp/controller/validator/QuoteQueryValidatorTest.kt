@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.controller.validator
 
 import com.javiermediavillavegas.loanapp.controller.dto.QuoteQuery
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation.Code
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
@@ -38,65 +39,65 @@ class QuoteQueryValidatorTest {
 
     @Test
     fun aMissingAmountIsRequired() {
-        assertThat(violationsOf(null, "MONTHS_3", null)).containsExactly(FieldViolation("amount", Code.REQUIRED))
+        assertThat(violationsOf(null, "MONTHS_3", null)).containsExactly(FieldViolation(Subject.QUOTE, "amount", Code.REQUIRED))
     }
 
     @Test
     fun aBlankAmountIsRequired() {
-        assertThat(violationsOf("  ", "MONTHS_3", null)).containsExactly(FieldViolation("amount", Code.REQUIRED))
+        assertThat(violationsOf("  ", "MONTHS_3", null)).containsExactly(FieldViolation(Subject.QUOTE, "amount", Code.REQUIRED))
     }
 
     @Test
     fun anAmountWithLettersIsNotANumber() {
-        assertThat(violationsOf("abc", "MONTHS_3", null)).containsExactly(FieldViolation("amount", Code.NOT_A_NUMBER))
+        assertThat(violationsOf("abc", "MONTHS_3", null)).containsExactly(FieldViolation(Subject.QUOTE, "amount", Code.NOT_A_NUMBER))
     }
 
     @Test
     fun anAmountWithDecimalsIsNotANumberBecauseItIsInWholeCents() {
         assertThat(violationsOf("100.50", "MONTHS_3", null))
-            .containsExactly(FieldViolation("amount", Code.NOT_A_NUMBER))
+            .containsExactly(FieldViolation(Subject.QUOTE, "amount", Code.NOT_A_NUMBER))
     }
 
     @Test
     fun anAmountTooBigForAWholeNumberIsNotANumber() {
         assertThat(violationsOf("99999999999999999999", "MONTHS_3", null))
-            .containsExactly(FieldViolation("amount", Code.NOT_A_NUMBER))
+            .containsExactly(FieldViolation(Subject.QUOTE, "amount", Code.NOT_A_NUMBER))
     }
 
     @Test
     fun aMissingPlanIsRequired() {
-        assertThat(violationsOf("30000", null, null)).containsExactly(FieldViolation("plan", Code.REQUIRED))
+        assertThat(violationsOf("30000", null, null)).containsExactly(FieldViolation(Subject.QUOTE, "plan", Code.REQUIRED))
     }
 
     @Test
     fun aBlankPlanIsRequired() {
-        assertThat(violationsOf("30000", "", null)).containsExactly(FieldViolation("plan", Code.REQUIRED))
+        assertThat(violationsOf("30000", "", null)).containsExactly(FieldViolation(Subject.QUOTE, "plan", Code.REQUIRED))
     }
 
     @Test
     fun aStartDateWrittenTheWrongWayIsInvalid() {
         assertThat(violationsOf("30000", "MONTHS_3", "15-12-2026"))
-            .containsExactly(FieldViolation("startDate", Code.INVALID))
+            .containsExactly(FieldViolation(Subject.QUOTE, "startDate", Code.INVALID))
     }
 
     @Test
     fun aStartDateThatDoesNotExistIsInvalid() {
         assertThat(violationsOf("30000", "MONTHS_3", "2026-02-30"))
-            .containsExactly(FieldViolation("startDate", Code.INVALID))
+            .containsExactly(FieldViolation(Subject.QUOTE, "startDate", Code.INVALID))
     }
 
     @Test
     fun anEmptyStartDateIsInvalid() {
         assertThat(violationsOf("30000", "MONTHS_3", ""))
-            .containsExactly(FieldViolation("startDate", Code.INVALID))
+            .containsExactly(FieldViolation(Subject.QUOTE, "startDate", Code.INVALID))
     }
 
     @Test
     fun reportsEveryProblemAtOnceInTheOrderOfTheQuery() {
         assertThat(violationsOf("abc", null, "tomorrow")).containsExactly(
-            FieldViolation("amount", Code.NOT_A_NUMBER),
-            FieldViolation("plan", Code.REQUIRED),
-            FieldViolation("startDate", Code.INVALID),
+            FieldViolation(Subject.QUOTE, "amount", Code.NOT_A_NUMBER),
+            FieldViolation(Subject.QUOTE, "plan", Code.REQUIRED),
+            FieldViolation(Subject.QUOTE, "startDate", Code.INVALID),
         )
     }
 }

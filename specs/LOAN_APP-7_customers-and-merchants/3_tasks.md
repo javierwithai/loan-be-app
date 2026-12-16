@@ -14,7 +14,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 * Commits are `[LOAN_APP-7] ...` with `Change-Type: behavioral`, except task 1 (`structural`) and the docs-only ones.
 
 ## Subjects of the error messages (structural)
-[]1. Give every violation a `Subject` (`PAYMENT_PLAN`, `QUOTE`): `ValidationFailedException`, `FieldViolation`, the validators, the advice, and `ViolationMessages` with labels per subject and no default. No message or response changes. The list of changes to the existing tests is approved first; having no behavior to add, it has no failing run.
+[x]1. Give every violation a `Subject` (`PAYMENT_PLAN`, `QUOTE`): `ValidationFailedException`, `FieldViolation`, the validators, the advice, and `ViolationMessages` with labels per subject and no default. No message or response changes. The list of changes to the existing tests is approved first; having no behavior to add, it has no failing run.
 
 ## Domain
 []2. Add the subjects `USER` and `MERCHANT`, the rules `HAS_EMOJI`, `AT_LEAST` and `AT_MOST` (with their `FieldViolation.Code`) and their sentences.

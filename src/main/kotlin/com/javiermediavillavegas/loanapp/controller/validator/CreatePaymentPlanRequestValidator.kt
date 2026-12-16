@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
 import com.javiermediavillavegas.loanapp.controller.dto.CreatePaymentPlanRequest
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.springframework.stereotype.Component
 
 /**
@@ -23,7 +24,7 @@ class CreatePaymentPlanRequestValidator {
         )
         val missing = fields
             .filter { (_, value) -> value == null }
-            .map { (field, _) -> FieldViolation(field, FieldViolation.Code.REQUIRED) }
+            .map { (field, _) -> FieldViolation(Subject.PAYMENT_PLAN, field, FieldViolation.Code.REQUIRED) }
         if (missing.isNotEmpty()) {
             throw ValidationException(missing)
         }

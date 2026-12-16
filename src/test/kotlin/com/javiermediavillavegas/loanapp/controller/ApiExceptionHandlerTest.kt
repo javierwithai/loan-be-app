@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.controller
 
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
 import com.javiermediavillavegas.loanapp.controller.validator.ValidationException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -108,8 +109,8 @@ class ApiExceptionHandlerTest {
         fun validation() {
             throw ValidationException(
                 listOf(
-                    FieldViolation("title", FieldViolation.Code.REQUIRED),
-                    FieldViolation("Requesting-User-Id", FieldViolation.Code.NOT_A_NUMBER),
+                    FieldViolation(Subject.REQUEST, "title", FieldViolation.Code.REQUIRED),
+                    FieldViolation(Subject.REQUEST, "Requesting-User-Id", FieldViolation.Code.NOT_A_NUMBER),
                 )
             )
         }

@@ -1,13 +1,14 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation.Code
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 /** Unit test of the sentences a user reads for the problems of a loan quote request. */
 class QuoteViolationMessagesTest {
 
-    private fun messageOf(field: String, code: Code) = FieldViolation(field, code).message
+    private fun messageOf(field: String, code: Code) = FieldViolation(Subject.QUOTE, field, code).message
 
     @Test
     fun aDateInThePastSaysItCannotBeInThePast() {

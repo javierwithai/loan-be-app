@@ -4,6 +4,7 @@ import com.javiermediavillavegas.loanapp.controller.adapter.PaymentPlanAdapter
 import com.javiermediavillavegas.loanapp.controller.validator.ListPaymentPlansQueryValidator
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
@@ -174,7 +175,7 @@ class PaymentPlanControllerListTest {
     @Test
     fun anAmountThatBreaksTheDomainRuleIsAnsweredAsTheDomainSaysIt() {
         val violations = listOf(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
-        whenever(listPaymentPlans.list(ListPaymentPlans.Input(null, false, 0))).doThrow(ValidationFailedException(violations))
+        whenever(listPaymentPlans.list(ListPaymentPlans.Input(null, false, 0))).doThrow(ValidationFailedException(Subject.PAYMENT_PLAN, violations))
 
         assertThat(get("?amount=0")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
             listOf(mapOf("field" to "amount", "code" to "NOT_GREATER_THAN", "params" to mapOf("limit" to 0), "message" to "The purchase amount must be greater than $0.00."))

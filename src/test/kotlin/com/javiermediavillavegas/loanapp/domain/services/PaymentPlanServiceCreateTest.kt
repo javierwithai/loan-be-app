@@ -4,6 +4,7 @@ import com.javiermediavillavegas.loanapp.domain.authorization.OperatorAuthorizat
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
@@ -80,7 +81,7 @@ class PaymentPlanServiceCreateTest {
     @Test
     fun doesNotSaveWhenTheValuesAreNotValid() {
         val violations = listOf(DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)))
-        whenever(paymentPlanValidator.validate(values)).doThrow(ValidationFailedException(violations))
+        whenever(paymentPlanValidator.validate(values)).doThrow(ValidationFailedException(Subject.PAYMENT_PLAN, violations))
 
         assertThatThrownBy { service.create(input) }.isInstanceOf(ValidationFailedException::class.java)
 

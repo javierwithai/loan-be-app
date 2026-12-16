@@ -7,6 +7,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanE
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.LoanQuote
@@ -165,7 +166,7 @@ class QuoteLoanControllerTest {
             DomainViolation("startDate", ViolationRule.NOT_IN_THE_PAST),
         )
         whenever(quoteLoan.quote(QuoteLoan.Input("MONTHS_3", 0, date("2026-01-01"))))
-            .doThrow(ValidationFailedException(violations))
+            .doThrow(ValidationFailedException(Subject.QUOTE, violations))
 
         assertThat(get("?amount=0&plan=MONTHS_3&startDate=2026-01-01")).hasStatus(400).bodyJson().isStrictlyEqualTo(
             """

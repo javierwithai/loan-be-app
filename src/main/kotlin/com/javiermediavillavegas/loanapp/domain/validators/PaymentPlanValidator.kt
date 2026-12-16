@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.domain.validators
 
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlanValues
@@ -24,7 +25,7 @@ class PaymentPlanValidator {
             maxAmountViolation(values.minAmount, values.maxAmount),
         )
         if (violations.isNotEmpty()) {
-            throw ValidationFailedException(violations)
+            throw ValidationFailedException(Subject.PAYMENT_PLAN, violations)
         }
     }
 

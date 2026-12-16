@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation.Code
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -8,8 +9,12 @@ import org.junit.jupiter.api.Test
 /** Unit test of the sentence a user reads for each problem ([FieldViolation.message], from [ViolationMessages]). */
 class ViolationMessagesTest {
 
-    private fun messageOf(field: String, code: Code, params: Map<String, Any> = emptyMap()) =
-        FieldViolation(field, code, params).message
+    private fun messageOf(
+        field: String,
+        code: Code,
+        params: Map<String, Any> = emptyMap(),
+        subject: Subject = Subject.PAYMENT_PLAN,
+    ) = FieldViolation(subject, field, code, params).message
 
     @Test
     fun everyRuleOfTheDomainHasACodeWithTheSameName() {
@@ -107,24 +112,24 @@ class ViolationMessagesTest {
 
     @Test
     fun aFieldNobodyNamedYetIsCalledByItsApiName() {
-        assertThat(messageOf("lines", Code.REQUIRED)).isEqualTo("Enter the lines.")
+        assertThat(messageOf("lines", Code.REQUIRED, subject = Subject.REQUEST)).isEqualTo("Enter the lines.")
     }
 
     @Test
     fun aMissingOrWrongUserHeaderAsksToSignInAgainWithoutNamingTheHeader() {
         val expected = "We could not tell who you are. Please sign in again."
 
-        assertThat(messageOf("Requesting-User-Id", Code.REQUIRED)).isEqualTo(expected)
-        assertThat(messageOf("Requesting-User-Id", Code.NOT_A_NUMBER)).isEqualTo(expected)
+        assertThat(messageOf("Requesting-User-Id", Code.REQUIRED, subject = Subject.REQUEST)).isEqualTo(expected)
+        assertThat(messageOf("Requesting-User-Id", Code.NOT_A_NUMBER, subject = Subject.REQUEST)).isEqualTo(expected)
     }
 
     @Test
     fun aBodyThatCannotBeReadSaysSoWhateverTheCode() {
         val expected = "We could not read your request. Please try again."
 
-        assertThat(messageOf("<body>", Code.REQUIRED)).isEqualTo(expected)
-        assertThat(messageOf("<body>", Code.MALFORMED)).isEqualTo(expected)
-        assertThat(messageOf("<body>", Code.INVALID)).isEqualTo(expected)
+        assertThat(messageOf("<body>", Code.REQUIRED, subject = Subject.REQUEST)).isEqualTo(expected)
+        assertThat(messageOf("<body>", Code.MALFORMED, subject = Subject.REQUEST)).isEqualTo(expected)
+        assertThat(messageOf("<body>", Code.INVALID, subject = Subject.REQUEST)).isEqualTo(expected)
     }
 
     @Test

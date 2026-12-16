@@ -1,5 +1,6 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
@@ -15,7 +16,7 @@ internal object ViolationMessages {
     private const val CODE_FORMAT =
         "The plan code must start with a capital letter and use only capital letters, digits and _."
 
-    private val labels = mapOf(
+    private val planLabels = mapOf(
         "code" to "plan code",
         "name" to "plan name",
         "installments" to "number of installments",
@@ -26,6 +27,10 @@ internal object ViolationMessages {
         "amount" to "purchase amount",
         "status" to "plan status",
         "planId" to "plan",
+    )
+
+    private val quoteLabels = mapOf(
+        "amount" to "purchase amount",
         "plan" to "payment plan",
         "startDate" to "start date",
     )
@@ -37,19 +42,28 @@ internal object ViolationMessages {
         return when {
             field.startsWith("Requesting-") -> UNKNOWN_USER
             field == BODY -> READ_ERROR
-            else -> about(field, violation.code, violation.params)
+            else -> about(violation.subject, field, violation.code, violation.params)
         }
     }
 
-    private fun about(field: String, code: FieldViolation.Code, params: Map<String, Any>): String {
-        val label = labelOf(field)
+    private fun about(
+        subject: Subject,
+        field: String,
+        code: FieldViolation.Code,
+        params: Map<String, Any>,
+    ): String {
+        val label = labelOf(subject, field)
         return when (code) {
             FieldViolation.Code.REQUIRED, FieldViolation.Code.BLANK -> "Enter the $label."
             FieldViolation.Code.NOT_A_NUMBER -> "The $label must be a number."
             FieldViolation.Code.INVALID, FieldViolation.Code.NOT_ALLOWED -> "Choose a valid $label."
             FieldViolation.Code.MALFORMED -> READ_ERROR
             FieldViolation.Code.INVALID_FORMAT ->
-                if (field == "code") CODE_FORMAT else "The $label has an invalid format."
+                if (subject == Subject.PAYMENT_PLAN && field == "code") {
+                    CODE_FORMAT
+                } else {
+                    "The $label has an invalid format."
+                }
 
             FieldViolation.Code.TOO_LONG -> "The $label can have at most ${params["max"]} characters."
             FieldViolation.Code.OUT_OF_RANGE ->
@@ -57,13 +71,20 @@ internal object ViolationMessages {
 
             FieldViolation.Code.NOT_GREATER_THAN -> "The $label must be greater than ${shown(field, params["limit"])}."
             FieldViolation.Code.NOT_GREATER_THAN_FIELD ->
-                "The $label must be greater than the ${labelOf(params["field"].toString())}."
+                "The $label must be greater than the ${labelOf(subject, params["field"].toString())}."
 
             FieldViolation.Code.NOT_IN_THE_PAST -> "The $label cannot be in the past."
         }
     }
 
-    private fun labelOf(field: String) = labels[field] ?: field
+    private fun labelOf(subject: Subject, field: String): String {
+        val labels = when (subject) {
+            Subject.PAYMENT_PLAN -> planLabels
+            Subject.QUOTE -> quoteLabels
+            Subject.REQUEST -> emptyMap()
+        }
+        return labels[field] ?: field
+    }
 
     /** A limit in the units of a screen: percentages for the rate, dollars for money. */
     private fun shown(field: String, limit: Any?): String {

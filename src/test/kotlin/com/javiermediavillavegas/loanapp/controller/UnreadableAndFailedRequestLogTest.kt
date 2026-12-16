@@ -3,6 +3,7 @@ package com.javiermediavillavegas.loanapp.controller
 import com.javiermediavillavegas.loanapp.LogCapture
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
 import com.javiermediavillavegas.loanapp.controller.validator.ValidationException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -35,8 +36,8 @@ class UnreadableAndFailedRequestLogTest {
     fun warnsWithTheFieldsOurValidatorsRefused() {
         val exception = ValidationException(
             listOf(
-                FieldViolation("code", FieldViolation.Code.REQUIRED),
-                FieldViolation("name", FieldViolation.Code.REQUIRED),
+                FieldViolation(Subject.PAYMENT_PLAN, "code", FieldViolation.Code.REQUIRED),
+                FieldViolation(Subject.PAYMENT_PLAN, "name", FieldViolation.Code.REQUIRED),
             )
         )
 

@@ -1,5 +1,6 @@
 package com.javiermediavillavegas.loanapp.domain.exception
 
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -14,14 +15,14 @@ class ValidationFailedExceptionTest {
     fun rejectsAnEmptyListOfViolations() {
         val noViolations = emptyList<DomainViolation>()
 
-        assertThatThrownBy { ValidationFailedException(noViolations) }
+        assertThatThrownBy { ValidationFailedException(Subject.PAYMENT_PLAN, noViolations) }
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessage("A validation failure needs at least one violation")
     }
 
     @Test
     fun keepsTheViolationsItWasGivenInTheirOrder() {
-        val exception = ValidationFailedException(listOf(installments, name))
+        val exception = ValidationFailedException(Subject.PAYMENT_PLAN, listOf(installments, name))
 
         assertThat(exception.violations).containsExactly(installments, name)
     }
@@ -29,7 +30,7 @@ class ValidationFailedExceptionTest {
     @Test
     fun isNotAffectedWhenTheGivenListChangesLater() {
         val given = mutableListOf(installments)
-        val exception = ValidationFailedException(given)
+        val exception = ValidationFailedException(Subject.PAYMENT_PLAN, given)
 
         given.add(name)
 
@@ -38,7 +39,7 @@ class ValidationFailedExceptionTest {
 
     @Test
     fun itsMessageListsEveryViolation() {
-        val exception = ValidationFailedException(listOf(installments, name))
+        val exception = ValidationFailedException(Subject.PAYMENT_PLAN, listOf(installments, name))
 
         assertThat(exception).hasMessage(
             "Invalid values: installments: OUT_OF_RANGE, name: BLANK"

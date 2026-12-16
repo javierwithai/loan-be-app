@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
 import com.javiermediavillavegas.loanapp.controller.dto.QuoteQuery
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import org.springframework.stereotype.Component
@@ -19,17 +20,19 @@ class QuoteQueryValidator {
 
         val cents = amount?.takeIf { it.isNotBlank() }?.toLongOrNull()
         when {
-            amount.isNullOrBlank() -> violations += FieldViolation("amount", FieldViolation.Code.REQUIRED)
-            cents == null -> violations += FieldViolation("amount", FieldViolation.Code.NOT_A_NUMBER)
+            amount.isNullOrBlank() -> violations += FieldViolation(
+                Subject.QUOTE, "amount", FieldViolation.Code.REQUIRED
+            )
+            cents == null -> violations += FieldViolation(Subject.QUOTE, "amount", FieldViolation.Code.NOT_A_NUMBER)
         }
 
         if (plan.isNullOrBlank()) {
-            violations += FieldViolation("plan", FieldViolation.Code.REQUIRED)
+            violations += FieldViolation(Subject.QUOTE, "plan", FieldViolation.Code.REQUIRED)
         }
 
         val date = startDate?.let(::dateOrNull)
         if (startDate != null && date == null) {
-            violations += FieldViolation("startDate", FieldViolation.Code.INVALID)
+            violations += FieldViolation(Subject.QUOTE, "startDate", FieldViolation.Code.INVALID)
         }
 
         if (violations.isNotEmpty()) {

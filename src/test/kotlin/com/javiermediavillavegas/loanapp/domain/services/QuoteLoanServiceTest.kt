@@ -5,6 +5,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanE
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.LoanQuote
@@ -94,7 +95,7 @@ class QuoteLoanServiceTest {
     @Test
     fun whenTheValuesAreWrongTheyAreReportedAndNothingElseHappens() {
         val violations = listOf(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)))
-        doThrow(ValidationFailedException(violations)).whenever(quoteValidator).validate(0, null, today)
+        doThrow(ValidationFailedException(Subject.QUOTE, violations)).whenever(quoteValidator).validate(0, null, today)
 
         val exception = catchThrowableOfType(ValidationFailedException::class.java) { ask(0, startDate = null) }
 

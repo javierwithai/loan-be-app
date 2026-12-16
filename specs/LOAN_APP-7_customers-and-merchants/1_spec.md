@@ -1,4 +1,4 @@
-Ticket state: NOT_STARTED
+Ticket state: IN_PROGRESS
 
 # LOAN_APP-7: Customers and merchants
 

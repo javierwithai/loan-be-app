@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.domain.validators
 
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import org.springframework.stereotype.Component
@@ -13,7 +14,7 @@ class PaymentPlanFilterValidator {
     fun validate(amount: Long?) {
         if (amount != null && amount <= 0) {
             val violation = DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0))
-            throw ValidationFailedException(listOf(violation))
+            throw ValidationFailedException(Subject.PAYMENT_PLAN, listOf(violation))
         }
     }
 }

@@ -5,6 +5,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import org.assertj.core.api.Assertions.assertThat
@@ -133,6 +134,7 @@ class DomainExceptionsHandlerTest {
         @GetMapping("/validation")
         fun validation() {
             throw ValidationFailedException(
+                Subject.PAYMENT_PLAN,
                 listOf(
                     DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)),
                     DomainViolation("name", ViolationRule.BLANK),
@@ -142,7 +144,7 @@ class DomainExceptionsHandlerTest {
 
         @GetMapping("/validation-single")
         fun validationSingle() {
-            throw ValidationFailedException(listOf(DomainViolation("name", ViolationRule.BLANK)))
+            throw ValidationFailedException(Subject.PAYMENT_PLAN, listOf(DomainViolation("name", ViolationRule.BLANK)))
         }
 
         @GetMapping("/forbidden")

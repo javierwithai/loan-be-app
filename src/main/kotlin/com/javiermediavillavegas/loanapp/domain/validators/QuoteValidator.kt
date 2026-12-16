@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.domain.validators
 
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import java.time.LocalDate
@@ -26,7 +27,7 @@ class QuoteValidator {
             },
         )
         if (violations.isNotEmpty()) {
-            throw ValidationFailedException(violations)
+            throw ValidationFailedException(Subject.QUOTE, violations)
         }
     }
 }

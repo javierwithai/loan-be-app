@@ -26,12 +26,12 @@ works on its own; applying it to that operation is the last step of the ticket.
   already performed.
 
 ## State
-* The service remembers the key of each operation that was done. It does not remember the answer, or who sent it.
-* A key is remembered for 24 hours; after that it can be used again as new.
+* The service remembers the key of each operation that was done, for ever. It does not remember the answer, or who sent
+  it.
 
 ## Rules
 1. Operations that need a request key are rejected without one.
-2. Keys do not belong to anyone: a key used by one caller is also used for any other.
+2. A key can be used once, whoever sends it: once an operation was done with it, no one can use it again.
 3. Only an operation that was done keeps its key. If it was refused (for example, a blank name) or failed, the key is
    free: the caller can use it again.
 4. Two requests with the same key that arrive together: one is done, and the other is told that the operation was already
@@ -65,7 +65,6 @@ The other cases are those of the operation (for merchants, LOAN_APP-7).
 ## Out of scope
 * Applying it to other operations (registering users and creating payment plans stay as they are; loans, payments and
   refunds are later features).
-* Deleting the expired keys (`specs/TODO.md`): they are ignored, and stay stored.
 
 ## Examples
 In these examples today is December 17, 2026 (UTC), user 1 is an operator and user 20 is not. Each example starts from
@@ -102,10 +101,6 @@ Shop" with key "order-2" and it is registered, with the next number.
 | Operator 1 | Register a merchant with no name and no key | Send a request key. |
 | Operator 1 | Register a merchant with no name and key "order-1" | Enter a name. |
 
-### 6. Expired keys
-Operator 1 used key "order-1" on December 17. On December 18, 24 hours later or more, they register "Ink Store" with key
-"order-1" and it is registered. Less than 24 hours later, they are told: The operation has already been performed.
-
-### 7. Two requests together
+### 6. Two requests together
 Operator 1 sends two requests at the same time with key "order-3", for "Shoe Store". One registers it; the other is told:
 The operation has already been performed. There is only one "Shoe Store".

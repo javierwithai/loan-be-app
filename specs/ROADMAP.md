@@ -203,7 +203,7 @@ Retrying a request that changes something never does it twice. Built in `specs/L
    The request is not compared with the first one.
 4. Two requests with the same key at the same time: both are processed, and the one that finds the key already stored is
    undone and told the same; never both done.
-5. Keys expire after 24 hours: an expired key is ignored, and not deleted (`specs/TODO.md`).
+5. A key never expires: once an operation was done with it, it cannot be used again.
 6. An operation that was refused or failed does not keep its key, so it can be retried.
 
 **Out of scope:** idempotency on reads, storing the answer, comparing the request.

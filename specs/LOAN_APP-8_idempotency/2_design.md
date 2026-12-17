@@ -17,13 +17,8 @@ in the key's components knows about merchants, and nothing in the merchant's kno
 transactions are not needed: we undo everything, not a part.
 
 ## MODELS
-
-    object IdempotencyKey
-      - value: String               (the text the caller sent; up to 64 characters; case matters)
-      - createdAt: Instant          (UTC, whole seconds)
-
-    object IdempotencyProperties    (in configuration, bound from app.idempotency)
-      - keyLifetime: Duration       (24 hours)
+A request key has no model of its own: it is a text (`String`, up to 64 characters, case matters), and that is all the
+service remembers of it.
 
 ### Exceptions (all `DomainException`)
 
@@ -69,19 +64,16 @@ The advice answers it and `refusalForLog` logs it at WARN with the code and the 
 
 | OUT port | Input | Output |
 |----------|-------|--------|
-| `FindIdempotencyKey` | `key`, `expiredBefore: Instant` | `found: Boolean` (only a key not expired counts) |
-| `SaveIdempotencyKey` | the `IdempotencyKey` and the `expiredBefore: Instant` | nothing. Throws `OperationAlreadyPerformedException`. |
+| `FindIdempotencyKey` | `key: String` | `found: Boolean` |
+| `SaveIdempotencyKey` | `key: String` | nothing. Throws `OperationAlreadyPerformedException`. |
 
 `RegisterMerchant.Input` gains `idempotencyKey: String`.
 
 ## Services
 * `CheckOperationNotPerformedService`
-  * It works out `expiredBefore`: the time now, from the injected `Clock`, minus the key lifetime (24 hours)
   * It asks `FindIdempotencyKey`
   * If the key was found, it throws `OperationAlreadyPerformedException`
 * `MarkOperationPerformedService`
-  * It builds the `IdempotencyKey` with the time now, from the `Clock`: that time is what tells later when the key is
-    24 hours old
   * It calls `SaveIdempotencyKey`
   * It is `@Transactional(MANDATORY)`: it joins the transaction of the operation that calls it, and fails loudly if
     there is none (a key saved alone would stay even if the operation failed)
@@ -99,12 +91,9 @@ The advice answers it and `refusalForLog` logs it at WARN with the code and the 
 * Table `idempotency_key` (migration `V4`)
   * `key_value VARCHAR(64)`, with a case-sensitive collation (`utf8mb4_0900_bin`); the column is not called `key`,
     which MySQL reserves
-  * `created_at DATETIME`
-  * primary key `key_value`
-* `find`: is there a row for that key with `created_at` after `expiredBefore`?
+  * primary key `key_value`: it is what refuses a key that is already there
+* `find`: is there a row for that key?
 * `save`, in the caller's transaction
-  * It deletes the row of that key if it is expired (`created_at <= expiredBefore`), so an expired key can
-    be used again
   * It does `saveAndFlush` of the new row
     * If the database refuses it as a duplicate (`DataIntegrityViolationException`), it throws
       `OperationAlreadyPerformedException`
@@ -112,7 +101,6 @@ The advice answers it and `refusalForLog` logs it at WARN with the code and the 
   * The second insert waits for the first transaction
     * If the first committed: the insert fails, and the second is undone
     * If the first was rolled back: the insert goes on
-  * Two requests that find an expired key: the second delete finds the row new and not expired, and its insert fails
 
 ## Limits
 * Only changes made inside the database transaction are undone. An operation that calls something outside it (the
@@ -122,6 +110,8 @@ The advice answers it and `refusalForLog` logs it at WARN with the code and the 
 * The key is not tied to a caller or to an operation: a key used by one caller, or for one operation, is "already
   performed" for any other (rules 2 and 5 of the spec). Two callers that choose the same key, such as "order-1", get in
   each other's way, so callers should make them up at random (a UUID).
+* A key is kept for ever, so the table only grows. Nothing in the service deletes a key, since deleting it would let it be
+  used again.
 
 ## POINTS TO DISCUSS
 1. (Agreed: no nested transactions; one transaction, undone as a whole by the exception.)

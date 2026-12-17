@@ -20,19 +20,19 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 
 ## Domain
 [x]2. Add `OperationAlreadyPerformedException`, its `ProblemCode` value (409) and line of `refusalForLog`; the advice answers it with a placeholder until task 9.
-[x]3. Add `IdempotencyKeyValidator` (blank, 64 and 65 characters; the length is counted in characters, as the database counts it, so 64 emojis are accepted), the sentences of the field `Idempotency-Key` (the same for every subject) and the advice naming the property `idempotencyKey` as that header. The model `IdempotencyKey` waits for task 6, where it is first used.
-[]4. Add `IdempotencyProperties`, its configuration class and `app.idempotency.key-lifetime` (24 hours).
-[]5. Check a key: the `CheckOperationNotPerformed` IN port, the `FindIdempotencyKey` OUT port with its placeholder, and `CheckOperationNotPerformedService` (found, not found, the expiry limit from the `Clock`).
+[x]3. Add `IdempotencyKeyValidator` (blank, 64 and 65 characters; the length is counted in characters, as the database counts it, so 64 emojis are accepted), the sentences of the field `Idempotency-Key` (the same for every subject) and the advice naming the property `idempotencyKey` as that header. 
+[x]4. Removed: the keys no longer expire, so there is no lifetime to configure. The number stays, so the others do not change.
+[]5. Check a key: the `CheckOperationNotPerformed` IN port, the `FindIdempotencyKey` OUT port with its placeholder, and `CheckOperationNotPerformedService` (found, not found).
 []6. Mark a key: the `MarkOperationPerformed` IN port, the `SaveIdempotencyKey` OUT port with its placeholder, and `MarkOperationPerformedService` (it needs a transaction already running). Finish the layer.
 
 ## Repository
-[]7. Add `V4__create_idempotency_key.sql` and `repository/idempotencykey`: find (not found, found, expired), save (a new key, a duplicate, an expired key used again, two threads with the same key, case matters). Remove the placeholders. Finish the layer.
+[]7. Add `V4__create_idempotency_key.sql` and `repository/idempotencykey`: find (not found, found), save (a new key, a duplicate, two threads with the same key, case matters). Remove the placeholders. Finish the layer.
 
 ## Merchants
 []8. `RegisterMerchantService` with a key: the key in `RegisterMerchant.Input`, the order of the checks (permission, all problems together, key used, save, mark, log) and the undo of the merchant when the mark fails. Changes the existing tests of the service, with permission.
 []9. `POST /v1/merchants` with the `Idempotency-Key` header: the required header, the answer for "already performed" (the last of the placeholder) and its OpenAPI annotations. Changes the existing tests of the controller, with permission. Finish the layer.
 
 ## End to end and docs
-[]10. End-to-end tests (package `e2e`): a retry, a different request with the same key, a refused request that keeps no key, an expired key, and two simultaneous requests. Written and approved, then run with `./mvnw verify`. It changes the existing end-to-end tests of merchants, which have to send a key, with permission.
+[]10. End-to-end tests (package `e2e`): a retry, a different request with the same key, a refused request that keeps no key, and two simultaneous requests. Written and approved, then run with `./mvnw verify`. It changes the existing end-to-end tests of merchants, which have to send a key, with permission.
 []11. Update the docs: the README (the header and the answer), `specs/IMPORTANT_NOTES.md` (what a key is and that callers should make them random), and `docs/ARCHITECTURE.md` (the technical rule: an operation checks its key after validating, and marks it in its own transaction).
 []12. Last task: no `TODO` naming `LOAN_APP-8` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

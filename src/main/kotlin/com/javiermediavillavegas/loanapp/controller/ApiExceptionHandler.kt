@@ -337,6 +337,7 @@ private fun subjectOf(request: WebRequest): Subject {
         path.startsWith(PAYMENT_PLANS_PATH) -> Subject.PAYMENT_PLAN
         path.startsWith(QUOTES_PATH) -> Subject.QUOTE
         path.startsWith(USERS_PATH) -> Subject.USER
+        path.startsWith(MERCHANTS_PATH) -> Subject.MERCHANT
         else -> Subject.REQUEST
     }
 }

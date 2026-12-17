@@ -28,7 +28,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]9. Get a merchant: the `GetMerchant` IN port, the `FindMerchant` OUT port with its placeholder, and `GetMerchantService`. Finish the layer.
 
 ## Repository
-[]10. Add `V3__create_user_and_merchant.sql` and `repository/user`: insert only (never overwrite), duplicate id and duplicate email (other capitals, two threads), each CHECK, find, and no email in the logs on a duplicate. Remove the user placeholders.
+[x]10. Add `V3__create_user_and_merchant.sql` and `repository/user`: insert only (never overwrite), duplicate id and duplicate email (other capitals, two threads), each CHECK, find, and no email in the logs on a duplicate. Remove the user placeholders.
 []11. Add `repository/merchant`: save (two with the same name) and find. Remove the merchant placeholders. Finish the layer.
 
 ## Controller

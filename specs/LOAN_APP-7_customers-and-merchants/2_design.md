@@ -188,8 +188,8 @@ the same way, with no default:
 
 ## Logging
 * `User {} registered` and `Merchant {} registered by user {}`. Never names, age or email.
-* Refusals by the advice, as usual. A test checks that a duplicate email does not reach the logs through the database
-  driver's or Hibernate's own error lines; if it does, they are silenced.
+* Refusals by the advice, as usual. Hibernate's own error lines (`org.hibernate.orm.jdbc.error`) carry the duplicate
+  email, so they are switched off; a test checks that the email does not reach the logs.
 
 ## Documentation
 OpenAPI annotations on the four controllers and their DTOs, with every answer of the tables above.

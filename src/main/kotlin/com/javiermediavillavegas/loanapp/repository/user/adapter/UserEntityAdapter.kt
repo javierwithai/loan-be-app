@@ -1,0 +1,34 @@
+package com.javiermediavillavegas.loanapp.repository.user.adapter
+
+import com.javiermediavillavegas.loanapp.domain.model.User
+import com.javiermediavillavegas.loanapp.repository.user.entity.UserEntity
+import java.time.temporal.ChronoUnit
+import org.springframework.stereotype.Component
+
+/** Turns [UserEntity] into the domain model and back. */
+@Component
+class UserEntityAdapter {
+
+    fun toModel(entity: UserEntity): User =
+        User(
+            id = entity.id,
+            firstName = entity.firstName,
+            lastName = entity.lastName,
+            age = entity.age,
+            email = entity.email,
+            creditLimit = entity.creditLimit,
+            createdAt = entity.createdAt,
+        )
+
+    /** The date is cut to whole seconds (not rounded up), as the column keeps them. */
+    fun toEntity(user: User): UserEntity =
+        UserEntity().apply {
+            userId = user.id
+            firstName = user.firstName
+            lastName = user.lastName
+            age = user.age
+            email = user.email
+            creditLimit = user.creditLimit
+            createdAt = user.createdAt.truncatedTo(ChronoUnit.SECONDS)
+        }
+}

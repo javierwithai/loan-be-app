@@ -16,11 +16,11 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 * Commits are `[LOAN_APP-8] ...` with `Change-Type: behavioral`, except task 1 (`structural`) and the docs-only ones.
 
 ## Validators (structural)
-[]1. Let `MerchantValidator` (and the other validators) give their problems as a list, so that a service can join the problems of two validators: `validate` keeps throwing as it does now, built on the new method. No behavior changes. The list of changes to the existing tests is approved first; it has no failing run.
+[x]1. Let `MerchantValidator` give its problems as a list (`violations`), so that a service can join the problems of two validators: `validate` keeps throwing as it does now, built on the new method. The other validators are not touched: no ticket needs them yet. No behavior changes, and no existing test changes: the tests of `violations` are new.
 
 ## Domain
 []2. Add `OperationAlreadyPerformedException`, its `ProblemCode` value (409) and line of `refusalForLog`; the advice answers it with a placeholder until task 9.
-[]3. Add the subject `IDEMPOTENCY_KEY` with its sentences, the model `IdempotencyKey` and `IdempotencyKeyValidator` (blank, 64 and 65 characters, all problems at once). The length is counted in characters, as the database counts it, so a key with emojis of 64 characters is accepted.
+[]3. Add the sentences of the field `Idempotency-Key` (the same for every subject), the model `IdempotencyKey` and `IdempotencyKeyValidator` (blank, 64 and 65 characters, all problems at once). The length is counted in characters, as the database counts it, so a key with emojis of 64 characters is accepted.
 []4. Add `IdempotencyProperties`, its configuration class and `app.idempotency.key-lifetime` (24 hours).
 []5. Check a key: the `CheckOperationNotPerformed` IN port, the `FindIdempotencyKey` OUT port with its placeholder, and `CheckOperationNotPerformedService` (found, not found, the expiry limit from the `Clock`).
 []6. Mark a key: the `MarkOperationPerformed` IN port, the `SaveIdempotencyKey` OUT port with its placeholder, and `MarkOperationPerformedService` (it needs a transaction already running). Finish the layer.

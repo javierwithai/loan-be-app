@@ -34,12 +34,16 @@ transactions are not needed: we undo everything, not a part.
 
 | Property | Rule | ViolationRule | Sentence |
 |----------|------|---------------|----------|
-| `value` | not blank | `BLANK` | Send a request key. |
-| `value` | at most 64 | `TOO_LONG` | The request key can have at most 64 characters. |
+| `idempotencyKey` | not blank | `BLANK` | Send a request key. |
+| `idempotencyKey` | at most 64 | `TOO_LONG` | The request key can have at most 64 characters. |
 
-A new subject, `IDEMPOTENCY_KEY`, gives these their labels in `ViolationMessages` ("request key").
-A missing key is the controller's: the header is required, so Spring detects it and the advice answers `REQUIRED` with
-the same sentence as `BLANK`.
+The key is about the request itself, like `Requesting-User-Id`, so it has no subject of its own: its problems travel in the
+exception of the operation (`MERCHANT` for merchants), and the sentences do not depend on the subject.
+* The domain property is `idempotencyKey`, and the advice names the field as the client sent it: `Idempotency-Key`.
+* `ViolationMessages` words the field `Idempotency-Key` by itself, for every subject, like the fields that start with
+  `Requesting-`: `REQUIRED` and `BLANK` are "Send a request key.", and `TOO_LONG` is "The request key can have at most 64
+  characters."
+* A missing key is the controller's: the header is required, so Spring detects it and the advice answers `REQUIRED`.
 
 ## API
 All under `/v1`. Only what changes.

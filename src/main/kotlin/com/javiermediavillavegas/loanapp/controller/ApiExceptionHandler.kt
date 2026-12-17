@@ -9,6 +9,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
+import com.javiermediavillavegas.loanapp.domain.exception.OperationAlreadyPerformedException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
@@ -118,6 +119,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is UserNotFoundException -> problem(ProblemCode.USER_NOT_FOUND, "We could not find that user.")
 
             is MerchantNotFoundException -> problem(ProblemCode.MERCHANT_NOT_FOUND, "We could not find that merchant.")
+
+            // TODO(2026-12-17, Javier) LOAN_APP-8: answered in Merchants (task 9).
+            is OperationAlreadyPerformedException ->
+                throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
         }
     }
 
@@ -257,6 +262,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 is UserAlreadyRegisteredException -> "${ProblemCode.USER_ALREADY_REGISTERED}, id ${exception.userId}"
                 is EmailAlreadyRegisteredException -> ProblemCode.EMAIL_ALREADY_REGISTERED.name
                 is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
+                is OperationAlreadyPerformedException -> ProblemCode.OPERATION_ALREADY_PERFORMED.name
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {

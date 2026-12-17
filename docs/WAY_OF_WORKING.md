@@ -97,7 +97,7 @@ TICKETS
     * The developer does not write the examples: the agent generates all the ones needed from the spec, once the rest
       of the spec is agreed. They are inputs and the outputs expected for them, with nothing technical either.
     * In the examples, what is enumerated is a bullet list. If the elements have separate parts, it is a table instead
-      (e.g. the plans that exist: a row for each, with its name, code, how often, interest and purchases accepted).
+      (e.g. the statuses a task can have: a row for each, with its name, its meaning and who can set it).
   * 2_design.md: how the spec's inputs, outputs and state are reached and built. Agreed before any code is written. It
     has at least two clear sections, MODELS and API:
     * MODELS: the models, or the additions to the existing ones, that the feature needs, drafted.
@@ -134,10 +134,6 @@ TICKETS
   * FINISHED: set in the same commit that marks the last task [x], once the DEFINITION OF DONE is met.
 * State changes are committed on the ticket's branch, so main only shows them after the merge.
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
-* The tickets of this project are about the backend. The webapp is a separate project, with its own repository,
-  tickets and docs.
-  * A ticket is finished with the backend's end-to-end tests.
-  * If a backend change has to be taken to the webapp, that is a ticket in the webapp project.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
 * Usually, new features need to add files and code in different layers of the app. We will go layer by layer always.

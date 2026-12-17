@@ -7,8 +7,14 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * We handle **users**: people with an account on the platform. The account, its password and its sign-in are in a
   separate **login application**, which assigns each user's id. This service never gets a password.
 * A **customer** is, for the time being, a user who is not an operator. There is no model of its own.
-* An **operator** is a user of our own team: the ids in `app.authorization.operator-ids`. The login application must not
-  give an ordinary user one of those ids.
+* An **operator** is a user of our own team. The login application must not give an ordinary user the id of an operator.
+* The ids of the operators are in the property `app.authorization.operator-ids` (the `local` profile lists operator 1;
+  in production the environment provides it, and without it nobody is an operator). An operator is not a different kind
+  of caller: the same `Requesting-User-Id` header says who they are. The services of the operations that are for
+  operators check it first, with `OperatorAuthorization` (`domain/authorization`): for a user who is not an operator, or
+  for no user, they answer 403.
+* The operations that manage the service's own data (the payment plans, the merchants) are for operators only. Reading
+  the active payment plans and asking for a quote are open to anyone.
 * A user's own data is for that user alone. Being an operator gives no access to other users' data (`specs/TODO.md`).
 
 ## Registering a user
@@ -22,3 +28,17 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 ## Merchants
 * A merchant is a business that sells to customers. It is **not a user**: it never signs in or borrows.
 * Merchants cannot register themselves: an operator registers them, and only operators can read them.
+
+## The webapp
+* The webapp is a separate project, with its own repository, tickets and docs. It talks to this service only through its
+  HTTP API, documented by the OpenAPI spec that this service serves at `/v3/api-docs`.
+* The tickets of this project are about the backend, and a ticket is finished with the backend's end-to-end tests.
+* If a backend change has to be taken to the webapp, that is a ticket in the webapp project.
+
+## Rule codes of a validation error
+The `code` of each entry of `errors` says which rule failed. The enum `FieldViolation.Code` is the exact list; a new rule
+adds its value there, and here.
+* Of a request that cannot be read: `REQUIRED` (a value is missing), `INVALID` (wrong type, or not a value that exists),
+  `NOT_A_NUMBER`, `NOT_ALLOWED` (only some values are), `MALFORMED` (the body is not readable).
+* Of the domain: `INVALID_FORMAT`, `TOO_LONG`, `BLANK`, `OUT_OF_RANGE`, `NOT_GREATER_THAN`, `NOT_GREATER_THAN_FIELD`,
+  `NOT_IN_THE_PAST`, `HAS_EMOJI`, `AT_LEAST` and `AT_MOST`.

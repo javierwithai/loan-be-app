@@ -44,7 +44,7 @@ CONTROLLERS
 * Enum values are sent by their name. A number is rejected.
 * A single @RestControllerAdvice in the controller package maps exceptions (validation failures and domain exceptions)
   to HTTP responses.
-* One controller per endpoint (e.g. CreatePaymentPlanController), each with only the use case, validator and adapter it
+* One controller per endpoint (e.g. CreateTaskController), each with only the use case, validator and adapter it
   needs. They share the path of their resource and the documentation tag through constants. A controller with all the
   endpoints of a resource grew to eight dependencies, and every new endpoint changed the tests of the others.
 
@@ -64,7 +64,7 @@ DOMAIN
   * It checks every value and reports all the problems at once: it throws a single domain exception listing them in
     domain terms (which property, what is wrong).
   * It only needs the values it receives: no dependencies, no repositories.
-  * The values of a model travel in one object (e.g. PaymentPlanValues), not as a long list of parameters: several
+  * The values of a model travel in one object (e.g. TaskValues), not as a long list of parameters: several
     numbers of the same type are easy to swap.
   * A service always calls the model's validator before creating the model (e.g. UserValidator.validate(name,
     surname), then new User(...)). That is what makes the rules hold wherever the domain is called from: every service
@@ -91,7 +91,7 @@ DOMAIN
   * Services can use other services via their interfaces. In this particular scenario, it is not necessary to create an 
     OUT port to use that service from another service. We just use the IN port interface.
   * Services using other services must not create cycles.
-  * One service per use case, that is, one class per IN port (e.g. CreatePaymentPlanService), each with only the
+  * One service per use case, that is, one class per IN port (e.g. CreateTaskService), each with only the
     dependencies it needs. A service for all the use cases of a model grew to eight dependencies.
 
 CONFIGURATION
@@ -106,7 +106,7 @@ REPOSITORY
 * JPA entities live in the entity package of their repository. They never leave the repository.
 * When the database refuses a row for a reason the domain knows (e.g. a duplicate code), the repository throws the
   domain exception for it, so two requests doing the same thing at once end with one success and one clean error.
-* A change of state that two requests could make at once (e.g. retiring a plan) is a single conditional statement in
+* A change of state that two requests could make at once (e.g. completing a task) is a single conditional statement in
   the database (update ... where status = 'ACTIVE') whose result says whether it changed anything.
 * Repositories that call HTTP services use Spring's RestClient, built in the configuration package from Spring's
   auto-configured builder and passed to the repository through its constructor.
@@ -198,23 +198,18 @@ AUTHORIZATION
   * If the header is missing or not a valid id, the request is rejected with 400 VALIDATION_FAILED: presence and type
     are checked by Spring and converted by the advice; any other rule about its value belongs to the domain.
   * The controller passes the id to the service inside the IN port's input object.
+  * Reading public data needs no identity at all.
 * Target user
   * The {userId} in the path is the user being acted on.
-* Operators
-  * Operations that manage the service's own data (e.g. the payment plans) are for operators: users of our own team.
-    They are not a different kind of caller: the same Requesting-User-Id header says who they are.
-  * The ids of the operators are in the property app.authorization.operator-ids (the local profile lists operator 1;
-    in production the environment provides it, and without it nobody is an operator).
-  * The domain does not read properties, so a configuration class builds the OperatorAuthorization component of
-    domain/authorization from them. The services call its requireOperator before anything else; for a user who is not
-    an operator (or for no user) it throws a domain exception, which the advice maps to 403 FORBIDDEN.
-  * Reading public data (e.g. the active payment plans) needs no identity at all.
 * Where the check lives
   * Authorization is checked in the services, as plain code (no Spring Security).
-  * When it fails, the service throws a domain exception, which the @RestControllerAdvice maps to 403.
+  * A service checks the permission before anything else. When it fails, it throws a domain exception, which the
+    @RestControllerAdvice maps to 403.
 * Permission data
   * Authorization rules, simple ones included (e.g. requesting user == target user), live in components in
     domain/authorization, which are injected into the services. This keeps them in one place, shared among services.
+  * The domain does not read properties: a component that needs them (e.g. the ids of who has a permission) is created
+    by a configuration class from the typed properties.
   * Only when the permissions have to be changed dynamically (e.g. by external users), the rules are defined in the
     ticket's 1_spec.md and the permission data is obtained through OUT ports.
 
@@ -231,13 +226,12 @@ ERRORS
   * Each entry has
     * "field": the name as the client sent it (a JSON property or path such as items[0].quantity, a query parameter, a
       path variable, or a header such as Requesting-User-Id), or <body> for the request body as a whole.
-    * "code": the rule that failed, from the FieldViolation.Code enum: REQUIRED, INVALID, NOT_A_NUMBER, NOT_ALLOWED,
-      MALFORMED, and the rules of the domain INVALID_FORMAT, TOO_LONG, BLANK, OUT_OF_RANGE, NOT_GREATER_THAN,
-      NOT_GREATER_THAN_FIELD and NOT_IN_THE_PAST. A code names the kind of rule, so it is reused (OUT_OF_RANGE for any range).
-    * "params": the rule's limits in API units (basis points, cents), e.g. {"min": 0, "max": 3600}. It is left out when
-      the rule has none. A client can word the error itself, or translate it, from "code" and "params".
-    * "message": a sentence a user can read as it is, in English, e.g. "The interest rate must be between 0% and 36%."
-      It calls fields what a person calls them and shows limits in a person's units (percentages, dollars).
+    * "code": the rule that failed, from the FieldViolation.Code enum, which is the list of them. A code names the kind of
+      rule, so it is reused (OUT_OF_RANGE for any range).
+    * "params": the rule's limits in API units, e.g. {"min": 1, "max": 100}. It is left out when the rule has none. A
+      client can word the error itself, or translate it, from "code" and "params".
+    * "message": a sentence a user can read as it is, in English, e.g. "The title must have at most 100 characters."
+      It calls fields what a person calls them and shows limits in a person's units.
   * Two sources produce them, in the same format:
     * The controller, for a request that cannot be read: its validators (a missing field, header or parameter) throw a
       ValidationException (controller/validator) with that list, and Spring detects wrong types and unreadable
@@ -247,7 +241,7 @@ ERRORS
       client sent. A problem of the domain is a ViolationRule and its params, never a sentence: the words are
       presentation, so they are written in the controller (ViolationMessages), where the labels of the fields and the
       units of the screens live.
-  * Every problem says what it is about (its subject: a payment plan, a merchant...), and the words for a field are
+  * Every problem says what it is about (its subject: a task, a project...), and the words for a field are
     chosen by subject and field, so two resources can both have a "name". All resources are treated the same: no subject
     is the default.
   * A new rule adds its ViolationRule (and the FieldViolation.Code with the same name), says in its documentation which
@@ -257,7 +251,7 @@ ERRORS
 * Notices (successful answers)
   * A successful answer can tell the user something about the result that they could not guess, in a "notices" list
     that is always there and empty when there is nothing to say.
-  * Each entry has the shape of an entry of "errors": "code" (what it is about, e.g. FIRST_INSTALLMENT_POSTPONED),
+  * Each entry has the shape of an entry of "errors": "code" (what it is about),
     "params" (the values the sentence is made of) and "message" (a sentence to show as it is). The domain only carries
     the facts; the sentence is written in the controller, like the messages of "errors".
 * Who knows what
@@ -311,14 +305,14 @@ LOGGING
     without it, "invalid" otherwise. The same goes for any other line written from a request: what the caller sends is
     never written as it comes.
     ```
-    GET /loan-app/v1/payment-plans answered 200 in 12 ms, user 1
+    GET /app/v1/tasks answered 200 in 12 ms, user 1
     ```
 * Business decisions: changes that are made
   * The service of the use case logs it at INFO, after the change is made. A change that is refused or fails does not
     get this line: it gets the one of the refusal or of the failure (below).
-  * The line says what, which one (id and code), what happened and who:
+  * The line says what, which one (id and name), what happened and who:
     ```
-    LOG.info("Payment plan {} ({}) created by user {}", plan.id, plan.code, input.requestingUserId)
+    LOG.info("Task {} ({}) created by user {}", task.id, task.title, input.requestingUserId)
     ```
   * Reading and listing decide nothing: their services do not log.
 * Business decisions: refusals
@@ -326,7 +320,7 @@ LOGGING
   * The @RestControllerAdvice logs it, once, at WARN, when it answers it: what was asked (method and path), the
     ProblemCode, ids or field names (never the values sent) and the requesting user.
     ```
-    Refused PATCH /loan-app/v1/payment-plans/99: PLAN_NOT_FOUND, plan 99, user 1
+    Refused PATCH /app/v1/tasks/99: TASK_NOT_FOUND, task 99, user 1
     ```
   * A new domain exception adds its branch to refusalForLog in the advice. Without it the code does not compile.
   * A request that cannot be read (a missing field or header, a wrong type) is refused too: the advice logs it at WARN,

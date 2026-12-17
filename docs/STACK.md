@@ -1,8 +1,5 @@
 This is going to be a Backend service.
 
-The webapp is a separate project, with its own repository, tickets and docs. It talks to this service only through its
-HTTP API, documented by the OpenAPI spec that this service serves at /v3/api-docs.
-
 * Language: Kotlin (the latest stable version that Spring Boot supports), on Java 25 (LTS).
   * The Kotlin compiler plugins `spring` (opens the classes Spring proxies) and `jpa` (no-arg constructor for entities)
     are on. Any compiler warning fails the build.

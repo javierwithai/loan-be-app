@@ -36,7 +36,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]13. `POST /v1/users`: request (`id` in the body), validator (all missing fields at once, decimal age), adapter, response, `Location`, the answers for "already registered" and "email taken", OpenAPI annotations. No header needed.
 [x]14. `GET /v1/users/{userId}`, with the answer for "user not found" and its OpenAPI annotations.
 [x]15. `POST /v1/merchants`, with its OpenAPI annotations.
-[]16. `GET /v1/merchants/{merchantId}`, with the answer for "merchant not found" (the last of the placeholder) and its OpenAPI annotations. Finish the layer.
+[x]16. `GET /v1/merchants/{merchantId}`, with the answer for "merchant not found" (the last of the placeholder) and its OpenAPI annotations. Finish the layer.
 
 ## End to end and docs
 []17. End-to-end tests (package `e2e`), one per use case with its main error, the emails that differ only in capitals and two simultaneous registrations. Written and approved, then run with `./mvnw verify`.

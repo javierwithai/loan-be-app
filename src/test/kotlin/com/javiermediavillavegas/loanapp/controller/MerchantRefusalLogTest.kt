@@ -4,7 +4,6 @@ import com.javiermediavillavegas.loanapp.LogCapture
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
@@ -24,9 +23,8 @@ class MerchantRefusalLogTest {
         log.close()
     }
 
-    // TODO(2026-12-16, Javier) LOAN_APP-7: the handler answers these in Controller (task 12); then nothing is caught.
     private fun lineFor(exception: DomainException): List<String> {
-        runCatching { handler.domainException(exception, request) }
+        handler.domainException(exception, request)
         return log.lines()
     }
 
@@ -35,11 +33,5 @@ class MerchantRefusalLogTest {
     @Test
     fun saysWhichMerchantWasNotFound() {
         assertThat(lineFor(MerchantNotFoundException(99))).containsExactly(refused("MERCHANT_NOT_FOUND, merchant 99"))
-    }
-
-    @Test
-    fun isNotAnsweredUntilTheControllerIsBuilt() {
-        assertThatThrownBy { handler.domainException(MerchantNotFoundException(99), request) }
-            .isInstanceOf(UnsupportedOperationException::class.java)
     }
 }

@@ -117,9 +117,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is UserNotFoundException -> problem(ProblemCode.USER_NOT_FOUND, "We could not find that user.")
 
-            // TODO(2026-12-16, Javier) LOAN_APP-7: answered with its endpoint (task 16).
-            is MerchantNotFoundException,
-            -> throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
+            is MerchantNotFoundException -> problem(ProblemCode.MERCHANT_NOT_FOUND, "We could not find that merchant.")
         }
     }
 

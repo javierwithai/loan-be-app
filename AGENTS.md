@@ -20,6 +20,7 @@ what to read and when. Do not duplicate their content here.
   `1_spec.md`, `2_design.md` and `3_tasks.md`. If it is missing or has no number, stop
   and ask for it. Follow `3_tasks.md` one task at a time, keeping each task's state
   mark up to date ([], [IN PROGRESS], [x]).
+- Read `specs/IMPORTANT_NOTES.md`: the decisions about the business that every ticket has to know.
 - Read the docs relevant to the task:
   - `docs/STACK.md`: technologies and tools.
   - `docs/ARCHITECTURE.md`: package structure, layering, dependency rules,

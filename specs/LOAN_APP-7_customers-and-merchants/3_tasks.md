@@ -40,5 +40,5 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 
 ## End to end and docs
 [x]17. End-to-end tests (package `e2e`), one per use case with its main error, the emails that differ only in capitals and two simultaneous registrations. Written and approved, then run with `./mvnw verify`.
-[]18. Update the docs: README (the new endpoints, who can call them, that only the login application may reach `POST /v1/users`, the credit limit property), `docs/ARCHITECTURE.md` (AUTHORIZATION: the open registration and users as customers) and the roadmap (feature 2).
+[x]18. Update the docs: README (the new endpoints, who can call them, that only the login application may reach `POST /v1/users`, the credit limit property), the roadmap (feature 2), and a new `specs/IMPORTANT_NOTES.md` with the business decisions (users, customers, operators, registration, merchants), read first according to `AGENTS.md`. `docs/ARCHITECTURE.md` is not touched: it holds technical rules only.
 []19. Last task: no `TODO` naming `LOAN_APP-7` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

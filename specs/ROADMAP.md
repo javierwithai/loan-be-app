@@ -27,7 +27,7 @@ only uses this service's HTTP API.
 | # | Feature | Needs |
 |---|---------|-------|
 | 1 | Payment plans | |
-| 2 | Customers and merchants | |
+| 2 | Users and merchants | |
 | 3 | Loan quote and schedule | 1 |
 | 4 | Credit decision | 2, 3 |
 | 5 | Idempotency | |
@@ -53,7 +53,7 @@ usable from the webapp; the rest makes it robust.
 |------|---------|----------|
 | 1 | 1 Payment plans | The first data and API of the service; it also builds the operator check. |
 | 2 | 3 Loan quote and schedule | The core calculation, with no database: the best place to get the money rules right. |
-| 3 | 2 Customers and merchants | The two parties every later feature refers to. |
+| 3 | 2 Users and merchants | The two parties every later feature refers to. |
 | 4 | 5 Idempotency | A foundation the next features use. |
 | 5 | 8 Ledger | Loans and payments write to it, so it exists before them. |
 | 6 | 6 Checkout sessions | How a purchase starts. |
@@ -104,22 +104,27 @@ will have a screen for it), so a new plan needs no release.
 
 ---
 
-## 2. Customers and merchants
-The two kinds of parties. Kept small: only what the other features need.
+## 2. Users and merchants
+The two kinds of parties. Kept small: only what the other features need. Built in `specs/LOAN_APP-7_customers-and-merchants`.
 
 **Requirements**
-1. A customer has: `id`, `name`, `email` (unique), `creditLimit` (cents) and `createdAt`.
-2. `POST /v1/customers` creates a customer with a default credit limit from the properties (proposed: $1,500.00).
-   Returns 201 with `Location`.
-3. `GET /v1/customers/{customerId}` returns it. Only that customer can read it.
-4. A merchant has: `id`, `name`, `createdAt`. `POST /v1/merchants` creates one (an operator does it, see 16) and
-   `GET /v1/merchants/{merchantId}` reads it.
+1. We handle users. A user has: `id` (assigned by the login application, which keeps the password), `firstName`,
+   `lastName`, `age` (18 to 120), `email` (unique, whatever its capitals), `creditLimit` (cents) and `createdAt`. For the
+   time being, a customer is a user who is not an operator (`specs/IMPORTANT_NOTES.md`).
+2. `POST /v1/users` registers a user, with the id in the body and no user header: it is open, and must be reachable only
+   by the login application. The credit limit is a default from the properties ($1,500.00). Returns 201 with `Location`.
+3. `GET /v1/users/{userId}` returns it. Only that user can read it, an operator included (an operator seeing other users'
+   data is in `specs/TODO.md`).
+4. A merchant has: `id`, `name`, `createdAt`. Merchants are not users and cannot register themselves.
+   `POST /v1/merchants` creates one (an operator does it, see 16) and `GET /v1/merchants/{merchantId}` reads it (an
+   operator too).
 5. Merchant calls (6, 11) come with the `Requesting-Merchant-Id` header, which the gateway sets.
-6. Validation (in the domain): name not blank and at most 100 characters; email with a valid shape and at most 254
-   characters.
+6. Validation (in the domain): names not blank and at most 100 characters, with no emojis; email with a valid shape, at
+   most 254 characters and no emojis.
 
-**Out of scope:** passwords, profiles, addresses, identity checks, deleting or updating customers.
-**Errors:** `VALIDATION_FAILED`, `EMAIL_ALREADY_REGISTERED` (409), `CUSTOMER_NOT_FOUND` (404), `FORBIDDEN` (403).
+**Out of scope:** passwords, profiles, addresses, identity checks, deleting or updating users.
+**Errors:** `VALIDATION_FAILED`, `USER_ALREADY_REGISTERED` (409), `EMAIL_ALREADY_REGISTERED` (409), `USER_NOT_FOUND`
+(404), `MERCHANT_NOT_FOUND` (404), `FORBIDDEN` (403).
 
 ---
 

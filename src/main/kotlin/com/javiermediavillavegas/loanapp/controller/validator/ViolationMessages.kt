@@ -80,6 +80,7 @@ internal object ViolationMessages {
         val field = violation.field
         return when {
             field.startsWith("Requesting-") -> UNKNOWN_USER
+            field == IDEMPOTENCY_KEY_FIELD -> requestKeySentence(violation)
             field == BODY -> READ_ERROR
             else -> {
                 val wording = wordingOf(violation.subject)
@@ -88,6 +89,14 @@ internal object ViolationMessages {
             }
         }
     }
+
+    /** The key is about the request itself, so its sentences do not depend on what the operation is about. */
+    private fun requestKeySentence(violation: FieldViolation) =
+        if (violation.code == FieldViolation.Code.TOO_LONG) {
+            "The request key can have at most ${violation.params["max"]} characters."
+        } else {
+            "Send a request key."
+        }
 
     private fun about(
         wording: Wording,
@@ -142,6 +151,9 @@ internal object ViolationMessages {
             else -> number.toPlainString()
         }
     }
+
+    /** The header that carries the request key, which is how the client names it in a problem. */
+    const val IDEMPOTENCY_KEY_FIELD = "Idempotency-Key"
 
     /** How the request body as a whole is named in a violation (no field can be called that). */
     const val BODY = "<body>"

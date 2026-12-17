@@ -19,6 +19,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.UserNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
+import com.javiermediavillavegas.loanapp.domain.validators.IdempotencyKeyValidator
 import jakarta.servlet.http.HttpServletRequest
 import java.math.BigDecimal
 import java.text.NumberFormat
@@ -75,7 +76,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 validationProblem(
                     exception.violations.map {
                         val code = FieldViolation.Code.valueOf(it.rule.name)
-                        FieldViolation(exception.subject, it.property, code, it.params)
+                        FieldViolation(exception.subject, fieldNamed(it.property), code, it.params)
                     }
                 )
 
@@ -231,6 +232,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 requestingUserForLog(request),
             )
         }
+
+        /** The name of a value of the domain as the client sent it: the request key travels in a header. */
+        private fun fieldNamed(property: String) =
+            if (property == IdempotencyKeyValidator.PROPERTY) ViolationMessages.IDEMPOTENCY_KEY_FIELD else property
 
         /** The names of the fields of a request that cannot be read: never what the caller sent in them. */
         fun unreadableForLog(violations: List<FieldViolation>): String =

@@ -26,7 +26,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]6. Mark a key: the `MarkOperationPerformed` IN port, the `SaveIdempotencyKey` OUT port with its placeholder, and `MarkOperationPerformedService` (it needs a transaction already running). Finish the layer.
 
 ## Repository
-[]7. Add `V4__create_idempotency_key.sql` and `repository/idempotencykey`: find (not found, found), save (a new key, a duplicate, two threads with the same key, case matters). Remove the placeholders. Finish the layer.
+[x]7. Add `V4__create_idempotency_key.sql` and `repository/idempotencykey`: find (not found, found), save (a new key, a duplicate, two threads with the same key, capitals, accents and a trailing space count, 64 characters and 64 emojis fit, 65 are refused by the table). Remove the placeholders. Finish the layer.
 
 ## Merchants
 []8. `RegisterMerchantService` with a key: the key in `RegisterMerchant.Input`, the order of the checks (permission, all problems together, key used, save, mark, log) and the undo of the merchant when the mark fails. Changes the existing tests of the service, with permission.

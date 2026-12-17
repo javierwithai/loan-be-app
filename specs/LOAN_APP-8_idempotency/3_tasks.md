@@ -22,7 +22,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]2. Add `OperationAlreadyPerformedException`, its `ProblemCode` value (409) and line of `refusalForLog`; the advice answers it with a placeholder until task 9.
 [x]3. Add `IdempotencyKeyValidator` (blank, 64 and 65 characters; the length is counted in characters, as the database counts it, so 64 emojis are accepted), the sentences of the field `Idempotency-Key` (the same for every subject) and the advice naming the property `idempotencyKey` as that header. 
 [x]4. Removed: the keys no longer expire, so there is no lifetime to configure. The number stays, so the others do not change.
-[]5. Check a key: the `CheckOperationNotPerformed` IN port, the `FindIdempotencyKey` OUT port with its placeholder, and `CheckOperationNotPerformedService` (found, not found).
+[x]5. Check a key: the `CheckOperationNotPerformed` IN port, the `FindIdempotencyKey` OUT port with its placeholder, and `CheckOperationNotPerformedService` (found, not found).
 []6. Mark a key: the `MarkOperationPerformed` IN port, the `SaveIdempotencyKey` OUT port with its placeholder, and `MarkOperationPerformedService` (it needs a transaction already running). Finish the layer.
 
 ## Repository

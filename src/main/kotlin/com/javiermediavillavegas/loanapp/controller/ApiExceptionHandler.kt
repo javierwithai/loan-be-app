@@ -112,10 +112,14 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is AmountTooSmallForPlanException ->
                 problem(ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN, "The purchase is too small to split with this plan.")
 
-            // TODO(2026-12-16, Javier) LOAN_APP-7: answered in Controller (task 12).
+            is UserAlreadyRegisteredException ->
+                problem(ProblemCode.USER_ALREADY_REGISTERED, "You are already registered.")
+
+            is EmailAlreadyRegisteredException ->
+                problem(ProblemCode.EMAIL_ALREADY_REGISTERED, "That email address is already registered.")
+
+            // TODO(2026-12-16, Javier) LOAN_APP-7: answered with its endpoints (tasks 14 and 16).
             is UserNotFoundException,
-            is UserAlreadyRegisteredException,
-            is EmailAlreadyRegisteredException,
             is MerchantNotFoundException,
             -> throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
         }
@@ -334,6 +338,7 @@ private fun subjectOf(request: WebRequest): Subject {
     return when {
         path.startsWith(PAYMENT_PLANS_PATH) -> Subject.PAYMENT_PLAN
         path.startsWith(QUOTES_PATH) -> Subject.QUOTE
+        path.startsWith(USERS_PATH) -> Subject.USER
         else -> Subject.REQUEST
     }
 }

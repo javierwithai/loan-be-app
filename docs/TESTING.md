@@ -20,6 +20,14 @@ How tests are written: what test code looks like and how tests are designed. Abo
 * Assertions say what they mean: AssertJ's specific assertions (hasSize, contains, isEmpty...) instead of
   assertTrue(...), so a failure shows the actual value.
 
+* Test data is never hidden in default values: a test says what it uses, so reading it needs no look-up.
+  * Who is calling (a user, an operator) is always given, never defaulted. A user that means something has a constant
+    (e.g. OPERATOR_USER_ID).
+  * Data is written once as named objects (e.g. ANA, BEA, BOOK_STORE) in a file of its own, and a test says with `copy`
+    only what differs from them (e.g. EVA.copy(email = "ANA@Example.com")), so the one thing the test is about is the one
+    thing written in it.
+  * Test helpers (builders, clients) have no default values for data or for who is calling.
+
 # TEST DESIGN
 * Non-database tests have to be independent of one another so that the way they are run does not interfere with the
   results. We want to be able to run them in parallel.

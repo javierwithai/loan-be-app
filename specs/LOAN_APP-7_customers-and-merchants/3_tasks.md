@@ -34,7 +34,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 ## Controller
 [x]12. Merged into tasks 13, 14 and 16: each error is answered with the endpoint that produces it, and tested through it with the service mocked to throw.
 [x]13. `POST /v1/users`: request (`id` in the body), validator (all missing fields at once, decimal age), adapter, response, `Location`, the answers for "already registered" and "email taken", OpenAPI annotations. No header needed.
-[]14. `GET /v1/users/{userId}`, with the answer for "user not found" and its OpenAPI annotations.
+[x]14. `GET /v1/users/{userId}`, with the answer for "user not found" and its OpenAPI annotations.
 []15. `POST /v1/merchants`, with its OpenAPI annotations.
 []16. `GET /v1/merchants/{merchantId}`, with the answer for "merchant not found" (the last of the placeholder) and its OpenAPI annotations. Finish the layer.
 

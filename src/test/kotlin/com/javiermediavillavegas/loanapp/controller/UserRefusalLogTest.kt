@@ -6,7 +6,6 @@ import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegistered
 import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.UserNotFoundException
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
@@ -25,9 +24,8 @@ class UserRefusalLogTest {
         log.close()
     }
 
-    // TODO(2026-12-16, Javier) LOAN_APP-7: the handler answers these in Controller (task 12); then nothing is caught.
     private fun lineFor(exception: DomainException): List<String> {
-        runCatching { handler.domainException(exception, request) }
+        handler.domainException(exception, request)
         return log.lines()
     }
 
@@ -46,11 +44,5 @@ class UserRefusalLogTest {
     @Test
     fun saysThatTheEmailIsTakenWithoutWritingIt() {
         assertThat(lineFor(EmailAlreadyRegisteredException())).containsExactly(refused("EMAIL_ALREADY_REGISTERED"))
-    }
-
-    @Test
-    fun isNotAnsweredUntilTheControllerIsBuilt() {
-        assertThatThrownBy { handler.domainException(UserNotFoundException(99), request) }
-            .isInstanceOf(UnsupportedOperationException::class.java)
     }
 }

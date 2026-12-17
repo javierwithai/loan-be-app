@@ -81,7 +81,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is ForbiddenException ->
                 problem(ProblemCode.FORBIDDEN, "You do not have permission to do this.")
 
-            is PaymentPlanNotFoundException ->
+            is PaymentPlanNotFoundException, is PaymentPlanCodeNotFoundException ->
                 problem(ProblemCode.PLAN_NOT_FOUND, "We could not find that payment plan.")
 
             is PaymentPlanCodeAlreadyExistsException ->
@@ -92,9 +92,6 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is PaymentPlanAlreadyRetiredException ->
                 problem(ProblemCode.PLAN_ALREADY_RETIRED, "This plan is already retired.")
-
-            is PaymentPlanCodeNotFoundException ->
-                problem(ProblemCode.PLAN_NOT_FOUND, "We could not find that payment plan.")
 
             is PaymentPlanRetiredException ->
                 problem(ProblemCode.PLAN_RETIRED, "This plan is not offered any more.")
@@ -118,8 +115,9 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is EmailAlreadyRegisteredException ->
                 problem(ProblemCode.EMAIL_ALREADY_REGISTERED, "That email address is already registered.")
 
-            // TODO(2026-12-16, Javier) LOAN_APP-7: answered with its endpoints (tasks 14 and 16).
-            is UserNotFoundException,
+            is UserNotFoundException -> problem(ProblemCode.USER_NOT_FOUND, "We could not find that user.")
+
+            // TODO(2026-12-16, Javier) LOAN_APP-7: answered with its endpoint (task 16).
             is MerchantNotFoundException,
             -> throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
         }

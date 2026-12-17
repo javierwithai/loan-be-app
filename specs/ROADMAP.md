@@ -197,8 +197,8 @@ Retrying a request that changes something never does it twice. Built in `specs/L
 **Requirements**
 1. Operations marked in this roadmap accept an `Idempotency-Key` header (a string of up to 64 characters). Without it,
    they are rejected with `VALIDATION_FAILED`.
-2. The service remembers the key of every operation that was done, with who sent it. It does not remember the answer.
-   Keys belong to the caller.
+2. The service remembers the key of every operation that was done. It does not remember the answer or who sent it, so
+   a key is used once, whoever sends it.
 3. The same key again changes nothing and is told the operation was already performed (409 `OPERATION_ALREADY_PERFORMED`).
    The request is not compared with the first one.
 4. Two requests with the same key at the same time: both are processed, and the one that finds the key already stored is

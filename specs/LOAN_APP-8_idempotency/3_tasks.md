@@ -1,0 +1,38 @@
+# LOAN_APP-8: Tasks
+
+How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
+* **Tests first.** Write the skeleton of the component and all the task's tests, run them to show they compile and fail,
+  and wait for their approval before implementing. Approved tests are staged.
+* **Then the implementation**, until all the tests pass and coverage is 100%. The changes are committed only when you say
+  so.
+* **Layers are finished** at the end of tasks 6, 7 and 9: the normal tests, JaCoCo at 100%, the SonarQube gate, detekt
+  and Semgrep all pass. SonarQube is started with `./sonar up` if it is not running.
+* **Until the repository exists** (task 7), each OUT port has a placeholder implementation that throws
+  `UnsupportedOperationException`, with a `// TODO(<date>, Javier) LOAN_APP-8: implemented in Repositories` comment and a
+  test that expects the exception. Task 7 replaces them and removes those tests.
+* **The mechanism comes first and works on its own.** It is applied to the registration of a merchant only in the last
+  tasks (8 and 9).
+* **Existing tests** change only with your permission. I ask before touching each group. Tasks 1, 8 and 9 change some.
+* Commits are `[LOAN_APP-8] ...` with `Change-Type: behavioral`, except task 1 (`structural`) and the docs-only ones.
+
+## Validators (structural)
+[]1. Let `MerchantValidator` (and the other validators) give their problems as a list, so that a service can join the problems of two validators: `validate` keeps throwing as it does now, built on the new method. No behavior changes. The list of changes to the existing tests is approved first; it has no failing run.
+
+## Domain
+[]2. Add `OperationAlreadyPerformedException`, its `ProblemCode` value (409) and line of `refusalForLog`; the advice answers it with a placeholder until task 9.
+[]3. Add the subject `IDEMPOTENCY_KEY` with its sentences, the model `IdempotencyKey` and `IdempotencyKeyValidator` (blank, 64 and 65 characters, all problems at once). The length is counted in characters, as the database counts it, so a key with emojis of 64 characters is accepted.
+[]4. Add `IdempotencyProperties`, its configuration class and `app.idempotency.key-lifetime` (24 hours).
+[]5. Check a key: the `CheckOperationNotPerformed` IN port, the `FindIdempotencyKey` OUT port with its placeholder, and `CheckOperationNotPerformedService` (found, not found, the expiry limit from the `Clock`).
+[]6. Mark a key: the `MarkOperationPerformed` IN port, the `SaveIdempotencyKey` OUT port with its placeholder, and `MarkOperationPerformedService` (it needs a transaction already running). Finish the layer.
+
+## Repository
+[]7. Add `V4__create_idempotency_key.sql` and `repository/idempotencykey`: find (not found, found, expired), save (a new key, a duplicate, an expired key used again, two threads with the same key, case matters). Remove the placeholders. Finish the layer.
+
+## Merchants
+[]8. `RegisterMerchantService` with a key: the key in `RegisterMerchant.Input`, the order of the checks (permission, all problems together, key used, save, mark, log) and the undo of the merchant when the mark fails. Changes the existing tests of the service, with permission.
+[]9. `POST /v1/merchants` with the `Idempotency-Key` header: the required header, the answer for "already performed" (the last of the placeholder) and its OpenAPI annotations. Changes the existing tests of the controller, with permission. Finish the layer.
+
+## End to end and docs
+[]10. End-to-end tests (package `e2e`): a retry, a different request with the same key, a refused request that keeps no key, an expired key, and two simultaneous requests. Written and approved, then run with `./mvnw verify`. It changes the existing end-to-end tests of merchants, which have to send a key, with permission.
+[]11. Update the docs: the README (the header and the answer), `specs/IMPORTANT_NOTES.md` (what a key is and that callers should make them random), and `docs/ARCHITECTURE.md` (the technical rule: an operation checks its key after validating, and marks it in its own transaction).
+[]12. Last task: no `TODO` naming `LOAN_APP-8` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

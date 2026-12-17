@@ -5,6 +5,7 @@ import com.javiermediavillavegas.loanapp.controller.validator.CreatePaymentPlanR
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.PaymentPlan
@@ -93,7 +94,7 @@ class PaymentPlanControllerCreateTest {
             DomainViolation("code", ViolationRule.INVALID_FORMAT),
             DomainViolation("installments", ViolationRule.OUT_OF_RANGE, mapOf("min" to 1, "max" to 60)),
         )
-        whenever(createPaymentPlan.create(CreatePaymentPlan.Input(1, values))).doThrow(ValidationFailedException(violations))
+        whenever(createPaymentPlan.create(CreatePaymentPlan.Input(1, values))).doThrow(ValidationFailedException(Subject.PAYMENT_PLAN, violations))
 
         assertThat(post()).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
             listOf(

@@ -1,15 +1,19 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 
 /**
  * One problem found in a request (ARCHITECTURE.md, ERRORS).
  *
+ * @param subject what the field belongs to; it only chooses the words, and is not sent to the client
  * @param field the name as the client sent it: a JSON property, a query parameter or a header
  * @param code the kind of rule that failed, for clients to react to
  * @param params the rule's limits in API units (basis points, cents), when it has any
  */
 data class FieldViolation(
+    @get:JsonIgnore val subject: Subject,
     val field: String,
     val code: Code,
     @get:JsonInclude(JsonInclude.Include.NON_EMPTY) val params: Map<String, Any> = emptyMap(),
@@ -43,5 +47,8 @@ data class FieldViolation(
         NOT_GREATER_THAN,
         NOT_GREATER_THAN_FIELD,
         NOT_IN_THE_PAST,
+        HAS_EMOJI,
+        AT_LEAST,
+        AT_MOST,
     }
 }

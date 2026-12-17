@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.controller
 
 import com.javiermediavillavegas.loanapp.controller.validator.FieldViolation
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import java.beans.PropertyChangeEvent
 import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
@@ -59,7 +60,7 @@ class ApiExceptionHandlerFallbacksTest {
         )
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("page", FieldViolation.Code.NOT_A_NUMBER)
+            FieldViolation(Subject.REQUEST, "page", FieldViolation.Code.NOT_A_NUMBER)
         )
     }
 
@@ -70,7 +71,7 @@ class ApiExceptionHandlerFallbacksTest {
         )
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("from", FieldViolation.Code.INVALID)
+            FieldViolation(Subject.REQUEST, "from", FieldViolation.Code.INVALID)
         )
     }
 
@@ -81,7 +82,7 @@ class ApiExceptionHandlerFallbacksTest {
         )
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("from", FieldViolation.Code.INVALID)
+            FieldViolation(Subject.REQUEST, "from", FieldViolation.Code.INVALID)
         )
     }
 
@@ -94,7 +95,7 @@ class ApiExceptionHandlerFallbacksTest {
         val response = handler.handleHttpMessageNotReadable(unreadable, HttpHeaders(), HttpStatus.BAD_REQUEST, webRequest)
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("<body>", FieldViolation.Code.MALFORMED)
+            FieldViolation(Subject.REQUEST, "<body>", FieldViolation.Code.MALFORMED)
         )
     }
 
@@ -110,7 +111,7 @@ class ApiExceptionHandlerFallbacksTest {
         val response = handler.handleHttpMessageNotReadable(unreadable, HttpHeaders(), HttpStatus.BAD_REQUEST, webRequest)
 
         assertThat(errors(response)).containsExactly(
-            FieldViolation("count", FieldViolation.Code.INVALID)
+            FieldViolation(Subject.REQUEST, "count", FieldViolation.Code.INVALID)
         )
     }
 

@@ -1,5 +1,6 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -18,7 +19,7 @@ class ValidationExceptionTest {
 
     @Test
     fun keepsTheViolationsItWasGiven() {
-        val violation = FieldViolation("title", FieldViolation.Code.REQUIRED)
+        val violation = FieldViolation(Subject.REQUEST, "title", FieldViolation.Code.REQUIRED)
 
         val exception = ValidationException(listOf(violation))
 

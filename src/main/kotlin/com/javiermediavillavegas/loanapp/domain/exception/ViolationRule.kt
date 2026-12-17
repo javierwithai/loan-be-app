@@ -25,4 +25,13 @@ enum class ViolationRule {
 
     /** A date before today. */
     NOT_IN_THE_PAST,
+
+    /** It contains an emoji. */
+    HAS_EMOJI,
+
+    /** Less than the minimum, which is allowed: `min`. */
+    AT_LEAST,
+
+    /** More than the maximum, which is allowed: `max`. */
+    AT_MOST,
 }

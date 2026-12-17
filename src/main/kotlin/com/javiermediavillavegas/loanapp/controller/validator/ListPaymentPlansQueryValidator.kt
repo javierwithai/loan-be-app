@@ -1,5 +1,6 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import org.springframework.stereotype.Component
 
 /**
@@ -14,10 +15,15 @@ class ListPaymentPlansQueryValidator {
     fun validate(status: String?, userId: Long?) {
         val violation = when {
             status != null && status !in STATUSES ->
-                FieldViolation("status", FieldViolation.Code.NOT_ALLOWED, mapOf("allowed" to listOf("ACTIVE", ALL)))
+                FieldViolation(
+                    Subject.PAYMENT_PLAN,
+                    "status",
+                    FieldViolation.Code.NOT_ALLOWED,
+                    mapOf("allowed" to listOf("ACTIVE", ALL)),
+                )
 
             status == ALL && userId == null ->
-                FieldViolation("Requesting-User-Id", FieldViolation.Code.REQUIRED)
+                FieldViolation(Subject.REQUEST, "Requesting-User-Id", FieldViolation.Code.REQUIRED)
 
             else -> null
         }

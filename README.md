@@ -17,9 +17,17 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `GET /v1/payment-plans` | anyone; operator for `status=ALL` | Lists the active plans, or all of them with `?status=ALL`; `?amount=` keeps the plans that accept that purchase. |
 | `PATCH /v1/payment-plans/{planId}` | operator | Retires a plan (`{ "status": "RETIRED" }`). |
 | `GET /v1/quotes?amount=&plan=&startDate=` | anyone | The schedule of a purchase (`amount` in cents) paid with the plan that has that code; `startDate` (`yyyy-mm-dd`) is optional, default today. It stores nothing. |
+| `POST /v1/users` | the login application only | Registers a user: `id` (assigned by the login application), `firstName`, `lastName`, `age` (18 to 120) and `email`, all in the body. It needs no `Requesting-User-Id`. |
+| `GET /v1/users/{userId}` | that user | Reads a user's data. Nobody else can, an operator included. |
+| `POST /v1/merchants` | operator | Registers a merchant (`{ "name": "Book Store" }`). |
+| `GET /v1/merchants/{merchantId}` | operator | Reads a merchant. |
 
 An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
 the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
+
+`POST /v1/users` has no authorization: **it must be reachable only by the login application** (through the network or
+the gateway). A new user gets the credit limit in `app.users.default-credit-limit` (in cents, $1,500.00 by default). Who
+is a user, a customer or a merchant is in `specs/IMPORTANT_NOTES.md`.
 
 ## Prerequisites
 * A JDK 25 or newer (the Kotlin code is compiled for Java 25).

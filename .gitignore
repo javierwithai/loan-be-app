@@ -5,13 +5,7 @@ target/
 .kotlin
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-.idea/dataSources.xml
-.idea/dataSources.local.xml
-.idea/dataSources/
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -44,3 +38,5 @@ build/
 .sonar/
 ### Semgrep rules (downloaded by ./semgrep-rules; their licence forbids redistributing them) ###
 .semgrep-rules/
+### Scratch files ###
+tmp/

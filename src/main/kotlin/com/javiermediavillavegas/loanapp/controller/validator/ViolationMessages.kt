@@ -1,5 +1,6 @@
 package com.javiermediavillavegas.loanapp.controller.validator
 
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
@@ -14,21 +15,64 @@ internal object ViolationMessages {
     private const val UNKNOWN_USER = "We could not tell who you are. Please sign in again."
     private const val CODE_FORMAT =
         "The plan code must start with a capital letter and use only capital letters, digits and _."
+    private const val INVALID_EMAIL = "Enter a valid email address."
 
-    private val labels = mapOf(
-        "code" to "plan code",
-        "name" to "plan name",
-        "installments" to "number of installments",
-        "frequency" to "payment frequency",
-        "aprBasisPoints" to "interest rate",
-        "minAmount" to "minimum purchase",
-        "maxAmount" to "maximum purchase",
-        "amount" to "purchase amount",
-        "status" to "plan status",
-        "planId" to "plan",
-        "plan" to "payment plan",
-        "startDate" to "start date",
+    /** The words of one subject: what a person calls its fields, and the problems that get a sentence of their own. */
+    private class Wording(
+        val labels: Map<String, String> = emptyMap(),
+        val sentences: Map<Pair<String, FieldViolation.Code>, String> = emptyMap(),
     )
+
+    private val paymentPlan = Wording(
+        labels = mapOf(
+            "code" to "plan code",
+            "name" to "plan name",
+            "installments" to "number of installments",
+            "frequency" to "payment frequency",
+            "aprBasisPoints" to "interest rate",
+            "minAmount" to "minimum purchase",
+            "maxAmount" to "maximum purchase",
+            "amount" to "purchase amount",
+            "status" to "plan status",
+            "planId" to "plan",
+        ),
+        sentences = mapOf(("code" to FieldViolation.Code.INVALID_FORMAT) to CODE_FORMAT),
+    )
+
+    private val quote = Wording(
+        labels = mapOf("amount" to "purchase amount", "plan" to "payment plan", "startDate" to "start date"),
+    )
+
+    private val user = Wording(
+        labels = mapOf(
+            "firstName" to "name",
+            "lastName" to "last name",
+            "email" to "email address",
+            "userId" to "user",
+        ),
+        sentences = missing("firstName", "Enter a name.") +
+            missing("lastName", "Enter a last name.") +
+            missing("email", "Enter an email address.") +
+            mapOf(
+                ("id" to FieldViolation.Code.REQUIRED) to UNKNOWN_USER,
+                ("id" to FieldViolation.Code.INVALID) to UNKNOWN_USER,
+                ("age" to FieldViolation.Code.REQUIRED) to "Enter your age.",
+                ("age" to FieldViolation.Code.INVALID) to "The age must be a whole number.",
+                ("age" to FieldViolation.Code.AT_LEAST) to "You must be at least 18 years old.",
+                ("age" to FieldViolation.Code.AT_MOST) to "Enter a valid age.",
+                ("email" to FieldViolation.Code.INVALID) to INVALID_EMAIL,
+                ("email" to FieldViolation.Code.INVALID_FORMAT) to INVALID_EMAIL,
+                ("email" to FieldViolation.Code.TOO_LONG) to INVALID_EMAIL,
+            ),
+    )
+
+    private val merchant = Wording(
+        labels = mapOf("merchantId" to "merchant"),
+        sentences = missing("name", "Enter a name."),
+    )
+
+    /** A field with no special words is called by its API name. */
+    private val request = Wording()
 
     private val moneyFields = setOf("minAmount", "maxAmount", "amount")
 
@@ -37,33 +81,57 @@ internal object ViolationMessages {
         return when {
             field.startsWith("Requesting-") -> UNKNOWN_USER
             field == BODY -> READ_ERROR
-            else -> about(field, violation.code, violation.params)
+            else -> {
+                val wording = wordingOf(violation.subject)
+                wording.sentences[field to violation.code]
+                    ?: about(wording, field, violation.code, violation.params)
+            }
         }
     }
 
-    private fun about(field: String, code: FieldViolation.Code, params: Map<String, Any>): String {
-        val label = labelOf(field)
+    private fun about(
+        wording: Wording,
+        field: String,
+        code: FieldViolation.Code,
+        params: Map<String, Any>,
+    ): String {
+        val label = labelOf(wording, field)
         return when (code) {
             FieldViolation.Code.REQUIRED, FieldViolation.Code.BLANK -> "Enter the $label."
             FieldViolation.Code.NOT_A_NUMBER -> "The $label must be a number."
             FieldViolation.Code.INVALID, FieldViolation.Code.NOT_ALLOWED -> "Choose a valid $label."
             FieldViolation.Code.MALFORMED -> READ_ERROR
-            FieldViolation.Code.INVALID_FORMAT ->
-                if (field == "code") CODE_FORMAT else "The $label has an invalid format."
-
+            FieldViolation.Code.INVALID_FORMAT -> "The $label has an invalid format."
             FieldViolation.Code.TOO_LONG -> "The $label can have at most ${params["max"]} characters."
             FieldViolation.Code.OUT_OF_RANGE ->
                 "The $label must be between ${shown(field, params["min"])} and ${shown(field, params["max"])}."
 
             FieldViolation.Code.NOT_GREATER_THAN -> "The $label must be greater than ${shown(field, params["limit"])}."
             FieldViolation.Code.NOT_GREATER_THAN_FIELD ->
-                "The $label must be greater than the ${labelOf(params["field"].toString())}."
+                "The $label must be greater than the ${labelOf(wording, params["field"].toString())}."
 
             FieldViolation.Code.NOT_IN_THE_PAST -> "The $label cannot be in the past."
+            FieldViolation.Code.HAS_EMOJI -> "The $label cannot contain emojis."
+            FieldViolation.Code.AT_LEAST -> "The $label must be at least ${shown(field, params["min"])}."
+            FieldViolation.Code.AT_MOST -> "The $label must be at most ${shown(field, params["max"])}."
         }
     }
 
-    private fun labelOf(field: String) = labels[field] ?: field
+    private fun wordingOf(subject: Subject) = when (subject) {
+        Subject.PAYMENT_PLAN -> paymentPlan
+        Subject.QUOTE -> quote
+        Subject.USER -> user
+        Subject.MERCHANT -> merchant
+        Subject.REQUEST -> request
+    }
+
+    private fun labelOf(wording: Wording, field: String) = wording.labels[field] ?: field
+
+    /** Both ways a value can be missing get the same sentence. */
+    private fun missing(field: String, sentence: String) = mapOf(
+        (field to FieldViolation.Code.REQUIRED) to sentence,
+        (field to FieldViolation.Code.BLANK) to sentence,
+    )
 
     /** A limit in the units of a screen: percentages for the rate, dollars for money. */
     private fun shown(field: String, limit: Any?): String {

@@ -6,12 +6,17 @@ import com.javiermediavillavegas.loanapp.controller.validator.ViolationMessages
 import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
+import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
+import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanRetiredException
+import com.javiermediavillavegas.loanapp.domain.exception.Subject
+import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
+import com.javiermediavillavegas.loanapp.domain.exception.UserNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import jakarta.servlet.http.HttpServletRequest
 import java.math.BigDecimal
@@ -68,14 +73,15 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is ValidationFailedException ->
                 validationProblem(
                     exception.violations.map {
-                        FieldViolation(it.property, FieldViolation.Code.valueOf(it.rule.name), it.params)
+                        val code = FieldViolation.Code.valueOf(it.rule.name)
+                        FieldViolation(exception.subject, it.property, code, it.params)
                     }
                 )
 
             is ForbiddenException ->
                 problem(ProblemCode.FORBIDDEN, "You do not have permission to do this.")
 
-            is PaymentPlanNotFoundException ->
+            is PaymentPlanNotFoundException, is PaymentPlanCodeNotFoundException ->
                 problem(ProblemCode.PLAN_NOT_FOUND, "We could not find that payment plan.")
 
             is PaymentPlanCodeAlreadyExistsException ->
@@ -86,9 +92,6 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is PaymentPlanAlreadyRetiredException ->
                 problem(ProblemCode.PLAN_ALREADY_RETIRED, "This plan is already retired.")
-
-            is PaymentPlanCodeNotFoundException ->
-                problem(ProblemCode.PLAN_NOT_FOUND, "We could not find that payment plan.")
 
             is PaymentPlanRetiredException ->
                 problem(ProblemCode.PLAN_RETIRED, "This plan is not offered any more.")
@@ -105,6 +108,16 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is AmountTooSmallForPlanException ->
                 problem(ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN, "The purchase is too small to split with this plan.")
+
+            is UserAlreadyRegisteredException ->
+                problem(ProblemCode.USER_ALREADY_REGISTERED, "You are already registered.")
+
+            is EmailAlreadyRegisteredException ->
+                problem(ProblemCode.EMAIL_ALREADY_REGISTERED, "That email address is already registered.")
+
+            is UserNotFoundException -> problem(ProblemCode.USER_NOT_FOUND, "We could not find that user.")
+
+            is MerchantNotFoundException -> problem(ProblemCode.MERCHANT_NOT_FOUND, "We could not find that merchant.")
         }
     }
 
@@ -141,7 +154,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         if (exception is MissingRequestHeaderException) {
             return validationFailure(
                 exception, headers, request,
-                FieldViolation(exception.headerName, FieldViolation.Code.REQUIRED),
+                FieldViolation(Subject.REQUEST, exception.headerName, FieldViolation.Code.REQUIRED),
             )
         }
         return super.handleServletRequestBindingException(exception, headers, status, request)
@@ -155,7 +168,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     ): ResponseEntity<Any>? =
         validationFailure(
             exception, headers, request,
-            FieldViolation(exception.parameterName, FieldViolation.Code.REQUIRED),
+            FieldViolation(subjectOf(request), exception.parameterName, FieldViolation.Code.REQUIRED),
         )
 
     /** A path variable, query parameter or header whose value cannot be converted (e.g. /users/abc/tasks). */
@@ -171,7 +184,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         }
         return validationFailure(
             exception, headers, request,
-            FieldViolation(name, codeForType(exception.requiredType)),
+            FieldViolation(subjectOf(request), name, codeForType(exception.requiredType)),
         )
     }
 
@@ -181,7 +194,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         headers: HttpHeaders,
         status: HttpStatusCode,
         request: WebRequest,
-    ): ResponseEntity<Any>? = validationFailure(exception, headers, request, unreadableBodyViolation(exception))
+    ): ResponseEntity<Any>? {
+        val violation = unreadableBodyViolation(exception, subjectOf(request))
+        return validationFailure(exception, headers, request, violation)
+    }
 
     private fun validationFailure(
         exception: Exception,
@@ -236,21 +252,26 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
                 is AmountTooSmallForPlanException ->
                     "${ProblemCode.AMOUNT_TOO_SMALL_FOR_PLAN}, plan ${exception.code}"
+
+                is UserNotFoundException -> "${ProblemCode.USER_NOT_FOUND}, id ${exception.userId}"
+                is UserAlreadyRegisteredException -> "${ProblemCode.USER_ALREADY_REGISTERED}, id ${exception.userId}"
+                is EmailAlreadyRegisteredException -> ProblemCode.EMAIL_ALREADY_REGISTERED.name
+                is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
             }
 
-        fun unreadableBodyViolation(exception: HttpMessageNotReadableException): FieldViolation {
+        fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {
             val jackson = jacksonCause(exception)
             return when {
                 // Spring raises it without a cause when a required body is absent.
                 jackson == null && exception.cause == null ->
-                    FieldViolation(BODY, FieldViolation.Code.REQUIRED)
+                    FieldViolation(Subject.REQUEST, BODY, FieldViolation.Code.REQUIRED)
 
                 jackson == null || jackson is StreamReadException ->
-                    FieldViolation(BODY, FieldViolation.Code.MALFORMED)
+                    FieldViolation(Subject.REQUEST, BODY, FieldViolation.Code.MALFORMED)
 
                 else -> {
                     val path = jsonPath(jackson.path)
-                    FieldViolation(path.ifEmpty { BODY }, FieldViolation.Code.INVALID)
+                    FieldViolation(subject, path.ifEmpty { BODY }, FieldViolation.Code.INVALID)
                 }
             }
         }
@@ -303,5 +324,18 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             problem.setProperty("code", code.name)
             return problem
         }
+    }
+}
+
+/** The errors Spring finds come with no subject: it is the one of the resource the request was for. */
+private fun subjectOf(request: WebRequest): Subject {
+    val servletRequest = (request as ServletWebRequest).request
+    val path = servletRequest.requestURI.removePrefix(servletRequest.contextPath)
+    return when {
+        path.startsWith(PAYMENT_PLANS_PATH) -> Subject.PAYMENT_PLAN
+        path.startsWith(QUOTES_PATH) -> Subject.QUOTE
+        path.startsWith(USERS_PATH) -> Subject.USER
+        path.startsWith(MERCHANTS_PATH) -> Subject.MERCHANT
+        else -> Subject.REQUEST
     }
 }

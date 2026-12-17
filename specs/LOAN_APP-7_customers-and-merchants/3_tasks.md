@@ -39,6 +39,6 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]16. `GET /v1/merchants/{merchantId}`, with the answer for "merchant not found" (the last of the placeholder) and its OpenAPI annotations. Finish the layer.
 
 ## End to end and docs
-[]17. End-to-end tests (package `e2e`), one per use case with its main error, the emails that differ only in capitals and two simultaneous registrations. Written and approved, then run with `./mvnw verify`.
+[x]17. End-to-end tests (package `e2e`), one per use case with its main error, the emails that differ only in capitals and two simultaneous registrations. Written and approved, then run with `./mvnw verify`.
 []18. Update the docs: README (the new endpoints, who can call them, that only the login application may reach `POST /v1/users`, the credit limit property), `docs/ARCHITECTURE.md` (AUTHORIZATION: the open registration and users as customers) and the roadmap (feature 2).
 []19. Last task: no `TODO` naming `LOAN_APP-7` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

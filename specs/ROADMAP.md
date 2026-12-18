@@ -227,27 +227,31 @@ Request keys (5) already make the creation safe to repeat.
 ---
 
 ## 7. Loans
-The customer picks a plan for a purchase from a merchant, and a loan is created.
+The user picks a plan for a purchase from a merchant, and a loan is created. Built in `specs/LOAN_APP-9_loans`.
 
 **Requirements**
-1. `POST /v1/loans` (customer, idempotent) with `merchantId`, `amount` and `plan` (code). The loan belongs to the signed-in user (`userId`), who is not
-   sent in the body. Returns 201 with the loan.
-2. In one transaction: the merchant must exist; the credit decision (4, a later ticket: until then every loan is
-   accepted) must approve; the loan and its schedule (3, with the start date today) are saved. If anything fails,
+1. `POST /v1/users/{userId}/loans` (that user, idempotent) with `merchantId`, `amount`, `plan` (code) and an optional
+   `startDate` (today when it is not given, never in the past). The loan belongs to the user of the path, who must be
+   the requesting user. Returns 201 with the loan and a `Location`.
+2. In one transaction: the user and the merchant must exist; the credit decision (4, a later ticket: until then every
+   loan is accepted) must approve; the loan and its schedule (3, from the start date) are saved. If anything fails,
    nothing is saved.
-3. A loan has: `id`, `userId`, `merchantId`, a copy of the plan's terms (`planCode`,
-   `apr`, `frequency`, `installments`), `amount`, `status`, `installments[]` and `createdAt`. The schedule is saved as it was quoted and never recalculated, except by a refund (11) or a payoff (10).
+3. A loan has: `id`, `userId`, `merchantId`, a copy of the plan's terms (`plan`, `aprBasisPoints`, `frequency`),
+   `amount`, `startDate`, `status`, `installments[]`, the totals and `createdAt`. The schedule is saved as it was quoted
+   and never recalculated, except by a refund (11) or a payoff (10).
 4. **Status:** `ACTIVE` for now. `PAID_OFF` and `REFUNDED` are in `specs/TODO.md`.
 5. Each installment has a state: `PAID`, `NOT_PAID` or none (null: no meaningful state). A new loan's installments have
    none; the loan state on a date (19) sets it.
 6. Nothing is charged when the loan is created, whatever the plan: no installment is due that day. The automatic
    collection (12) charges each installment on its due date.
 7. `GET /v1/users/{userId}/loans` lists all the user's loans, newest first (no paging, no filter).
-   `GET /v1/loans/{loanId}` shows one with its schedule. Only the user the loan belongs to can read it.
+   `GET /v1/users/{userId}/loans/{loanId}` shows one with its schedule. Only the user the loan belongs to can read
+   them; a loan of another user is not found.
 
-**Out of scope:** changing the plan after creation, transferring loans.
-**Errors:** `VALIDATION_FAILED`, `MERCHANT_NOT_FOUND`, `CREDIT_DECLINED` (422, with the
-reasons), `LOAN_NOT_FOUND`.
+**Out of scope:** changing the plan after creation, transferring loans, paging and filtering the list.
+**Errors:** `VALIDATION_FAILED`, `USER_NOT_FOUND`, `MERCHANT_NOT_FOUND`, `PLAN_NOT_FOUND`, `PLAN_RETIRED`,
+`AMOUNT_NOT_ALLOWED_FOR_PLAN`, `AMOUNT_TOO_SMALL_FOR_PLAN`, `OPERATION_ALREADY_PERFORMED`, `FORBIDDEN`,
+`LOAN_NOT_FOUND`, and, with the credit decision, `CREDIT_DECLINED` (422, with the reasons).
 
 ---
 

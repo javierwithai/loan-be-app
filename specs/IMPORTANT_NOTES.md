@@ -29,6 +29,18 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * A merchant is a business that sells to customers. It is **not a user**: it never signs in or borrows.
 * Merchants cannot register themselves: an operator registers them, and only operators can read them.
 
+## Loans
+* A loan belongs to the user who took it, and only that user can see it or list their loans. An operator gets no access
+  to another user's loans. A loan of another user is answered as "not found", exactly as one that does not exist, so
+  nobody learns that it is there.
+* A loan is saved with its schedule as it was quoted, and keeps a copy of the plan's terms (code, frequency and rate). It
+  is never recalculated, and a later change to the plan does not touch it. Its start date is the one given, or the day
+  the request arrives.
+* An installment has a state: paid, not paid, or none. A new loan's installments have none: the state has no meaning
+  until the loan state on a date (the simulation) decides it. A loan is `ACTIVE`; the other statuses (paid off,
+  refunded) are in `specs/TODO.md`.
+* Taking a loan charges nothing. Until the credit decision exists (LOAN_APP-10), every loan is accepted.
+
 ## No real money moves
 * The product is a simple app in which a customer sees the quotes for a purchase, picks a plan, creates a loan, and, from their
   dashboard, picks a date and sees the state of the loan on that day. No payment is ever made: the state is a simulation
@@ -45,7 +57,8 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
   each operation.
 * Keys are kept for ever and never deleted, since deleting one would let it be used again. Callers have to make them up
   at random (a UUID is fine), so that two of them do not get in each other's way.
-* Registering a merchant is the first operation that uses them. Later ones (loans, payments, refunds) add theirs.
+* Registering a merchant is the first operation that uses them. Taking a loan is the second. Later ones (payments,
+  refunds) add theirs.
 
 ## The webapp
 * The webapp is a separate project, with its own repository, tickets and docs. It talks to this service only through its

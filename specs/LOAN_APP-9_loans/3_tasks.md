@@ -41,4 +41,4 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 
 ## Docs and close
 [x]16. Update the docs: README (the new endpoints and who can call them), the roadmap (feature 7) and `specs/IMPORTANT_NOTES.md` (the installment states and that a loan is not recalculated). `docs/ARCHITECTURE.md` is not touched.
-[]17. Last task: no `TODO` naming `LOAN_APP-9` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.
+[x]17. Last task: no `TODO` naming `LOAN_APP-9` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

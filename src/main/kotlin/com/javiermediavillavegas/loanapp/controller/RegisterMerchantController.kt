@@ -55,11 +55,17 @@ class RegisterMerchantController(
             required = true,
         )
         @RequestHeader("Requesting-User-Id") userId: Long,
+        @Parameter(
+            description = "The key of this operation, made up by the caller. An operation that was done with it is " +
+                "not done again.",
+            required = true,
+        )
+        @RequestHeader("Idempotency-Key") idempotencyKey: String,
         @RequestBody request: RegisterMerchantRequest,
         httpRequest: HttpServletRequest,
     ): ResponseEntity<MerchantResponse> {
         requestValidator.validate(request)
-        val merchant = registerMerchant.register(adapter.toRegisterInput(userId, request)).merchant
+        val merchant = registerMerchant.register(adapter.toRegisterInput(userId, idempotencyKey, request)).merchant
         val location = URI.create("${httpRequest.contextPath}$MERCHANTS_PATH/${merchant.id}")
         return ResponseEntity.created(location).body(adapter.toResponse(merchant))
     }

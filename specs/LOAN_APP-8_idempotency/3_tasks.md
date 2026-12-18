@@ -29,8 +29,8 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]7. Add `V4__create_idempotency_key.sql` and `repository/idempotencykey`: find (not found, found), save (a new key, a duplicate, two threads with the same key, capitals, accents and a trailing space count, 64 characters and 64 emojis fit, 65 are refused by the table). Remove the placeholders. Finish the layer.
 
 ## Merchants
-[]8. `RegisterMerchantService` with a key: the key in `RegisterMerchant.Input`, the order of the checks (permission, all problems together, key used, save, mark, log) and the undo of the merchant when the mark fails. Changes the existing tests of the service, with permission.
-[]9. `POST /v1/merchants` with the `Idempotency-Key` header: the required header, the answer for "already performed" (the last of the placeholder) and its OpenAPI annotations. Changes the existing tests of the controller, with permission. Finish the layer.
+[x]8. `IdempotencyComponent`, a facade over the validator and the check and mark services (the operations depend on it alone), and `RegisterMerchantService` with a key, and its wiring: the key in `RegisterMerchant.Input`, the order of the checks (permission, all problems together, key used, save, mark, log), the adapter and the required header `Idempotency-Key` of the controller, which passes it on (a missing one is a 400). Changes the existing tests of the service and of the controller, with permission (given).
+[]9. `POST /v1/merchants` answers "already performed" with a 409 (the last of the placeholder, whose test is removed) and documents the header and the 409 in OpenAPI. Finish the layer.
 
 ## End to end and docs
 []10. End-to-end tests (package `e2e`): a retry, a different request with the same key, a refused request that keeps no key, and two simultaneous requests. Written and approved, then run with `./mvnw verify`. It changes the existing end-to-end tests of merchants, which have to send a key, with permission.

@@ -39,13 +39,14 @@ class RegisterMerchantControllerTest {
     private lateinit var registerMerchant: RegisterMerchant
 
     private val values = MerchantValues("Book Store")
-    private val input = RegisterMerchant.Input(1, values)
+    private val input = RegisterMerchant.Input(1, values, "order-1")
     private val bookStore = Merchant(5, "Book Store", Instant.parse("2026-12-17T10:15:30Z"))
 
-    private fun post(body: String? = """{ "name": "Book Store" }""", userId: String? = "1") =
+    private fun post(body: String? = """{ "name": "Book Store" }""", userId: String? = "1", key: String? = "order-1") =
         mvc.post().uri("/loan-app/v1/merchants").contextPath("/loan-app").contentType(MediaType.APPLICATION_JSON)
             .let { request -> if (body != null) request.content(body) else request }
             .let { request -> if (userId != null) request.header("Requesting-User-Id", userId) else request }
+            .let { request -> if (key != null) request.header("Idempotency-Key", key) else request }
 
     @Test
     fun registersTheMerchantForTheOperatorAndAnswers201WithItsLocationAndTheDocumentedBody() {
@@ -105,7 +106,7 @@ class RegisterMerchantControllerTest {
 
     @Test
     fun answers403WhenTheRequestingUserIsNotAnOperator() {
-        whenever(registerMerchant.register(RegisterMerchant.Input(20, values))).doThrow(ForbiddenException())
+        whenever(registerMerchant.register(RegisterMerchant.Input(20, values, "order-1"))).doThrow(ForbiddenException())
 
         assertThat(post(userId = "20")).hasStatus(403).hasContentType(MediaType.APPLICATION_PROBLEM_JSON).bodyJson()
             .isStrictlyEqualTo(
@@ -123,6 +124,31 @@ class RegisterMerchantControllerTest {
 
         assertThat(post()).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
             listOf(mapOf("field" to "name", "code" to "BLANK", "message" to "Enter a name."))
+        )
+    }
+
+    @Test
+    fun reportsAMissingKey() {
+        assertThat(post(key = null)).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
+            listOf(mapOf("field" to "Idempotency-Key", "code" to "REQUIRED", "message" to "Send a request key."))
+        )
+        verifyNoInteractions(registerMerchant)
+    }
+
+    @Test
+    fun answersAKeyThatIsTooLongNamedAsTheHeaderTheCallerSent() {
+        val violations = listOf(DomainViolation("idempotencyKey", ViolationRule.TOO_LONG, mapOf("max" to 64)))
+        whenever(registerMerchant.register(input)).doThrow(ValidationFailedException(Subject.MERCHANT, violations))
+
+        assertThat(post()).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
+            listOf(
+                mapOf(
+                    "field" to "Idempotency-Key",
+                    "code" to "TOO_LONG",
+                    "params" to mapOf("max" to 64),
+                    "message" to "The request key can have at most 64 characters.",
+                )
+            )
         )
     }
 }

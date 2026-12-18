@@ -77,14 +77,16 @@ The advice answers it and `refusalForLog` logs it at WARN with the code and the 
   * It calls `SaveIdempotencyKey`
   * It is `@Transactional(MANDATORY)`: it joins the transaction of the operation that calls it, and fails loudly if
     there is none (a key saved alone would stay even if the operation failed)
+* `IdempotencyComponent` is a facade, one concrete class: the operations depend on it alone. It has `violations(key)`,
+  `requireNotPerformed(key)` and `markPerformed(key)`, and delegates to the validator and the two services above.
 * `IdempotencyKeyValidator` is not a service: the operation's service calls it and the values' validator, each returns
   its problems, and the service joins them and throws one exception, so that all the problems of the step come together
 * `RegisterMerchantService`, in this order
   * `requireOperator`
-  * validate the key and the values
-  * `CheckOperationNotPerformed`
+  * validate the key and the values (`IdempotencyComponent.violations`)
+  * `IdempotencyComponent.requireNotPerformed`
   * save the merchant
-  * `MarkOperationPerformed`
+  * `IdempotencyComponent.markPerformed`
   * log "Merchant registered"
 
 ## Repository (`repository/idempotencykey`)

@@ -117,9 +117,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is MerchantNotFoundException -> problem(ProblemCode.MERCHANT_NOT_FOUND, "We could not find that merchant.")
 
-            // TODO(2026-12-17, Javier) LOAN_APP-8: answered in Merchants (task 9).
             is OperationAlreadyPerformedException ->
-                throw UnsupportedOperationException("Not answered yet: ${exception.javaClass.simpleName}")
+                problem(ProblemCode.OPERATION_ALREADY_PERFORMED, "The operation has already been performed.")
         }
     }
 

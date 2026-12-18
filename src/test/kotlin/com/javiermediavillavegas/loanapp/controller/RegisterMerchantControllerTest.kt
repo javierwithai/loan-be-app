@@ -4,6 +4,7 @@ import com.javiermediavillavegas.loanapp.controller.adapter.MerchantAdapter
 import com.javiermediavillavegas.loanapp.controller.validator.RegisterMerchantRequestValidator
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
+import com.javiermediavillavegas.loanapp.domain.exception.OperationAlreadyPerformedException
 import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
@@ -150,5 +151,18 @@ class RegisterMerchantControllerTest {
                 )
             )
         )
+    }
+
+    @Test
+    fun answers409WhenTheOperationWasAlreadyPerformed() {
+        whenever(registerMerchant.register(input)).doThrow(OperationAlreadyPerformedException())
+
+        assertThat(post()).hasStatus(409).hasContentType(MediaType.APPLICATION_PROBLEM_JSON).bodyJson()
+            .isStrictlyEqualTo(
+                """
+                { "title": "Conflict", "status": 409, "detail": "The operation has already been performed.",
+                  "code": "OPERATION_ALREADY_PERFORMED" }
+                """.trimIndent()
+            )
     }
 }

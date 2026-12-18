@@ -40,13 +40,20 @@ class RegisterMerchantController(
     @ApiResponse(responseCode = "201", description = "The merchant was registered. `Location` points to it.")
     @ApiResponse(
         responseCode = "400",
-        description = "The name is missing or has a wrong type, it breaks a rule, or the `Requesting-User-Id` " +
-            "header is missing or not a number.$ERRORS_DESCRIPTION",
+        description = "The name is missing or has a wrong type, it breaks a rule, the `Idempotency-Key` header is " +
+            "missing, blank or longer than 64 characters, or the `Requesting-User-Id` header is missing or not a " +
+            "number.$ERRORS_DESCRIPTION",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(
         responseCode = "403",
         description = "The caller is not an operator (`FORBIDDEN`).",
+        content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
+    )
+    @ApiResponse(
+        responseCode = "409",
+        description = "An operation was already done with that `Idempotency-Key`, so nothing was done now " +
+            "(`OPERATION_ALREADY_PERFORMED`).",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun register(

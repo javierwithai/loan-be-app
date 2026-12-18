@@ -1,6 +1,5 @@
 package com.javiermediavillavegas.loanapp.domain.services
 
-import com.javiermediavillavegas.loanapp.domain.authorization.UserAuthorization
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.Subject
 import com.javiermediavillavegas.loanapp.domain.exception.UserNotFoundException
@@ -14,8 +13,6 @@ import com.javiermediavillavegas.loanapp.domain.services.inports.QuoteLoan
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindMerchant
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindUser
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveLoan
-import com.javiermediavillavegas.loanapp.domain.validators.LoanValidator
-import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -26,18 +23,9 @@ import org.springframework.transaction.annotation.Transactional
 /** Creates loans. */
 @Service
 @Transactional
-class CreateLoanService(
-    private val userAuthorization: UserAuthorization,
-    private val loanValidator: LoanValidator,
-    private val idempotency: IdempotencyComponent,
-    private val findUser: FindUser,
-    private val findMerchant: FindMerchant,
-    private val quoteLoan: QuoteLoan,
-    private val saveLoan: SaveLoan,
-    private val clock: Clock,
-) : CreateLoan {
+class CreateLoanService(private val dependencies: CreateLoanDependencies) : CreateLoan {
 
-    override fun create(input: CreateLoan.Input): CreateLoan.Output {
+    override fun create(input: CreateLoan.Input): CreateLoan.Output = with(dependencies) {
         userAuthorization.requireSelf(input.requestingUserId, input.userId)
         val today = LocalDate.ofInstant(Instant.now(clock), ZoneOffset.UTC)
         val violations = loanValidator.violations(input.values, today) + idempotency.violations(input.idempotencyKey)
@@ -54,7 +42,7 @@ class CreateLoanService(
         val loan = saveLoan.save(SaveLoan.Input(newLoanOf(input, quote))).loan
         idempotency.markPerformed(input.idempotencyKey)
         LOG.info("Loan {} created for user {} with merchant {}", loan.id, loan.userId, loan.merchantId)
-        return CreateLoan.Output(loan)
+        CreateLoan.Output(loan)
     }
 
     /** The loan of the quote: its schedule as it was quoted, with no installment state until something decides it. */
@@ -70,7 +58,7 @@ class CreateLoanService(
         installments = quote.installments.map {
             LoanInstallment(it.number, it.dueDate, it.principal, it.interest, state = null)
         },
-        createdAt = Instant.now(clock),
+        createdAt = Instant.now(dependencies.clock),
     )
 
     private companion object {

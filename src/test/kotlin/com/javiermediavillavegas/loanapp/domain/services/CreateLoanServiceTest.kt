@@ -59,14 +59,16 @@ class CreateLoanServiceTest {
     private val quoteLoan = mock<QuoteLoan>()
     private val saveLoan = mock<SaveLoan>()
     private val service = CreateLoanService(
-        userAuthorization,
-        loanValidator,
-        idempotency,
-        findUser,
-        findMerchant,
-        quoteLoan,
-        saveLoan,
-        Clock.fixed(NOW, ZoneOffset.UTC),
+        CreateLoanDependencies(
+            userAuthorization,
+            loanValidator,
+            idempotency,
+            findUser,
+            findMerchant,
+            quoteLoan,
+            saveLoan,
+            Clock.fixed(NOW, ZoneOffset.UTC),
+        ),
     )
     private val log = LogCapture(CreateLoanService::class.java)
 

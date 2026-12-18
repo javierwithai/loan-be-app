@@ -17,7 +17,11 @@ class LoanValidator {
      * [today] is the day the request arrives.
      */
     fun violations(values: LoanValues, today: LocalDate): List<DomainViolation> = listOfNotNull(
-        if (values.amount <= 0) DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0)) else null,
+        if (values.amount <= 0) {
+            DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0))
+        } else {
+            null
+        },
         if (values.startDate != null && values.startDate.isBefore(today)) {
             DomainViolation("startDate", ViolationRule.NOT_IN_THE_PAST)
         } else {

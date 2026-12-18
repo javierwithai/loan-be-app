@@ -1,13 +1,18 @@
 package com.javiermediavillavegas.loanapp.repository.loan
 
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveLoan
+import com.javiermediavillavegas.loanapp.repository.loan.adapter.LoanEntityAdapter
 import org.springframework.stereotype.Repository
 
-/** Stores loans. */
+/** Stores loans in the database. */
 @Repository
-class LoanRepository : SaveLoan {
+class LoanRepository(
+    private val jpaRepository: LoanJpaRepository,
+    private val adapter: LoanEntityAdapter,
+) : SaveLoan {
 
-    // TODO(2026-12-18, Javier) LOAN_APP-9: implemented in Repositories (task 9).
-    override fun save(input: SaveLoan.Input): SaveLoan.Output =
-        throw UnsupportedOperationException("Not implemented yet")
+    override fun save(input: SaveLoan.Input): SaveLoan.Output {
+        val saved = jpaRepository.saveAndFlush(adapter.toNewEntity(input.loan))
+        return SaveLoan.Output(adapter.toModel(saved))
+    }
 }

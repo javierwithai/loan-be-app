@@ -37,7 +37,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]12. Domain: the `GetLoan` IN port, the `FindLoan` OUT port with its placeholder, and `GetLoanService` (missing or another user's: not found).
 [x]13. Repository: find by id. Remove the placeholder and its test. Finish the layer.
 [x]14. Controller: `GET /v1/users/{userId}/loans/{loanId}`, with the answer for "loan not found" and its OpenAPI annotations. Finish the layer.
-[]15. End to end: a user reads their loan with its installments (state empty), another user's loan is not found. Then `./mvnw verify` and the gates pass.
+[x]15. End to end: a user reads their loan with its installments (state empty), another user's loan is not found. Then `./mvnw verify` and the gates pass.
 
 ## Docs and close
 []16. Update the docs: README (the new endpoints and who can call them), the roadmap (feature 7) and `specs/IMPORTANT_NOTES.md` (the installment states and that a loan is not recalculated). `docs/ARCHITECTURE.md` is not touched.

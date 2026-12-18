@@ -30,7 +30,7 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * Merchants cannot register themselves: an operator registers them, and only operators can read them.
 
 ## No real money moves
-* The product is a simple app in which a customer sees the plans at checkout, picks one, creates a loan, and, from their
+* The product is a simple app in which a customer sees the quotes for a purchase, picks a plan, creates a loan, and, from their
   dashboard, picks a date and sees the state of the loan on that day. No payment is ever made: the state is a simulation
   worked out from the loan's schedule and the date (an installment counts as paid when its due date is on or before the
   date picked).

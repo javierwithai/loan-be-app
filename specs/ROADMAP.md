@@ -10,11 +10,11 @@ The product: a "pay over time" service. A customer buys from a merchant and pays
 The price of the loan is known before accepting it, and there are no hidden fees. The webapp is another project; it
 only uses this service's HTTP API.
 
-**Where it is going:** a simple app in which a customer sees the plans available at checkout, picks one and creates a
+**Where it is going:** a simple app in which a customer sees the quotes of the plans for a purchase, picks one and creates a
 loan, and, from their dashboard, picks a date and sees the state of the loan on that day. **No real money moves**: the
 state is a simulation worked out from the loan's schedule and the date picked (a 12-month monthly loan shows its whole
 calendar on day 1, and, on month 6, the payments up to then as done and the calendar of the rest). The features that
-serve it are 1, 2, 3, 5, 6, 7 and 19; features 9 to 12 and 14 to 16 assume payments that really happen, and are to be
+serve it are 1, 2, 3, 5, 7 and 19; features 9 to 12 and 14 to 16 assume payments that really happen, and are to be
 reviewed (see "Questions open" at the end).
 
 ## Rules for every feature
@@ -38,8 +38,8 @@ reviewed (see "Questions open" at the end).
 | 3 | Loan quote and schedule | 1 |
 | 4 | Credit decision | 2, 3 |
 | 5 | Idempotency | |
-| 6 | Checkout sessions | 2, 3, 5 |
-| 7 | Loans | 4, 5, 6 |
+| 6 | Checkout sessions (dropped) | |
+| 7 | Loans | 3, 4, 5 |
 | 8 | Ledger (out for now: `specs/TODO.md`) | |
 | 9 | Payments | 5, 7, 8 |
 | 10 | Early payoff | 3, 9 |
@@ -64,9 +64,9 @@ usable from the webapp; the rest makes it robust.
 | 3 | 2 Users and merchants | The two parties every later feature refers to. |
 | 4 | 5 Idempotency | A foundation the next features use. |
 | 5 | (8 Ledger) | Out for now: `specs/TODO.md`. |
-| 6 | 6 Checkout sessions | How a purchase starts. |
+| 6 | (6 Checkout sessions) | Dropped: see feature 6. |
 | 7 | 4 Credit decision | Needed to accept a loan. |
-| 8 | 7 Loans | The central feature. After it, a webapp can show checkout and the customer's loans. |
+| 8 | 7 Loans | The central feature. After it, a webapp can show the quotes and the customer's loans. |
 | 9 | 9 Payments | Money moves for the first time. |
 | 10 | 12 Automatic collection | Needs payments and loans. |
 | 11 | 14 Metrics and health | Measures what exists by now (loans, payments, the job). |
@@ -175,26 +175,26 @@ $1,000.00 in MONTHS_12 at 30% gives a schedule whose principals add up to $1,000
 ---
 
 ## 4. Credit decision
-Decides whether a customer can take a loan for an amount, and says why.
+Decides whether a user can take a loan for an amount, and says why.
 
 **Requirements**
-1. A decision has: `customerId`, `amount`, `result` (`APPROVED` or `DECLINED`), `reasons[]`, `decidedAt`. Every decision
+1. A decision has: `userId`, `amount`, `result` (`APPROVED` or `DECLINED`), `reasons[]`, `decidedAt`. Every decision
    is stored, approved or not.
 2. Rules (all must hold to approve):
    * `AMOUNT_EXCEEDS_AVAILABLE_CREDIT`: the amount is at most `creditLimit` minus the principal still unpaid in the
-     customer's active loans.
-   * `HAS_OVERDUE_INSTALLMENT`: the customer has no installment overdue.
+     user's active loans.
+   * `HAS_OVERDUE_INSTALLMENT`: the user has no installment overdue.
    * `TOO_MANY_ACTIVE_LOANS`: at most 3 active loans (proposed).
 3. A declined decision lists every rule that failed, not only the first one.
-4. `POST /v1/customers/{customerId}/credit-decisions` with `{ "amount": ... }` returns the decision (201). It does not
+4. `POST /v1/users/{userId}/credit-decisions` with `{ "amount": ... }` returns the decision (201). It does not
    create a loan.
-5. The rules about active loans and overdue installments (2) read the customer's loans through an OUT port. Until loans
-   exist (7), its implementation says the customer has none; 7 replaces it with the real one.
-6. A decision is valid for 15 minutes (proposed). Loan creation (7) reuses a valid approval for the same customer and
+5. The rules about active loans and overdue installments (2) read the user's loans through an OUT port. Until loans
+   exist (7), its implementation says the user has none; 7 replaces it with the real one.
+6. A decision is valid for 15 minutes (proposed). Loan creation (7) reuses a valid approval for the same user and
    amount, and decides again otherwise.
 
 **Out of scope:** credit bureau data, scoring, adverse action letters.
-**Errors:** `VALIDATION_FAILED`, `CUSTOMER_NOT_FOUND`, `FORBIDDEN`. A decline is not an error: it is a 201 with
+**Errors:** `VALIDATION_FAILED`, `USER_NOT_FOUND`, `FORBIDDEN`. A decline is not an error: it is a 201 with
 `DECLINED`.
 
 ---
@@ -219,51 +219,35 @@ Retrying a request that changes something never does it twice. Built in `specs/L
 
 ---
 
-## 6. Checkout sessions
-How a merchant starts a purchase.
-
-**Requirements**
-1. `POST /v1/checkout-sessions` (merchant, idempotent) with `amount`, `merchantReference` (their order id, up to 64
-   characters) and `returnUrl`. Returns 201 with `id`, `status` `OPEN`, `expiresAt` and the plans available for that amount
-   (1), each with its quote (3).
-2. A session expires 30 minutes after creation (proposed). `GET /v1/checkout-sessions/{sessionId}` shows it, with status
-   `OPEN`, `COMPLETED` (a loan was created from it) or `EXPIRED`. Expiry is calculated from the clock when it is read;
-   nothing has to run.
-3. The merchant can read their own sessions only. The customer who opens the session can read it too (the session
-   carries no customer until a loan is created).
-4. A merchant cannot create two sessions with the same `merchantReference` (409), unless the earlier one expired.
-5. `returnUrl` must be an `https` URL (or `http://localhost` in the local profile).
-
-**Out of scope:** the page the customer sees (webapp), carts and line items, webhooks to the merchant (see `out_of_scope_v1.md`).
-**Errors:** `VALIDATION_FAILED`, `MERCHANT_NOT_FOUND`, `DUPLICATE_MERCHANT_REFERENCE` (409), `CHECKOUT_NOT_FOUND`,
-`CHECKOUT_EXPIRED` (409).
+## 6. Checkout sessions (dropped)
+Dropped: in a simple app with no real money, a session saves nothing that matters. The customer sees the quotes for an
+amount (3) and, when they pick a plan, the loan is created directly (7), with the merchant and the amount in the request.
+Request keys (5) already make the creation safe to repeat.
 
 ---
 
 ## 7. Loans
-The customer accepts a plan in a checkout session, and a loan is created.
+The customer picks a plan for a purchase from a merchant, and a loan is created.
 
 **Requirements**
-1. `POST /v1/checkout-sessions/{sessionId}/loans` (customer, idempotent) with `plan` (code) and `paymentMethodId`. Returns
-   201 with the loan.
-2. In one transaction: the session must be `OPEN`; the credit decision (4) must approve; the loan and its schedule (3,
-   with the start date today) are saved; the session becomes `COMPLETED`. If anything fails, nothing is saved.
-3. A loan has: `id`, `customerId`, `merchantId`, `sessionId`, `paymentMethodId`, a copy of the plan's terms (`planCode`,
+1. `POST /v1/loans` (customer, idempotent) with `merchantId`, `amount` and `plan` (code). The loan belongs to the signed-in user (`userId`), who is not
+   sent in the body. Returns 201 with the loan.
+2. In one transaction: the merchant must exist; the credit decision (4) must approve; the loan and its schedule (3,
+   with the start date today) are saved. If anything fails, nothing is saved.
+3. A loan has: `id`, `userId`, `merchantId`, a copy of the plan's terms (`planCode`,
    `apr`, `frequency`, `installments`), `amount`, `status`, `installments[]` and `createdAt`. The schedule is saved as it was quoted and never recalculated, except by a refund (11) or a payoff (10).
 4. **Status:** `ACTIVE` → `PAID_OFF` (all installments paid) or `REFUNDED` (fully refunded). No other changes are
    possible; any other attempt is rejected.
 5. Each installment has a status: `SCHEDULED`, `PAID`, `OVERDUE` (the due date is past and it is not paid; calculated from
    the clock when read, nothing has to run).
 6. Nothing is charged when the loan is created, whatever the plan: no installment is due that day. The automatic
-   collection (12) charges each installment on its due date with the loan's payment method.
-7. Two customers cannot use the same session: the second request gets `CHECKOUT_ALREADY_COMPLETED` (409), also when the
-   two requests arrive together (a lock or a version check on the session).
-8. `GET /v1/customers/{customerId}/loans` lists the customer's loans (paged; filter by `status`).
-   `GET /v1/loans/{loanId}` shows one with its schedule. Only the customer can read their loans.
+   collection (12) charges each installment on its due date.
+7. `GET /v1/users/{userId}/loans` lists the user's loans (paged; filter by `status`).
+   `GET /v1/loans/{loanId}` shows one with its schedule. Only the user the loan belongs to can read it.
 
 **Out of scope:** changing the plan after creation, transferring loans.
-**Errors:** `CHECKOUT_NOT_FOUND`, `CHECKOUT_EXPIRED`, `CHECKOUT_ALREADY_COMPLETED`, `CREDIT_DECLINED` (422, with the
-reasons), `LOAN_NOT_FOUND`, `PAYMENT_FAILED` (422).
+**Errors:** `VALIDATION_FAILED`, `MERCHANT_NOT_FOUND`, `CREDIT_DECLINED` (422, with the
+reasons), `LOAN_NOT_FOUND`.
 
 ---
 

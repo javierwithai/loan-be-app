@@ -232,17 +232,17 @@ The customer picks a plan for a purchase from a merchant, and a loan is created.
 **Requirements**
 1. `POST /v1/loans` (customer, idempotent) with `merchantId`, `amount` and `plan` (code). The loan belongs to the signed-in user (`userId`), who is not
    sent in the body. Returns 201 with the loan.
-2. In one transaction: the merchant must exist; the credit decision (4) must approve; the loan and its schedule (3,
-   with the start date today) are saved. If anything fails, nothing is saved.
+2. In one transaction: the merchant must exist; the credit decision (4, a later ticket: until then every loan is
+   accepted) must approve; the loan and its schedule (3, with the start date today) are saved. If anything fails,
+   nothing is saved.
 3. A loan has: `id`, `userId`, `merchantId`, a copy of the plan's terms (`planCode`,
    `apr`, `frequency`, `installments`), `amount`, `status`, `installments[]` and `createdAt`. The schedule is saved as it was quoted and never recalculated, except by a refund (11) or a payoff (10).
-4. **Status:** `ACTIVE` → `PAID_OFF` (all installments paid) or `REFUNDED` (fully refunded). No other changes are
-   possible; any other attempt is rejected.
-5. Each installment has a status: `SCHEDULED`, `PAID`, `OVERDUE` (the due date is past and it is not paid; calculated from
-   the clock when read, nothing has to run).
+4. **Status:** `ACTIVE` for now. `PAID_OFF` and `REFUNDED` are in `specs/TODO.md`.
+5. Each installment has a state: `PAID`, `NOT_PAID` or none (null: no meaningful state). A new loan's installments have
+   none; the loan state on a date (19) sets it.
 6. Nothing is charged when the loan is created, whatever the plan: no installment is due that day. The automatic
    collection (12) charges each installment on its due date.
-7. `GET /v1/users/{userId}/loans` lists the user's loans (paged; filter by `status`).
+7. `GET /v1/users/{userId}/loans` lists all the user's loans, newest first (no paging, no filter).
    `GET /v1/loans/{loanId}` shows one with its schedule. Only the user the loan belongs to can read it.
 
 **Out of scope:** changing the plan after creation, transferring loans.

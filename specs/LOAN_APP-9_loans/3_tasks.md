@@ -15,9 +15,9 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 
 ## Domain
 [x]1. Add the subject `LOAN`, the `ProblemCode` `LOAN_NOT_FOUND` and `LoanNotFoundException` with its line of `refusalForLog` (the advice answers it with a placeholder until task 11), and the sentences of the loan's fields.
-[]2. Add the models `Loan`, `LoanInstallment`, `LoanValues`, `NewLoan`, `LoanStatus` and `InstallmentState`, with the computed totals of `Loan`.
-[]3. Add `LoanValidator` (amount greater than 0, start date not before today, all problems at once).
-[]4. Create a loan: the `CreateLoan` IN port, the `SaveLoan` OUT port with its placeholder, and `CreateLoanService` (order of the steps, the quote called with the start date or today, the request key, nothing saved on any failure, the log line).
+[x]2. Add the models `Loan`, `LoanInstallment`, `LoanStatus` and `InstallmentState`, with the computed totals. (`LoanValues` goes with its validator in task 3 and `NewLoan` with `SaveLoan` in task 4: a model that no code uses yet has nothing to test.)
+[]3. Add `LoanValues` and `LoanValidator` (amount greater than 0, start date not before today, all problems at once).
+[]4. Create a loan: the `CreateLoan` IN port, `NewLoan`, the `SaveLoan` OUT port with its placeholder, and `CreateLoanService` (order of the steps, the quote called with the start date or today, the request key, nothing saved on any failure, the log line).
 []5. List the loans of a user: the `ListLoans` IN port, the `FindLoansByUser` OUT port with its placeholder, and `ListLoansService`.
 []6. Get a loan: the `GetLoan` IN port, the `FindLoan` OUT port with its placeholder, and `GetLoanService` (missing or another user's: not found).
 []7. Domain finished: the layer's checks (no new code).

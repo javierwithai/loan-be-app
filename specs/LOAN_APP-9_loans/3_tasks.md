@@ -30,7 +30,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 ## List the loans of a user
 [x]8. Domain: the `ListLoans` IN port, the `FindLoansByUser` OUT port with its placeholder, and `ListLoansService`.
 [x]9. Repository: find by user, newest first (same instant: by id). Remove the placeholder and its test. Finish the layer.
-[]10. Controller: `GET /v1/users/{userId}/loans` with its OpenAPI annotations. Finish the layer.
+[x]10. Controller: `GET /v1/users/{userId}/loans` with its OpenAPI annotations. Finish the layer.
 []11. End to end: a user lists their loans (newest first), another user's loans are refused, and a user with none gets an empty list. Then `./mvnw verify` and the gates pass.
 
 ## Get a loan

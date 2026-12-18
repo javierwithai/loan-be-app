@@ -8,6 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 interface LoanJpaRepository : JpaRepository<LoanEntity, Long> {
 
     /** The loans of a user, newest first: the last created, and for the same instant the one with the greater id. */
+    /** The loan with its installments, or null if no loan has that id. */
+    @EntityGraph(attributePaths = ["installments"])
+    fun findWithInstallmentsById(id: Long): LoanEntity?
+
     @EntityGraph(attributePaths = ["installments"])
     fun findByUserIdOrderByCreatedAtDescIdDesc(userId: Long): List<LoanEntity>
 }

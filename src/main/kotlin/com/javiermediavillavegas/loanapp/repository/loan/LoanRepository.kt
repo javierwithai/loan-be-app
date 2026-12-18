@@ -23,7 +23,6 @@ class LoanRepository(
             jpaRepository.findByUserIdOrderByCreatedAtDescIdDesc(input.userId).map(adapter::toModel),
         )
 
-    // TODO(2026-12-18, Javier) LOAN_APP-9: implemented in Repositories (task 13).
     override fun find(input: FindLoan.Input): FindLoan.Output =
-        throw UnsupportedOperationException("Not implemented yet")
+        FindLoan.Output(jpaRepository.findWithInstallmentsById(input.loanId)?.let(adapter::toModel))
 }

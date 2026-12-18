@@ -29,6 +29,13 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * A merchant is a business that sells to customers. It is **not a user**: it never signs in or borrows.
 * Merchants cannot register themselves: an operator registers them, and only operators can read them.
 
+## No real money moves
+* The product is a simple app in which a customer sees the plans at checkout, picks one, creates a loan, and, from their
+  dashboard, picks a date and sees the state of the loan on that day. No payment is ever made: the state is a simulation
+  worked out from the loan's schedule and the date (an installment counts as paid when its due date is on or before the
+  date picked).
+* The webapp is not built here. This service only gives it what it needs.
+
 ## Request keys
 * A request key makes a retry safe: once an operation was done with a key, the same key is told that the operation was
   already performed, and nothing is done again.

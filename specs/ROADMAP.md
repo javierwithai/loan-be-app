@@ -10,6 +10,13 @@ The product: a "pay over time" service. A customer buys from a merchant and pays
 The price of the loan is known before accepting it, and there are no hidden fees. The webapp is another project; it
 only uses this service's HTTP API.
 
+**Where it is going:** a simple app in which a customer sees the plans available at checkout, picks one and creates a
+loan, and, from their dashboard, picks a date and sees the state of the loan on that day. **No real money moves**: the
+state is a simulation worked out from the loan's schedule and the date picked (a 12-month monthly loan shows its whole
+calendar on day 1, and, on month 6, the payments up to then as done and the calendar of the rest). The features that
+serve it are 1, 2, 3, 5, 6, 7 and 19; features 9 to 12 and 14 to 16 assume payments that really happen, and are to be
+reviewed (see "Questions open" at the end).
+
 ## Rules for every feature
 * **Money** is an amount in cents (an integer) in one currency, USD. There are no floating point numbers for money. A
   rounding rule is written in each feature that divides money.
@@ -32,8 +39,8 @@ only uses this service's HTTP API.
 | 4 | Credit decision | 2, 3 |
 | 5 | Idempotency | |
 | 6 | Checkout sessions | 2, 3, 5 |
-| 7 | Loans | 4, 5, 6, 8 |
-| 8 | Ledger | |
+| 7 | Loans | 4, 5, 6 |
+| 8 | Ledger (out for now: `specs/TODO.md`) | |
 | 9 | Payments | 5, 7, 8 |
 | 10 | Early payoff | 3, 9 |
 | 11 | Refunds | 8, 9 |
@@ -44,6 +51,7 @@ only uses this service's HTTP API.
 | 16 | Operations API | 7, 9, 12 |
 | 17 | Container image and deployment (later) | |
 | 18 | Plain-language loan explanation (later) | 7 |
+| 19 | Loan state on a date (simulation) | 7 |
 
 ## Suggested order of tickets
 Each step can be released on its own, and each only uses what is before it. The first round ends with the service being
@@ -55,7 +63,7 @@ usable from the webapp; the rest makes it robust.
 | 2 | 3 Loan quote and schedule | The core calculation, with no database: the best place to get the money rules right. |
 | 3 | 2 Users and merchants | The two parties every later feature refers to. |
 | 4 | 5 Idempotency | A foundation the next features use. |
-| 5 | 8 Ledger | Loans and payments write to it, so it exists before them. |
+| 5 | (8 Ledger) | Out for now: `specs/TODO.md`. |
 | 6 | 6 Checkout sessions | How a purchase starts. |
 | 7 | 4 Credit decision | Needed to accept a loan. |
 | 8 | 7 Loans | The central feature. After it, a webapp can show checkout and the customer's loans. |
@@ -259,24 +267,9 @@ reasons), `LOAN_NOT_FOUND`, `PAYMENT_FAILED` (422).
 
 ---
 
-## 8. Ledger
-Every money movement is written as double-entry accounting, so each cent can be traced.
-
-**Requirements**
-1. A ledger entry has: `id`, `loanId`, `type`, `debitAccount`, `creditAccount`, `amount`, `createdAt`, and the id of the
-   operation that caused it (a payment, a refund...).
-2. Accounts: `CUSTOMER_RECEIVABLE_PRINCIPAL`, `CUSTOMER_RECEIVABLE_INTEREST`, `MERCHANT_PAYABLE`, `CASH`,
-   `INTEREST_INCOME`.
-3. Movements: loan creation (the merchant is owed the amount; the customer owes principal and interest), payment
-   (cash in, receivable down), refund (the reverse).
-4. Entries are only added, never changed or deleted. A mistake is corrected with a new, opposite entry.
-5. Invariants, checked by tests and by a consistency query: the debits and the credits of every operation are equal; for
-   every loan, what the customer owes equals the unpaid principal and interest of its schedule (checked once loans exist,
-   in 7).
-6. Written in the same transaction as the operation that causes it.
-7. `GET /v1/loans/{loanId}/ledger` (operator, see 16) lists the entries of a loan.
-
-**Out of scope:** reports, accounting periods, exports.
+## 8. Ledger (out for now)
+Left out for now, by decision: nothing in the product as it is going needs it, since no real money moves. Its specification
+is kept in `out_of_scope_v1.md`, section 6, and it is in `specs/TODO.md`. The number stays so the others do not change.
 
 ---
 
@@ -469,8 +462,35 @@ Shows how the project can use AI in the product, with guardrails.
 
 ---
 
+## 19. Loan state on a date (simulation)
+What a loan would look like on a day the customer picks. Nothing is stored and no money moves: it is worked out from the
+loan's schedule (7) and the date. This is what the customer's dashboard shows. Proposed, to be discussed when it becomes a
+ticket.
+
+**Requirements**
+1. `GET /v1/loans/{loanId}/state?date=...` (`date` is optional, default today) returns the state of the loan on that date.
+2. An installment is counted as paid when its due date is on or before the date, as if it had been collected that day. So
+   with monthly installments, on the last day of month 6 six are paid, and the day before only five.
+3. The answer has: the date, the installments paid (with their due dates and amounts), the installments still to pay (the
+   calendar of what is left), the principal and the interest paid so far and still to pay, and the next due date (none if
+   all are paid).
+4. A date before the loan was created is refused. A date after the last installment shows the loan as paid off.
+5. Only the customer of the loan can read it.
+
+**Out of scope:** real payments, late or missed payments, early payoff, anything stored.
+**Errors:** `VALIDATION_FAILED`, `LOAN_NOT_FOUND`, `FORBIDDEN`.
+
+---
+
 ## Decisions taken
 The product (with plans in the database and managed through the API), interest as simple interest with equal installments,
 monthly plans due at the end of the month (and of the next one if fewer than 15 days are left), the suggested order of
 tickets, and what is left out of version 1 (`out_of_scope_v1.md`). Anything new that comes up while writing a ticket's
 spec is discussed then.
+
+## Questions open
+The goal above (no real money moves) leaves these features without an obvious place, to be decided one at a time:
+* 9 Payments, 10 Early payoff, 11 Refunds and 12 Automatic collection: they move money and keep payments. Do they stay, in
+  a simulated form, or are they dropped?
+* 14 Metrics and health, 15 Loan history and 16 Operations API: they read what payments and collection store.
+* 4 Credit decision: it reads the customer's active loans and overdue installments, which a simulation never makes overdue.

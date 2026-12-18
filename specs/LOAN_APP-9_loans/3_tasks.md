@@ -24,7 +24,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 ## Create a loan
 [x]4. Domain: the `CreateLoan` IN port, `NewLoan`, the `SaveLoan` OUT port with its placeholder, and `CreateLoanService` (order of the steps, the quote called with the start date or today, the request key, nothing saved on any failure, the log line).
 [x]5. Repository: `V5__create_loan.sql` and the `repository/loan` entities and adapter: each CHECK and foreign key, a null installment state, and `LoanRepository.save` of a loan with its installments together (all or nothing). Remove the `SaveLoan` placeholder and its test. Finish the layer (it runs the checks of tasks 1 to 4 too).
-[]6. Controller: `POST /v1/users/{userId}/loans`: request (missing fields all at once, decimal amount, start date read as text), validator, adapter, response, `Location`, the answers it produces (user, merchant and plan not found, plan retired, outside limits, too small, key already used) and its OpenAPI annotations. Finish the layer.
+[x]6. Controller: `POST /v1/users/{userId}/loans`: request (missing fields all at once, decimal amount, start date read as text), validator, adapter, response, `Location`, the answers it produces (user, merchant and plan not found, plan retired, outside limits, too small, key already used) and its OpenAPI annotations. Finish the layer.
 []7. End to end: create and read the loan from the database, a retry with the same key, two requests at once, and a failure that saves nothing. Written and approved, then `./mvnw verify` and the gates pass before the next use case.
 
 ## List the loans of a user

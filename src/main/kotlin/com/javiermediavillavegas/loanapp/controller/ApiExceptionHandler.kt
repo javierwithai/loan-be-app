@@ -340,8 +340,12 @@ private fun subjectOf(request: WebRequest): Subject {
     return when {
         path.startsWith(PAYMENT_PLANS_PATH) -> Subject.PAYMENT_PLAN
         path.startsWith(QUOTES_PATH) -> Subject.QUOTE
+        LOANS_OF_A_USER.matches(path) -> Subject.LOAN
         path.startsWith(USERS_PATH) -> Subject.USER
         path.startsWith(MERCHANTS_PATH) -> Subject.MERCHANT
         else -> Subject.REQUEST
     }
 }
+
+/** The loans of a user live under the user's path, so they have to be told apart from the user's own endpoints. */
+private val LOANS_OF_A_USER = Regex("$USERS_PATH/[^/]+/loans(/.*)?")

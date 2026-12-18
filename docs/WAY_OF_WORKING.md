@@ -138,15 +138,19 @@ TICKETS
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
-* Usually, new features need to add files and code in different layers of the app. We will go layer by layer always.
-* We follow this order:
-  * Domain
-  * Repositories
-  * Controller
-  * End-to-end tests (see TEST DESIGN in TESTING.md)
+* Usually, new features need to add files and code in different layers of the app. We work by use case (one IN port,
+  e.g. create a loan, list loans), and within each use case, layer by layer:
+  * Each use case goes in its own tasks, never mixed with another use case's, and is finished through all its layers
+    before the next use case starts.
+  * Within a use case, we follow this order:
+    * Domain
+    * Repositories
+    * Controller
+  * After all the use cases: End-to-end tests (see TEST DESIGN in TESTING.md)
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
   quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included),
-  and detekt and Semgrep report no findings (README.md says how to run them). Only then do we start the next one.
+  and detekt and Semgrep report no findings (README.md says how to run them). Only then do we start the next one
+  (the next layer of the use case, or, after its last layer, the next use case).
   A layer can have one or several commits, depending on whether its changes belong semantically to different
   commits.
   * The analysis (SonarQube, JaCoCo, detekt and Semgrep) is always run before a layer is finished. If SonarQube is

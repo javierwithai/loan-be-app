@@ -50,7 +50,7 @@ How tests are written: what test code looks like and how tests are designed. Abo
 
 * Controllers are tested with @WebMvcTest slice tests, mocking the IN ports.
 
-* When a feature is finished, it gets end-to-end tests: one per use case.
+* When a use case is finished, it gets its end-to-end tests: one for the use case.
   * They go through the whole app: an HTTP request -> controller -> service -> repository -> the TestContainers MySQL,
     with MockServer for external services. They check the response and, where relevant, the database.
   * They cover the happy path and the most important error. The detailed cases stay in the layer tests.

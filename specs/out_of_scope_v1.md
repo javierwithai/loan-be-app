@@ -57,3 +57,25 @@ happened, and there are none yet.
 
 **To add it later:** the requirements above, plus the events that refunds (11) and automatic collection (12) would
 publish, and, if wanted, a loan history (15) that reads the events instead of the stored data.
+
+## 6. Ledger (roadmap feature 8)
+Every money movement is written as double-entry accounting, so each cent can be traced.
+
+**Decision:** not now. The product is going to a simulation in which no real money moves (`ROADMAP.md`), so nothing needs
+to be traced. It is in `TODO.md` in case real movements come.
+
+**Requirements**
+1. A ledger entry has: `id`, `loanId`, `type`, `debitAccount`, `creditAccount`, `amount`, `createdAt`, and the id of the
+   operation that caused it (a payment, a refund...).
+2. Accounts: `CUSTOMER_RECEIVABLE_PRINCIPAL`, `CUSTOMER_RECEIVABLE_INTEREST`, `MERCHANT_PAYABLE`, `CASH`,
+   `INTEREST_INCOME`.
+3. Movements: loan creation (the merchant is owed the amount; the customer owes principal and interest), payment
+   (cash in, receivable down), refund (the reverse).
+4. Entries are only added, never changed or deleted. A mistake is corrected with a new, opposite entry.
+5. Invariants, checked by tests and by a consistency query: the debits and the credits of every operation are equal; for
+   every loan, what the customer owes equals the unpaid principal and interest of its schedule (checked once loans exist,
+   in 7).
+6. Written in the same transaction as the operation that causes it.
+7. `GET /v1/loans/{loanId}/ledger` (operator, see 16) lists the entries of a loan.
+
+**Out of scope:** reports, accounting periods, exports.

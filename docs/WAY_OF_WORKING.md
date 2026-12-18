@@ -32,7 +32,7 @@ COMMITS
   * Use small, frequent commits rather than large, infrequent ones.
   * Only commit when:
     1. ALL tests are passing: the normal tests (./mvnw test) on every commit, and the end-to-end tests too (./mvnw
-       verify) at the end of the feature.
+       verify) at the end of each use case.
     2. Test coverage is 100%, lines and branches (./mvnw test jacoco:report; see TEST CODE in TESTING.md). If it is
        not, new tests are added.
     3. The build has no warnings (they fail it).
@@ -101,12 +101,14 @@ TICKETS
   * 2_design.md: how the spec's inputs, outputs and state are reached and built. Agreed before any code is written. It
     has at least two clear sections, MODELS and API:
     * MODELS: the models, or the additions to the existing ones, that the feature needs, drafted.
-    * Models and any other object (exceptions, requests and responses, port inputs and outputs) are specified as
-      objects, in a pseudo-language that is not tied to Kotlin:
+    * Models and any other object (exceptions, requests and responses, port inputs and outputs, database tables) are
+      specified as objects, in a pseudo-language that is not tied to Kotlin:
       object A
         - b: String
         - c: Long?          (a ? marks what is optional)
       A short comment says what a field is when its name does not (units, computed from other fields).
+      The properties that fill an object are listed one per line, never run together in a sentence or a paragraph
+      (a table is the same: its columns are listed one per line, with their type and constraints in parentheses).
     * API: precisely how the communication with the outside world will be. It does not have to be HTTP. For HTTP it has
       * ENDPOINT: method and path, as in
         GET /root-path/version-path/resource-path/id-of-the-resource?params
@@ -136,15 +138,21 @@ TICKETS
 * template_init_spec/ is not a ticket: it is the record of how this project's template was built.
 
 ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
-* Usually, new features need to add files and code in different layers of the app. We will go layer by layer always.
-* We follow this order:
-  * Domain
-  * Repositories
-  * Controller
-  * End-to-end tests (see TEST DESIGN in TESTING.md)
+* Usually, new features need to add files and code in different layers of the app. We work by use case (one IN port,
+  e.g. create a loan, list loans), and within each use case, layer by layer:
+  * Each use case goes in its own tasks, never mixed with another use case's, and is finished through all its layers
+    before the next use case starts.
+  * Within a use case, we follow this order:
+    * Domain
+    * Repositories
+    * Controller
+    * End-to-end tests of the use case (see TEST DESIGN in TESTING.md)
+  * The next use case starts only when the whole suite (end-to-end tests included), the verification and the gates
+    pass: ./mvnw verify, SonarQube, detekt and Semgrep.
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
   quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included),
-  and detekt and Semgrep report no findings (README.md says how to run them). Only then do we start the next one.
+  and detekt and Semgrep report no findings (README.md says how to run them). Only then do we start the next one
+  (the next layer of the use case, or, after its last layer, the next use case).
   A layer can have one or several commits, depending on whether its changes belong semantically to different
   commits.
   * The analysis (SonarQube, JaCoCo, detekt and Semgrep) is always run before a layer is finished. If SonarQube is
@@ -171,7 +179,7 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   is finished.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property class
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
-* End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs
+* End-to-end tests run at the end of each use case, after all the other checks: the full build (./mvnw verify) runs
   them last, only when everything before them passed.
-  * They are a task of their own. They have no skeleton or failing run: they are written, approved and then run. If
+  * They are a task of their own, the last of the use case. They have no skeleton or failing run: they are written, approved and then run. If
     one fails, the code is fixed.

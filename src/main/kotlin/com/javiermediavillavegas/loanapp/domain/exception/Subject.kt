@@ -9,6 +9,7 @@ enum class Subject {
     QUOTE,
     USER,
     MERCHANT,
+    LOAN,
 
     /** The request itself and no resource: who is asking, a body that cannot be read, an unknown endpoint. */
     REQUEST,

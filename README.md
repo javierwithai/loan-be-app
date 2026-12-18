@@ -21,6 +21,9 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `GET /v1/users/{userId}` | that user | Reads a user's data. Nobody else can, an operator included. |
 | `POST /v1/merchants` | operator | Registers a merchant (`{ "name": "Book Store" }`). It needs the `Idempotency-Key` header. |
 | `GET /v1/merchants/{merchantId}` | operator | Reads a merchant. |
+| `POST /v1/users/{userId}/loans` | that user | Takes a loan: `merchantId`, `amount` (in cents), `plan` (a plan code) and an optional `startDate` (`yyyy-mm-dd`, default today) in the body. The loan has the schedule that `GET /v1/quotes` gives. It needs the `Idempotency-Key` header. Nothing is charged. |
+| `GET /v1/users/{userId}/loans` | that user | Lists the user's loans, newest first, each with its installments. |
+| `GET /v1/users/{userId}/loans/{loanId}` | that user | Reads one of the user's loans. A loan of another user is "not found", as one that does not exist. |
 
 An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
 the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
@@ -30,7 +33,7 @@ the gateway). A new user gets the credit limit in `app.users.default-credit-limi
 is a user, a customer or a merchant is in `specs/IMPORTANT_NOTES.md`.
 
 An operation that must not be done twice needs an `Idempotency-Key` header: a text of up to 64 characters that the caller
-makes up. For now only registering a merchant does. A key can be used once, for ever, by anyone, so callers should make
+makes up. For now registering a merchant and taking a loan do. A key can be used once, for ever, by anyone, so callers should make
 them random (a UUID is fine). A repeat gets a 409 `OPERATION_ALREADY_PERFORMED` ("The operation has already been
 performed.") and nothing is done. A request that was refused or failed keeps no key. The service remembers only the key:
 not the answer, not who sent it, and it does not compare the request with the first one.

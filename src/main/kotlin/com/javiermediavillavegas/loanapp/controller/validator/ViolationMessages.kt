@@ -16,6 +16,7 @@ internal object ViolationMessages {
     private const val CODE_FORMAT =
         "The plan code must start with a capital letter and use only capital letters, digits and _."
     private const val INVALID_EMAIL = "Enter a valid email address."
+    private const val PURCHASE_AMOUNT = "purchase amount"
 
     /** The words of one subject: what a person calls its fields, and the problems that get a sentence of their own. */
     private class Wording(
@@ -32,7 +33,7 @@ internal object ViolationMessages {
             "aprBasisPoints" to "interest rate",
             "minAmount" to "minimum purchase",
             "maxAmount" to "maximum purchase",
-            "amount" to "purchase amount",
+            "amount" to PURCHASE_AMOUNT,
             "status" to "plan status",
             "planId" to "plan",
         ),
@@ -40,7 +41,7 @@ internal object ViolationMessages {
     )
 
     private val quote = Wording(
-        labels = mapOf("amount" to "purchase amount", "plan" to "payment plan", "startDate" to "start date"),
+        labels = mapOf("amount" to PURCHASE_AMOUNT, "plan" to "payment plan", "startDate" to "start date"),
     )
 
     private val user = Wording(
@@ -69,6 +70,22 @@ internal object ViolationMessages {
     private val merchant = Wording(
         labels = mapOf("merchantId" to "merchant"),
         sentences = missing("name", "Enter a name."),
+    )
+
+    private val loan = Wording(
+        labels = mapOf(
+            "merchantId" to "merchant",
+            "amount" to PURCHASE_AMOUNT,
+            "plan" to "payment plan",
+            "startDate" to "start date",
+            "userId" to "user",
+            "loanId" to "loan",
+        ),
+        sentences = mapOf(
+            ("merchantId" to FieldViolation.Code.REQUIRED) to "Choose a merchant.",
+            // A decimal amount (10.5 cents) is not a number we can use, whatever the wording of the code.
+            ("amount" to FieldViolation.Code.INVALID) to "The purchase amount must be a number.",
+        ),
     )
 
     /** A field with no special words is called by its API name. */
@@ -131,6 +148,7 @@ internal object ViolationMessages {
         Subject.QUOTE -> quote
         Subject.USER -> user
         Subject.MERCHANT -> merchant
+        Subject.LOAN -> loan
         Subject.REQUEST -> request
     }
 

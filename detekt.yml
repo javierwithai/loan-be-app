@@ -4,3 +4,9 @@ performance:
   SpreadOperator:
     # Spring's runApplication takes the program arguments as a vararg, so main has to spread them. It is one call, once.
     excludes: ['**/Application.kt']
+complexity:
+  CyclomaticComplexMethod:
+    # domainException and refusalForLog are each one exhaustive `when` over the sealed DomainException (ARCHITECTURE.md,
+    # ERRORS): a new exception without an answer must not compile, so each one adds a branch. Detekt can only exclude
+    # the file, not the two functions.
+    excludes: ['**/ApiExceptionHandler.kt']

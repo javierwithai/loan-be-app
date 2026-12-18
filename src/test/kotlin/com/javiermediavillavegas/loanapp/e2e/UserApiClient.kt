@@ -17,9 +17,9 @@ class UserApiClient(port: Int, private val contextPath: String) {
     fun readUser(userId: Long, requestingUserId: Long?) =
         http.send(HttpMethod.GET, "/v1/users/$userId", userId = requestingUserId?.toString())
 
-    /** Registers a merchant as [requestingUserId] (`null` sends no header). */
-    fun registerMerchant(merchant: TestMerchant, requestingUserId: Long?) =
-        http.send(HttpMethod.POST, "/v1/merchants", merchant.json(), requestingUserId?.toString())
+    /** Registers a merchant as [requestingUserId] with [idempotencyKey] (`null` sends no header in either case). */
+    fun registerMerchant(merchant: TestMerchant, requestingUserId: Long?, idempotencyKey: String?) =
+        http.send(HttpMethod.POST, "/v1/merchants", merchant.json(), requestingUserId?.toString(), idempotencyKey)
 
     /** Reads a merchant as [requestingUserId] (`null` sends no header). */
     fun readMerchant(merchantId: Long, requestingUserId: Long?) =

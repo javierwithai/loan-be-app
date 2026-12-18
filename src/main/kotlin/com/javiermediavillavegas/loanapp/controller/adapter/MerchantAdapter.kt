@@ -12,8 +12,16 @@ import org.springframework.stereotype.Component
 class MerchantAdapter {
 
     /** The request must have been validated: the name is not null, which is why `!!` is safe here. */
-    fun toRegisterInput(userId: Long, request: RegisterMerchantRequest): RegisterMerchant.Input =
-        RegisterMerchant.Input(requestingUserId = userId, values = MerchantValues(request.name!!))
+    fun toRegisterInput(
+        userId: Long,
+        idempotencyKey: String,
+        request: RegisterMerchantRequest,
+    ): RegisterMerchant.Input =
+        RegisterMerchant.Input(
+            requestingUserId = userId,
+            values = MerchantValues(request.name!!),
+            idempotencyKey = idempotencyKey,
+        )
 
     fun toResponse(merchant: Merchant): MerchantResponse =
         MerchantResponse(id = merchant.id, name = merchant.name, createdAt = merchant.createdAt)

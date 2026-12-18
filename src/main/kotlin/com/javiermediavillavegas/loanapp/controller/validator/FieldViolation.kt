@@ -2,7 +2,9 @@ package com.javiermediavillavegas.loanapp.controller.validator
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.Subject
+import com.javiermediavillavegas.loanapp.domain.validators.IdempotencyKeyValidator
 
 /**
  * One problem found in a request (ARCHITECTURE.md, ERRORS).
@@ -50,5 +52,19 @@ data class FieldViolation(
         HAS_EMOJI,
         AT_LEAST,
         AT_MOST,
+    }
+
+    companion object {
+        /**
+         * A problem of the domain as the client sees it: its rule is the [Code] with the same name, and its property is
+         * the name the client sent (the request key travels in a header).
+         */
+        fun of(subject: Subject, violation: DomainViolation): FieldViolation {
+            val field = when (violation.property) {
+                IdempotencyKeyValidator.PROPERTY -> ViolationMessages.IDEMPOTENCY_KEY_FIELD
+                else -> violation.property
+            }
+            return FieldViolation(subject, field, Code.valueOf(violation.rule.name), violation.params)
+        }
     }
 }

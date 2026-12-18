@@ -20,7 +20,7 @@ class RegisterMerchantEndToEndTest {
 
     @Test
     fun anOperatorRegistersAMerchantAndCanReadItFromItsLocation() {
-        val created = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID)
+        val created = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID, idempotencyKey = "book-store")
 
         assertThat(created.status).isEqualTo(201)
         assertThat(created.json.path("name").asString()).isEqualTo(BOOK_STORE.name)
@@ -35,8 +35,8 @@ class RegisterMerchantEndToEndTest {
 
     @Test
     fun twoMerchantsCanHaveTheSameNameAndEachHasItsOwnId() {
-        val first = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID)
-        val second = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID)
+        val first = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID, idempotencyKey = "book-store-1")
+        val second = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID, idempotencyKey = "book-store-2")
 
         assertThat(second.status).isEqualTo(201)
         assertThat(second.json.path("id").asLong()).isNotEqualTo(first.json.path("id").asLong())
@@ -44,8 +44,8 @@ class RegisterMerchantEndToEndTest {
 
     @Test
     fun aBlankNameOrOneWithAnEmojiIsRefused() {
-        val blank = api.registerMerchant(BOOK_STORE.copy(name = " "), OPERATOR_USER_ID)
-        val emoji = api.registerMerchant(BOOK_STORE.copy(name = "Books 📚"), OPERATOR_USER_ID)
+        val blank = api.registerMerchant(BOOK_STORE.copy(name = " "), OPERATOR_USER_ID, idempotencyKey = "blank-name")
+        val emoji = api.registerMerchant(BOOK_STORE.copy(name = "Books 📚"), OPERATOR_USER_ID, idempotencyKey = "emoji-name")
 
         assertThat(blank.status).isEqualTo(400)
         assertThat(blank.errorCodes()).containsExactly("BLANK")
@@ -55,7 +55,7 @@ class RegisterMerchantEndToEndTest {
 
     @Test
     fun aCallerWhoIsNotAnOperatorCannotRegisterAndNothingIsStored() {
-        val reply = api.registerMerchant(BOOK_STORE, requestingUserId = ANA.id)
+        val reply = api.registerMerchant(BOOK_STORE, requestingUserId = ANA.id, idempotencyKey = "book-store")
 
         assertThat(reply.status).isEqualTo(403)
         assertThat(reply.problemCode()).isEqualTo("FORBIDDEN")

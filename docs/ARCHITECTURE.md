@@ -91,6 +91,14 @@ DOMAIN
   * Services can use other services via their interfaces. In this particular scenario, it is not necessary to create an 
     OUT port to use that service from another service. We just use the IN port interface.
   * Services using other services must not create cycles.
+  * The one exception to using services via their interfaces is IdempotencyComponent, a concrete class: the facade of
+    everything about a request key (its validator, the check that it was not used and the mark that it was). An
+    operation that is done once for each key uses it in this order: it authorizes, validates the key and its own values
+    together (it joins the problems of the two validators into one ValidationFailedException), asks
+    requireNotPerformed, does the operation, calls markPerformed and logs. The mark joins the operation's transaction
+    (MANDATORY), and the primary key of the keys table refuses a duplicate sent by a simultaneous request: its exception
+    rolls back everything, the operation included. Only changes inside the database are undone, so an operation that
+    calls something outside it (e.g. a payment provider) needs its own answer.
   * One service per use case, that is, one class per IN port (e.g. CreateTaskService), each with only the
     dependencies it needs. A service for all the use cases of a model grew to eight dependencies.
 
@@ -179,6 +187,8 @@ ROUTE DEFINITION
 * Methods
   * GET reads and never changes anything.
   * POST creates and returns 201 with a Location header.
+  * A POST that must not be done twice carries a required Idempotency-Key header (a text of up to 64 characters, made up
+    by the caller). A key that an operation already used is answered 409 OPERATION_ALREADY_PERFORMED.
   * PUT replaces the whole item.
   * PATCH updates part of it.
   * DELETE removes it and returns 204.
@@ -241,6 +251,8 @@ ERRORS
       client sent. A problem of the domain is a ViolationRule and its params, never a sentence: the words are
       presentation, so they are written in the controller (ViolationMessages), where the labels of the fields and the
       units of the screens live.
+  * The request key is about the request itself, so its problems (REQUIRED, BLANK, TOO_LONG) are named by the header
+    Idempotency-Key and have the same sentences whatever the subject, like the fields that start with Requesting-.
   * Every problem says what it is about (its subject: a task, a project...), and the words for a field are
     chosen by subject and field, so two resources can both have a "name". All resources are treated the same: no subject
     is the default.

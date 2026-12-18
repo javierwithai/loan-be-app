@@ -192,23 +192,22 @@ Decides whether a customer can take a loan for an amount, and says why.
 ---
 
 ## 5. Idempotency
-Retrying a request that changes something never does it twice.
+Retrying a request that changes something never does it twice. Built in `specs/LOAN_APP-8_idempotency`.
 
 **Requirements**
 1. Operations marked in this roadmap accept an `Idempotency-Key` header (a string of up to 64 characters). Without it,
    they are rejected with `VALIDATION_FAILED`.
-2. The first request with a key is processed and its response (status and body) is stored with the key, the customer or
-   merchant and a fingerprint of the request.
-3. The same key with the same request returns the stored response, with the header `Idempotent-Replay: true`, and
-   changes nothing.
-4. The same key with a different request is rejected with `IDEMPOTENCY_KEY_REUSED` (422).
-5. Two requests with the same key at the same time: one is processed and the other waits or gets `409
-   REQUEST_IN_PROGRESS`; never both processed.
-6. Keys expire after 24 hours (proposed).
-7. A request that failed with a server error (5xx) does not keep its key, so it can be retried.
+2. The service remembers the key of every operation that was done. It does not remember the answer or who sent it, so
+   a key is used once, whoever sends it.
+3. The same key again changes nothing and is told the operation was already performed (409 `OPERATION_ALREADY_PERFORMED`).
+   The request is not compared with the first one.
+4. Two requests with the same key at the same time: both are processed, and the one that finds the key already stored is
+   undone and told the same; never both done.
+5. A key never expires: once an operation was done with it, it cannot be used again.
+6. An operation that was refused or failed does not keep its key, so it can be retried.
 
-**Out of scope:** idempotency on reads.
-**Errors:** `IDEMPOTENCY_KEY_REUSED` (422), `REQUEST_IN_PROGRESS` (409).
+**Out of scope:** idempotency on reads, storing the answer, comparing the request.
+**Errors:** `OPERATION_ALREADY_PERFORMED` (409, proposed: the code and status are decided in the ticket's design).
 
 ---
 

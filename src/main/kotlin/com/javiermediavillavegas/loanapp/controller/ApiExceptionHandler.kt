@@ -9,6 +9,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
+import com.javiermediavillavegas.loanapp.domain.exception.OperationAlreadyPerformedException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeAlreadyExistsException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanCodeNotFoundException
@@ -72,10 +73,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         return when (exception) {
             is ValidationFailedException ->
                 validationProblem(
-                    exception.violations.map {
-                        val code = FieldViolation.Code.valueOf(it.rule.name)
-                        FieldViolation(exception.subject, it.property, code, it.params)
-                    }
+                    exception.violations.map { FieldViolation.of(exception.subject, it) }
                 )
 
             is ForbiddenException ->
@@ -118,6 +116,9 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is UserNotFoundException -> problem(ProblemCode.USER_NOT_FOUND, "We could not find that user.")
 
             is MerchantNotFoundException -> problem(ProblemCode.MERCHANT_NOT_FOUND, "We could not find that merchant.")
+
+            is OperationAlreadyPerformedException ->
+                problem(ProblemCode.OPERATION_ALREADY_PERFORMED, "The operation has already been performed.")
         }
     }
 
@@ -257,6 +258,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 is UserAlreadyRegisteredException -> "${ProblemCode.USER_ALREADY_REGISTERED}, id ${exception.userId}"
                 is EmailAlreadyRegisteredException -> ProblemCode.EMAIL_ALREADY_REGISTERED.name
                 is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
+                is OperationAlreadyPerformedException -> ProblemCode.OPERATION_ALREADY_PERFORMED.name
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {

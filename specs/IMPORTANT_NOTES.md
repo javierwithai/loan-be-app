@@ -29,6 +29,17 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * A merchant is a business that sells to customers. It is **not a user**: it never signs in or borrows.
 * Merchants cannot register themselves: an operator registers them, and only operators can read them.
 
+## Request keys
+* A request key makes a retry safe: once an operation was done with a key, the same key is told that the operation was
+  already performed, and nothing is done again.
+* A key is not tied to a caller, to an operation or to a request. Another caller, another operation or another request
+  with the same key gets the same answer.
+* The first answer is not repeated. What an operation answers to a repetition, if something else is needed, is decided by
+  each operation.
+* Keys are kept for ever and never deleted, since deleting one would let it be used again. Callers have to make them up
+  at random (a UUID is fine), so that two of them do not get in each other's way.
+* Registering a merchant is the first operation that uses them. Later ones (loans, payments, refunds) add theirs.
+
 ## The webapp
 * The webapp is a separate project, with its own repository, tickets and docs. It talks to this service only through its
   HTTP API, documented by the OpenAPI spec that this service serves at `/v3/api-docs`.

@@ -56,4 +56,21 @@ class MerchantValidatorTest {
 
         assertThat(exception.subject).isEqualTo(Subject.MERCHANT)
     }
+
+    @Test
+    fun theViolationsOfAValidNameAreEmpty() {
+        assertThat(validator.violations(MerchantValues("Book Store"))).isEmpty()
+    }
+
+    @Test
+    fun theViolationsOfABlankNameAreReturnedWithoutThrowing() {
+        assertThat(validator.violations(MerchantValues("  ")))
+            .containsExactly(DomainViolation("name", ViolationRule.BLANK))
+    }
+
+    @Test
+    fun theViolationsOfANameWithAnEmojiAreReturnedWithoutThrowing() {
+        assertThat(validator.violations(MerchantValues("Books 📚")))
+            .containsExactly(DomainViolation("name", ViolationRule.HAS_EMOJI))
+    }
 }

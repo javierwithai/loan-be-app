@@ -32,7 +32,7 @@ COMMITS
   * Use small, frequent commits rather than large, infrequent ones.
   * Only commit when:
     1. ALL tests are passing: the normal tests (./mvnw test) on every commit, and the end-to-end tests too (./mvnw
-       verify) at the end of the feature.
+       verify) at the end of each use case.
     2. Test coverage is 100%, lines and branches (./mvnw test jacoco:report; see TEST CODE in TESTING.md). If it is
        not, new tests are added.
     3. The build has no warnings (they fail it).
@@ -146,7 +146,9 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
     * Domain
     * Repositories
     * Controller
-  * After all the use cases: End-to-end tests (see TEST DESIGN in TESTING.md)
+    * End-to-end tests of the use case (see TEST DESIGN in TESTING.md)
+  * The next use case starts only when the whole suite (end-to-end tests included), the verification and the gates
+    pass: ./mvnw verify, SonarQube, detekt and Semgrep.
 * A layer is finished when its code and its tests are written, the build with the normal tests passes and the SonarQube
   quality gate passes (./mvnw test jacoco:report sonar:sonar, with SonarQube running; end-to-end tests not included),
   and detekt and Semgrep report no findings (README.md says how to run them). Only then do we start the next one
@@ -177,7 +179,7 @@ ADDING NEW FUNCTIONALITY (IMPLEMENTATION PHASE)
   is finished.
 * Configuration is not a step of its own. It goes with the layer it serves (e.g. an HTTP repository's property class
   and client configuration in Repositories, or a configuration class that creates a service in Domain).
-* End-to-end tests run at the end of the feature, after all the other checks: the full build (./mvnw verify) runs
+* End-to-end tests run at the end of each use case, after all the other checks: the full build (./mvnw verify) runs
   them last, only when everything before them passed.
-  * They are a task of their own. They have no skeleton or failing run: they are written, approved and then run. If
+  * They are a task of their own, the last of the use case. They have no skeleton or failing run: they are written, approved and then run. If
     one fails, the code is fixed.

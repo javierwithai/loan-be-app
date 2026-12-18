@@ -8,6 +8,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanE
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
+import com.javiermediavillavegas.loanapp.domain.exception.LoanNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.OperationAlreadyPerformedException
 import com.javiermediavillavegas.loanapp.domain.exception.PaymentPlanAlreadyRetiredException
@@ -116,6 +117,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is UserNotFoundException -> problem(ProblemCode.USER_NOT_FOUND, "We could not find that user.")
 
             is MerchantNotFoundException -> problem(ProblemCode.MERCHANT_NOT_FOUND, "We could not find that merchant.")
+
+            is LoanNotFoundException -> problem(ProblemCode.LOAN_NOT_FOUND, "We could not find that loan.")
 
             is OperationAlreadyPerformedException ->
                 problem(ProblemCode.OPERATION_ALREADY_PERFORMED, "The operation has already been performed.")
@@ -258,6 +261,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 is UserAlreadyRegisteredException -> "${ProblemCode.USER_ALREADY_REGISTERED}, id ${exception.userId}"
                 is EmailAlreadyRegisteredException -> ProblemCode.EMAIL_ALREADY_REGISTERED.name
                 is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
+                is LoanNotFoundException -> "${ProblemCode.LOAN_NOT_FOUND}, loan ${exception.loanId}"
                 is OperationAlreadyPerformedException -> ProblemCode.OPERATION_ALREADY_PERFORMED.name
             }
 

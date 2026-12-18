@@ -1,11 +1,9 @@
-Ticket state: NOT_STARTED
+Ticket state: IN_PROGRESS
 
 # LOAN_APP-9: Loans
 
 Type: feature, backend ticket. It is feature 7 of `specs/ROADMAP.md`. It goes before the credit decision (LOAN_APP-10)
 and the loan state on a date (the simulation), which need loans to exist.
-
-DRAFT: to be reviewed. The examples are written by the agent once the rest is agreed.
 
 ## What it does
 A user picks a payment plan for a purchase from a merchant, and a loan is created for them, with its schedule of

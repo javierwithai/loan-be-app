@@ -1,6 +1,6 @@
 # LOAN_APP-9: Design
 
-DRAFT: to be reviewed. How `1_spec.md` is built (`docs/ARCHITECTURE.md`). Money is in cents. A loan is created by calling
+How `1_spec.md` is built (`docs/ARCHITECTURE.md`). Money is in cents. A loan is created by calling
 the existing quote (`QuoteLoan`, LOAN_APP-6), so the schedule is the quote's, and the request key of LOAN_APP-8 makes the
 creation safe to repeat.
 

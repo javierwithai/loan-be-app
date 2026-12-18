@@ -1,6 +1,6 @@
 # LOAN_APP-9: Tasks
 
-DRAFT: to be reviewed. How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
+How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 * **Tests first.** Write the skeleton of the component and all the task's tests, run them to show they compile and fail,
   and wait for their approval before implementing. Approved tests are staged.
 * **Then the implementation**, until all the tests pass and coverage is 100%. The changes are committed only when you say
@@ -14,7 +14,7 @@ DRAFT: to be reviewed. How each task is done (`docs/WAY_OF_WORKING.md`, ADDING N
 * Commits are `[LOAN_APP-9] ...` with `Change-Type: behavioral`, except the docs-only ones.
 
 ## Domain
-[]1. Add the subject `LOAN`, the `ProblemCode` `LOAN_NOT_FOUND` and `LoanNotFoundException` with its line of `refusalForLog` (the advice answers it with a placeholder until task 11), and the sentences of the loan's fields.
+[x]1. Add the subject `LOAN`, the `ProblemCode` `LOAN_NOT_FOUND` and `LoanNotFoundException` with its line of `refusalForLog` (the advice answers it with a placeholder until task 11), and the sentences of the loan's fields.
 []2. Add the models `Loan`, `LoanInstallment`, `LoanValues`, `NewLoan`, `LoanStatus` and `InstallmentState`, with the computed totals of `Loan`.
 []3. Add `LoanValidator` (amount greater than 0, start date not before today, all problems at once).
 []4. Create a loan: the `CreateLoan` IN port, the `SaveLoan` OUT port with its placeholder, and `CreateLoanService` (order of the steps, the quote called with the start date or today, the request key, nothing saved on any failure, the log line).

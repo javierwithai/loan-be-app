@@ -71,6 +71,22 @@ internal object ViolationMessages {
         sentences = missing("name", "Enter a name."),
     )
 
+    private val loan = Wording(
+        labels = mapOf(
+            "merchantId" to "merchant",
+            "amount" to "purchase amount",
+            "plan" to "payment plan",
+            "startDate" to "start date",
+            "userId" to "user",
+            "loanId" to "loan",
+        ),
+        sentences = mapOf(
+            ("merchantId" to FieldViolation.Code.REQUIRED) to "Choose a merchant.",
+            // A decimal amount (10.5 cents) is not a number we can use, whatever the wording of the code.
+            ("amount" to FieldViolation.Code.INVALID) to "The purchase amount must be a number.",
+        ),
+    )
+
     /** A field with no special words is called by its API name. */
     private val request = Wording()
 
@@ -131,6 +147,7 @@ internal object ViolationMessages {
         Subject.QUOTE -> quote
         Subject.USER -> user
         Subject.MERCHANT -> merchant
+        Subject.LOAN -> loan
         Subject.REQUEST -> request
     }
 

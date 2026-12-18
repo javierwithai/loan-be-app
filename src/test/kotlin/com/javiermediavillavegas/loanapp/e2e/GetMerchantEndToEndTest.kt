@@ -20,9 +20,9 @@ class GetMerchantEndToEndTest {
 
     @Test
     fun anOperatorReadsTheMerchantAskedForAmongOthers() {
-        api.registerMerchant(TOY_STORE, OPERATOR_USER_ID)
-        val id = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID).json.path("id").asLong()
-        api.registerMerchant(BIKE_STORE, OPERATOR_USER_ID)
+        api.registerMerchant(TOY_STORE, OPERATOR_USER_ID, idempotencyKey = "toy-store")
+        val id = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID, idempotencyKey = "book-store").json.path("id").asLong()
+        api.registerMerchant(BIKE_STORE, OPERATOR_USER_ID, idempotencyKey = "bike-store")
 
         val reply = api.readMerchant(id, requestingUserId = OPERATOR_USER_ID)
 
@@ -33,7 +33,7 @@ class GetMerchantEndToEndTest {
     @Test
     fun aMerchantThatDoesNotExistIsNotFoundEvenWhenThereAreOthers() {
         val ids = listOf(TOY_STORE, BOOK_STORE)
-            .map { api.registerMerchant(it, OPERATOR_USER_ID).json.path("id").asLong() }
+            .map { api.registerMerchant(it, OPERATOR_USER_ID, idempotencyKey = it.name).json.path("id").asLong() }
         val unknownMerchantId = ids.max() + 1
 
         val reply = api.readMerchant(unknownMerchantId, requestingUserId = OPERATOR_USER_ID)
@@ -44,8 +44,8 @@ class GetMerchantEndToEndTest {
 
     @Test
     fun aCallerWhoIsNotAnOperatorCannotReadAMerchant() {
-        api.registerMerchant(TOY_STORE, OPERATOR_USER_ID)
-        val id = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID).json.path("id").asLong()
+        api.registerMerchant(TOY_STORE, OPERATOR_USER_ID, idempotencyKey = "toy-store")
+        val id = api.registerMerchant(BOOK_STORE, OPERATOR_USER_ID, idempotencyKey = "book-store").json.path("id").asLong()
 
         val reply = api.readMerchant(id, requestingUserId = ANA.id)
 

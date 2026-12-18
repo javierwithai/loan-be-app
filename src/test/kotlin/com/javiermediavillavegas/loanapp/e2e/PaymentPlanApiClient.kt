@@ -32,11 +32,18 @@ class PaymentPlanApiClient(port: Int, private val contextPath: String) {
         fun planCodes(): List<String> = json.asSequence().map { it.path("code").asString() }.toList()
     }
 
-    fun send(method: HttpMethod, path: String, body: String? = null, userId: String? = null): Reply =
+    fun send(
+        method: HttpMethod,
+        path: String,
+        body: String? = null,
+        userId: String? = null,
+        idempotencyKey: String? = null,
+    ): Reply =
         client.method(method)
             .uri("$contextPath$path")
             .contentType(MediaType.APPLICATION_JSON)
             .headers { headers -> if (userId != null) headers.set("Requesting-User-Id", userId) }
+            .headers { headers -> if (idempotencyKey != null) headers.set("Idempotency-Key", idempotencyKey) }
             .apply { if (body != null) body(body) }
             .exchange { _, response ->
                 Reply(response.statusCode.value(), response.headers.location?.toString(), response.bodyTo(String::class.java).orEmpty())

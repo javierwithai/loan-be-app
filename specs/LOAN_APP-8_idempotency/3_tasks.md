@@ -33,6 +33,6 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]9. `POST /v1/merchants` answers "already performed" with a 409 (the last of the placeholder, whose test is removed) and documents the header and the 409 in OpenAPI. Finish the layer.
 
 ## End to end and docs
-[IN PROGRESS]10. End-to-end tests (package `e2e`): a retry, a different request with the same key, a refused request that keeps no key, and two simultaneous requests. Written and approved, then run with `./mvnw verify`. It changes the existing end-to-end tests of merchants, which have to send a key, with permission.
-[]11. Update the docs: the README (the header and the answer), `specs/IMPORTANT_NOTES.md` (what a key is and that callers should make them random), and `docs/ARCHITECTURE.md` (the technical rule: an operation checks its key after validating, and marks it in its own transaction).
+[x]10. End-to-end tests (package `e2e`): a retry, a different request with the same key, a refused request that keeps no key, and two simultaneous requests. Written and approved, then run with `./mvnw verify`. It changes the existing end-to-end tests of merchants, which have to send a key, with permission.
+[IN PROGRESS]11. Update the docs: the README (the header and the answer), `specs/IMPORTANT_NOTES.md` (what a key is and that callers should make them random), and `docs/ARCHITECTURE.md` (the technical rule: an operation checks its key after validating, and marks it in its own transaction).
 []12. Last task: no `TODO` naming `LOAN_APP-8` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

@@ -1,4 +1,4 @@
-Ticket state: NOT_STARTED
+Ticket state: IN_PROGRESS
 
 # LOAN_APP-10: Credit decision
 

@@ -19,7 +19,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
   structural.
 
 ## Ask for a decision
-[]1. Domain: the subject `CREDIT_DECISION`, `CreditDecisionValues` and `CreditDecisionValidator` (amount greater than 0), with the sentence of its violation.
+[x]1. Domain: the subject `CREDIT_DECISION`, `CreditDecisionValues` and `CreditDecisionValidator` (amount greater than 0), with the sentence of its violation.
 []2. Domain: `MaxActiveLoans`, `CreditProperties` (`app.credit.max-active-loans`, default 3) and `CreditConfiguration`, which creates the bean.
 []3. Domain: the models `CreditDecision`, `CreditDecisionResult` and `CreditDeclineReason`, the `DecideCredit` IN port and `DecideCreditService`: the order of the steps (authorization, validation, user), each of the three rules on its own and together (the examples of `1_spec.md`), the limits (an installment due today is not overdue, the 4th loan is declined, the amount equal to the available credit is approved), paid, not paid and empty states, the available credit never below 0, and the log line. Finish the layer.
 []4. Controller: `GET /v1/users/{userId}/credit-decisions?amount=`: query validator (missing amount, not a number), adapter, `CreditDecisionResponse` and `CreditReasonMessages`, the answers it produces (forbidden, user not found, invalid amount) and its OpenAPI annotations. Finish the layer.

@@ -321,10 +321,6 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             return problem
         }
 
-        /** An amount in cents as a person reads it: $1,000.00. */
-        fun dollars(cents: Long): String =
-            NumberFormat.getCurrencyInstance(Locale.US).format(BigDecimal.valueOf(cents, 2))
-
         fun problem(code: ProblemCode, detail: String): ProblemDetail {
             val problem = ProblemDetail.forStatusAndDetail(code.status, detail)
             problem.setProperty("code", code.name)
@@ -332,6 +328,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         }
     }
 }
+
+/** An amount in cents as a person reads it: $1,000.00. */
+internal fun dollars(cents: Long): String =
+    NumberFormat.getCurrencyInstance(Locale.US).format(BigDecimal.valueOf(cents, 2))
 
 /** The errors Spring finds come with no subject: it is the one of the resource the request was for. */
 private fun subjectOf(request: WebRequest): Subject {

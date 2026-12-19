@@ -21,9 +21,10 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `GET /v1/users/{userId}` | that user | Reads a user's data. Nobody else can, an operator included. |
 | `POST /v1/merchants` | operator | Registers a merchant (`{ "name": "Book Store" }`). It needs the `Idempotency-Key` header. |
 | `GET /v1/merchants/{merchantId}` | operator | Reads a merchant. |
-| `POST /v1/users/{userId}/loans` | that user | Takes a loan: `merchantId`, `amount` (in cents), `plan` (a plan code) and an optional `startDate` (`yyyy-mm-dd`, default today) in the body. The loan has the schedule that `GET /v1/quotes` gives. It needs the `Idempotency-Key` header. Nothing is charged. |
+| `POST /v1/users/{userId}/loans` | that user | Takes a loan: `merchantId`, `amount` (in cents), `plan` (a plan code) and an optional `startDate` (`yyyy-mm-dd`, default today) in the body. The loan has the schedule that `GET /v1/quotes` gives. It needs the `Idempotency-Key` header. Nothing is charged. If the credit decision declines it, nothing is saved, the key stays unused and the answer is a 422 `CREDIT_DECLINED` with every reason. |
 | `GET /v1/users/{userId}/loans` | that user | Lists the user's loans, newest first, each with its installments. |
 | `GET /v1/users/{userId}/loans/{loanId}` | that user | Reads one of the user's loans. A loan of another user is "not found", as one that does not exist. |
+| `GET /v1/users/{userId}/credit-decisions?amount=` | that user | Whether the user could take a loan for that purchase (`amount` in cents): `APPROVED` or `DECLINED` with every rule that failed. A decline is a 200 answer. It stores nothing and creates no loan. |
 
 An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
 the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
@@ -31,6 +32,10 @@ the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
 `POST /v1/users` has no authorization: **it must be reachable only by the login application** (through the network or
 the gateway). A new user gets the credit limit in `app.users.default-credit-limit` (in cents, $1,500.00 by default). Who
 is a user, a customer or a merchant is in `specs/IMPORTANT_NOTES.md`.
+
+The credit decision is worked out every time from the user's credit limit and loans. A user can have the number of active
+loans in `app.credit.max-active-loans` (3 by default): the next one is declined. The rules are in
+`specs/LOAN_APP-10_credit-decision/1_spec.md`.
 
 An operation that must not be done twice needs an `Idempotency-Key` header: a text of up to 64 characters that the caller
 makes up. For now registering a merchant and taking a loan do. A key can be used once, for ever, by anyone, so callers should make

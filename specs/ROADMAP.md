@@ -233,9 +233,8 @@ The user picks a plan for a purchase from a merchant, and a loan is created. Bui
 1. `POST /v1/users/{userId}/loans` (that user, idempotent) with `merchantId`, `amount`, `plan` (code) and an optional
    `startDate` (today when it is not given, never in the past). The loan belongs to the user of the path, who must be
    the requesting user. Returns 201 with the loan and a `Location`.
-2. In one transaction: the user and the merchant must exist; the credit decision (4, a later ticket: until then every
-   loan is accepted) must approve; the loan and its schedule (3, from the start date) are saved. If anything fails,
-   nothing is saved.
+2. In one transaction: the user and the merchant must exist; the credit decision (4) must approve; the loan and its
+   schedule (3, from the start date) are saved. If anything fails, nothing is saved.
 3. A loan has: `id`, `userId`, `merchantId`, a copy of the plan's terms (`plan`, `aprBasisPoints`, `frequency`),
    `amount`, `startDate`, `status`, `installments[]`, the totals and `createdAt`. The schedule is saved as it was quoted
    and never recalculated, except by a refund (11) or a payoff (10).
@@ -251,7 +250,7 @@ The user picks a plan for a purchase from a merchant, and a loan is created. Bui
 **Out of scope:** changing the plan after creation, transferring loans, paging and filtering the list.
 **Errors:** `VALIDATION_FAILED`, `USER_NOT_FOUND`, `MERCHANT_NOT_FOUND`, `PLAN_NOT_FOUND`, `PLAN_RETIRED`,
 `AMOUNT_NOT_ALLOWED_FOR_PLAN`, `AMOUNT_TOO_SMALL_FOR_PLAN`, `OPERATION_ALREADY_PERFORMED`, `FORBIDDEN`,
-`LOAN_NOT_FOUND`, and, with the credit decision, `CREDIT_DECLINED` (422, with the reasons).
+`LOAN_NOT_FOUND` and `CREDIT_DECLINED` (422, with the reasons).
 
 ---
 

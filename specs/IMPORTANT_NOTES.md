@@ -47,7 +47,7 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * The credit used is what is still to be paid on the user's active loans: the total (interest included) of their
   installments that are not paid yet: with the state not paid, or with no state. A paid one does not count. An installment is
   overdue when its due date is before today and its state is not paid; one with no state is not.
-* A user can take at most 3 active loans (a property).
+* A user can have 3 active loans (`app.credit.max-active-loans`): the 4th is declined.
 
 ## No real money moves
 * The product is a simple app in which a customer sees the quotes for a purchase, picks a plan, creates a loan, and, from their

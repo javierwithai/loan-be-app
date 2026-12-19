@@ -28,7 +28,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 ## Take a loan with the decision
 [x]6. Domain: `CreditDeclinedException`, `DecideCredit` in `CreateLoanDependencies`, and `CreateLoanService` asking for the decision after the quote: the order of the problems (the decision is last), a decline saves nothing and does not use up the key, an approval changes nothing else. Existing tests of `CreateLoanService` change only with your permission. Finish the layer.
 [x]7. Controller: the `ProblemCode` `CREDIT_DECLINED` (422), its answer in the advice (the sentences of every reason, and `reasons` with their codes and params), its line of `refusalForLog`, and the 422 in the OpenAPI annotations of the loan creation. Existing tests of the advice change only with your permission. Finish the layer.
-[]8. End to end: example 7 of `1_spec.md` (a loan refused with its reasons, nothing saved, the same key accepted afterwards) and the order against the plan's errors (the last paragraph of example 8). Then `./mvnw verify` and the gates pass.
+[x]8. End to end: example 7 of `1_spec.md` (a loan refused with its reasons, nothing saved, the same key accepted afterwards) and the order against the plan's errors (the last paragraph of example 8). Then `./mvnw verify` and the gates pass.
 
 ## Wording and docs
 []9. Wording only (structural, no behavior): the null state of an installment means "not paid yet and not due", in `V5__create_loan.sql`, `InstallmentEntity`, `InstallmentState`, `LoanInstallment`, the description in `LoanResponse` and the LOAN_APP-9 spec and design. Before touching a comment or description that a test asserts, I ask.

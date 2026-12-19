@@ -23,5 +23,6 @@ enum class ProblemCode(val status: HttpStatus) {
     MERCHANT_NOT_FOUND(HttpStatus.NOT_FOUND),
     LOAN_NOT_FOUND(HttpStatus.NOT_FOUND),
     OPERATION_ALREADY_PERFORMED(HttpStatus.CONFLICT),
+    CREDIT_DECLINED(HttpStatus.UNPROCESSABLE_CONTENT),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR),
 }

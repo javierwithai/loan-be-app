@@ -124,8 +124,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             is OperationAlreadyPerformedException ->
                 problem(ProblemCode.OPERATION_ALREADY_PERFORMED, "The operation has already been performed.")
 
-            // TODO(2026-12-19, Javier) LOAN_APP-10: implemented in Controller
-            is CreditDeclinedException -> throw UnsupportedOperationException("Not implemented yet")
+            is CreditDeclinedException -> creditDeclinedProblem(exception)
         }
     }
 
@@ -267,8 +266,9 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
                 is LoanNotFoundException -> "${ProblemCode.LOAN_NOT_FOUND}, loan ${exception.loanId}"
                 is OperationAlreadyPerformedException -> ProblemCode.OPERATION_ALREADY_PERFORMED.name
-                // TODO(2026-12-19, Javier) LOAN_APP-10: implemented in Controller
-                is CreditDeclinedException -> exception.javaClass.simpleName
+                is CreditDeclinedException ->
+                    "${ProblemCode.CREDIT_DECLINED}, reasons " +
+                        exception.reasons.joinToString { CreditReasonMessages.of(it).code }
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {
@@ -315,6 +315,17 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             val numeric = requiredType != null &&
                 Number::class.java.isAssignableFrom(ClassUtils.resolvePrimitiveIfNecessary(requiredType))
             return if (numeric) FieldViolation.Code.NOT_A_NUMBER else FieldViolation.Code.INVALID
+        }
+
+        /** The loan was not approved: the detail says every reason in words, and `reasons` has them for a client. */
+        fun creditDeclinedProblem(exception: CreditDeclinedException): ProblemDetail {
+            val reasons = exception.reasons.map(CreditReasonMessages::of)
+            val problem = problem(
+                ProblemCode.CREDIT_DECLINED,
+                "The loan was not approved. " + reasons.joinToString(" ") { it.message },
+            )
+            problem.setProperty("reasons", reasons)
+            return problem
         }
 
         fun validationProblem(violations: List<FieldViolation>): ProblemDetail {

@@ -69,7 +69,9 @@ class CreateLoanController(
         responseCode = "422",
         description = "The plan is retired (`PLAN_RETIRED`), the amount is outside the plan's limits " +
             "(`AMOUNT_NOT_ALLOWED_FOR_PLAN`, with the limits in cents in `params`), or the purchase is too small to " +
-            "split with the plan (`AMOUNT_TOO_SMALL_FOR_PLAN`).",
+            "split with the plan (`AMOUNT_TOO_SMALL_FOR_PLAN`), or the credit decision declines the loan " +
+            "(`CREDIT_DECLINED`: `reasons` lists every rule that failed, with its `code`, `params` and `message`). " +
+            "Nothing is saved and the request key stays unused, so it can be sent again.",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun create(

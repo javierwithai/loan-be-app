@@ -26,7 +26,7 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 [x]5. End to end: the approved and declined examples of `1_spec.md` (examples 1 to 6) with the loans and installment states set in the database, nothing is saved, another user's decision is refused, and the errors of example 8. Written and approved, then `./mvnw verify` and the gates pass before the next use case.
 
 ## Take a loan with the decision
-[]6. Domain: `CreditDeclinedException`, `DecideCredit` in `CreateLoanDependencies`, and `CreateLoanService` asking for the decision after the quote: the order of the problems (the decision is last), a decline saves nothing and does not use up the key, an approval changes nothing else. Existing tests of `CreateLoanService` change only with your permission. Finish the layer.
+[x]6. Domain: `CreditDeclinedException`, `DecideCredit` in `CreateLoanDependencies`, and `CreateLoanService` asking for the decision after the quote: the order of the problems (the decision is last), a decline saves nothing and does not use up the key, an approval changes nothing else. Existing tests of `CreateLoanService` change only with your permission. Finish the layer.
 []7. Controller: the `ProblemCode` `CREDIT_DECLINED` (422), its answer in the advice (the sentences of every reason, and `reasons` with their codes and params), its line of `refusalForLog`, and the 422 in the OpenAPI annotations of the loan creation. Existing tests of the advice change only with your permission. Finish the layer.
 []8. End to end: example 7 of `1_spec.md` (a loan refused with its reasons, nothing saved, the same key accepted afterwards) and the order against the plan's errors (the last paragraph of example 8). Then `./mvnw verify` and the gates pass.
 

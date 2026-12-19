@@ -5,6 +5,7 @@ import com.javiermediavillavegas.loanapp.controller.validator.ValidationExceptio
 import com.javiermediavillavegas.loanapp.controller.validator.ViolationMessages
 import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
+import com.javiermediavillavegas.loanapp.domain.exception.CreditDeclinedException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
@@ -122,6 +123,9 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is OperationAlreadyPerformedException ->
                 problem(ProblemCode.OPERATION_ALREADY_PERFORMED, "The operation has already been performed.")
+
+            // TODO(2026-12-19, Javier) LOAN_APP-10: implemented in Controller
+            is CreditDeclinedException -> throw UnsupportedOperationException("Not implemented yet")
         }
     }
 
@@ -263,6 +267,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
                 is LoanNotFoundException -> "${ProblemCode.LOAN_NOT_FOUND}, loan ${exception.loanId}"
                 is OperationAlreadyPerformedException -> ProblemCode.OPERATION_ALREADY_PERFORMED.name
+                // TODO(2026-12-19, Javier) LOAN_APP-10: implemented in Controller
+                is CreditDeclinedException -> exception.javaClass.simpleName
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {

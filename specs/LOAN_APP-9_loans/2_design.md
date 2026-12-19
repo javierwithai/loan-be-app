@@ -27,7 +27,7 @@ creation safe to repeat.
       - principal: Long
       - interest: Long
       - total: Long                     (computed: principal + interest)
-      - state: InstallmentState?        (null: no meaningful state; the simulation sets it later)
+      - state: InstallmentState?        (null: not paid yet and not due; the simulation sets it later)
 
     enum LoanStatus          ACTIVE     (PAID_OFF and REFUNDED: specs/TODO.md)
     enum InstallmentState    PAID, NOT_PAID

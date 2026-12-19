@@ -45,6 +45,6 @@ data class LoanInstallmentResponse(
     val interest: Long,
     @field:Schema(description = "What is paid on the due date, in cents.", example = "10000")
     val total: Long,
-    @field:Schema(description = "`PAID`, `NOT_PAID`, or null when the state has no meaning (yet).", example = "PAID")
+    @field:Schema(description = "`PAID`, `NOT_PAID`, or null when it is not paid yet and not due.", example = "PAID")
     val state: String?,
 )

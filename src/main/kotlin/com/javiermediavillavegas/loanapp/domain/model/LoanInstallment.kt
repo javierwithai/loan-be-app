@@ -9,7 +9,7 @@ import java.time.LocalDate
  * @param dueDate the day it is due
  * @param principal the part that pays the purchase
  * @param interest the part that is interest
- * @param state whether it was paid, or null when that has no meaning (yet)
+ * @param state whether it was paid, or null when it is not paid yet and not due
  */
 data class LoanInstallment(
     val number: Int,

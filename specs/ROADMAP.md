@@ -175,27 +175,27 @@ $1,000.00 in MONTHS_12 at 30% gives a schedule whose principals add up to $1,000
 ---
 
 ## 4. Credit decision
-Decides whether a user can take a loan for an amount, and says why.
+Decides whether a user can take a loan for an amount, and says why not. Built in `specs/LOAN_APP-10_credit-decision`.
 
 **Requirements**
-1. A decision has: `userId`, `amount`, `result` (`APPROVED` or `DECLINED`), `reasons[]`, `decidedAt`. Every decision
-   is stored, approved or not.
+1. A decision has: `userId`, `amount`, `result` (`APPROVED` or `DECLINED`) and `reasons[]`. It is worked out every time it
+   is asked for: it is not stored and never reused. It is logged (INFO approved, WARN declined).
 2. Rules (all must hold to approve):
-   * `AMOUNT_EXCEEDS_AVAILABLE_CREDIT`: the amount is at most `creditLimit` minus the principal still unpaid in the
-     user's active loans.
-   * `HAS_OVERDUE_INSTALLMENT`: the user has no installment overdue.
-   * `TOO_MANY_ACTIVE_LOANS`: at most 3 active loans (proposed).
+   * `AMOUNT_EXCEEDS_AVAILABLE_CREDIT`: the amount is at most `creditLimit` minus what is still to be paid on the user's
+     active loans: the total, interest included, of their installments that are not paid yet (`NOT_PAID` or no state).
+   * `HAS_OVERDUE_INSTALLMENT`: the user has no installment overdue: one whose due date is before today and whose state
+     is `NOT_PAID`. An installment with no state is not overdue (not paid yet, not due), so nothing is overdue until the
+     simulation (19) sets states.
+   * `TOO_MANY_ACTIVE_LOANS`: at most 3 active loans (a property).
 3. A declined decision lists every rule that failed, not only the first one.
-4. `POST /v1/users/{userId}/credit-decisions` with `{ "amount": ... }` returns the decision (201). It does not
-   create a loan.
-5. The rules about active loans and overdue installments (2) read the user's loans through an OUT port. Until loans
-   exist (7), its implementation says the user has none; 7 replaces it with the real one.
-6. A decision is valid for 15 minutes (proposed). Loan creation (7) reuses a valid approval for the same user and
-   amount, and decides again otherwise.
+4. `GET /v1/users/{userId}/credit-decisions?amount=...` returns the decision (it changes nothing). It does not
+   create a loan. Only the user themself can ask.
+5. Loan creation (7) asks for the decision every time, as its last check, and refuses a declined one with
+   `CREDIT_DECLINED` and every reason. A refused loan does not use up its `Idempotency-Key`.
 
-**Out of scope:** credit bureau data, scoring, adverse action letters.
-**Errors:** `VALIDATION_FAILED`, `USER_NOT_FOUND`, `FORBIDDEN`. A decline is not an error: it is a 201 with
-`DECLINED`.
+**Out of scope:** storing decisions, reusing an approval, credit bureau data, scoring, adverse action letters.
+**Errors:** `VALIDATION_FAILED`, `USER_NOT_FOUND`, `FORBIDDEN`. A decline is not an error: it is a 200 with
+`DECLINED`. In loan creation it is `CREDIT_DECLINED`.
 
 ---
 
@@ -240,7 +240,7 @@ The user picks a plan for a purchase from a merchant, and a loan is created. Bui
    `amount`, `startDate`, `status`, `installments[]`, the totals and `createdAt`. The schedule is saved as it was quoted
    and never recalculated, except by a refund (11) or a payoff (10).
 4. **Status:** `ACTIVE` for now. `PAID_OFF` and `REFUNDED` are in `specs/TODO.md`.
-5. Each installment has a state: `PAID`, `NOT_PAID` or none (null: no meaningful state). A new loan's installments have
+5. Each installment has a state: `PAID`, `NOT_PAID` or none (null: not paid yet and not due). A new loan's installments have
    none; the loan state on a date (19) sets it.
 6. Nothing is charged when the loan is created, whatever the plan: no installment is due that day. The automatic
    collection (12) charges each installment on its due date.
@@ -481,4 +481,3 @@ The goal above (no real money moves) leaves these features without an obvious pl
 * 9 Payments, 10 Early payoff, 11 Refunds and 12 Automatic collection: they move money and keep payments. Do they stay, in
   a simulated form, or are they dropped?
 * 14 Metrics and health, 15 Loan history and 16 Operations API: they read what payments and collection store.
-* 4 Credit decision: it reads the customer's active loans and overdue installments, which a simulation never makes overdue.

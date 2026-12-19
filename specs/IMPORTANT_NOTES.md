@@ -36,10 +36,18 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * A loan is saved with its schedule as it was quoted, and keeps a copy of the plan's terms (code, frequency and rate). It
   is never recalculated, and a later change to the plan does not touch it. Its start date is the one given, or the day
   the request arrives.
-* An installment has a state: paid, not paid, or none. A new loan's installments have none: the state has no meaning
-  until the loan state on a date (the simulation) decides it. A loan is `ACTIVE`; the other statuses (paid off,
+* An installment has a state: paid, not paid, or none. None means not paid yet and not due. A new loan's installments have
+  none, until the loan state on a date (the simulation) sets it. A loan is `ACTIVE`; the other statuses (paid off,
   refunded) are in `specs/TODO.md`.
-* Taking a loan charges nothing. Until the credit decision exists (LOAN_APP-10), every loan is accepted.
+* Taking a loan charges nothing.
+
+## Credit decision
+* A decision is worked out every time it is asked for, from the user's credit limit and loans. It is never stored and an
+  approval is never reused: taking a loan decides again. The log is the only record of it.
+* The credit used is what is still to be paid on the user's active loans: the total (interest included) of their
+  installments that are not paid yet: with the state not paid, or with no state. A paid one does not count. An installment is
+  overdue when its due date is before today and its state is not paid; one with no state is not.
+* A user can take at most 3 active loans (a property).
 
 ## No real money moves
 * The product is a simple app in which a customer sees the quotes for a purchase, picks a plan, creates a loan, and, from their

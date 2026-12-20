@@ -34,7 +34,7 @@ class InstallmentEntity {
     @field:Column(nullable = false)
     var interest: Long = 0
 
-    /** `PAID`, `NOT_PAID`, or null when the state has no meaning. */
+    /** `PAID`, `NOT_PAID`, or null when it is not paid yet and not due. */
     @field:Column(length = 16)
     var state: String? = null
 }

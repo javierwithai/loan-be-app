@@ -88,6 +88,11 @@ internal object ViolationMessages {
         ),
     )
 
+    private val creditDecision = Wording(
+        labels = mapOf("amount" to PURCHASE_AMOUNT, "userId" to "user"),
+        sentences = mapOf(("amount" to FieldViolation.Code.INVALID) to "The purchase amount must be a number."),
+    )
+
     /** A field with no special words is called by its API name. */
     private val request = Wording()
 
@@ -149,6 +154,7 @@ internal object ViolationMessages {
         Subject.USER -> user
         Subject.MERCHANT -> merchant
         Subject.LOAN -> loan
+        Subject.CREDIT_DECISION -> creditDecision
         Subject.REQUEST -> request
     }
 

@@ -5,6 +5,7 @@ import com.javiermediavillavegas.loanapp.controller.validator.ValidationExceptio
 import com.javiermediavillavegas.loanapp.controller.validator.ViolationMessages
 import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
+import com.javiermediavillavegas.loanapp.domain.exception.CreditDeclinedException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainException
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
@@ -122,6 +123,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
             is OperationAlreadyPerformedException ->
                 problem(ProblemCode.OPERATION_ALREADY_PERFORMED, "The operation has already been performed.")
+
+            is CreditDeclinedException -> creditDeclinedProblem(exception)
         }
     }
 
@@ -263,6 +266,9 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
                 is MerchantNotFoundException -> "${ProblemCode.MERCHANT_NOT_FOUND}, merchant ${exception.merchantId}"
                 is LoanNotFoundException -> "${ProblemCode.LOAN_NOT_FOUND}, loan ${exception.loanId}"
                 is OperationAlreadyPerformedException -> ProblemCode.OPERATION_ALREADY_PERFORMED.name
+                is CreditDeclinedException ->
+                    "${ProblemCode.CREDIT_DECLINED}, reasons " +
+                        exception.reasons.joinToString { CreditReasonMessages.of(it).code }
             }
 
         fun unreadableBodyViolation(exception: HttpMessageNotReadableException, subject: Subject): FieldViolation {
@@ -311,6 +317,17 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             return if (numeric) FieldViolation.Code.NOT_A_NUMBER else FieldViolation.Code.INVALID
         }
 
+        /** The loan was not approved: the detail says every reason in words, and `reasons` has them for a client. */
+        fun creditDeclinedProblem(exception: CreditDeclinedException): ProblemDetail {
+            val reasons = exception.reasons.map(CreditReasonMessages::of)
+            val problem = problem(
+                ProblemCode.CREDIT_DECLINED,
+                "The loan was not approved. " + reasons.joinToString(" ") { it.message },
+            )
+            problem.setProperty("reasons", reasons)
+            return problem
+        }
+
         fun validationProblem(violations: List<FieldViolation>): ProblemDetail {
             val count = violations.size
             val problem = problem(
@@ -321,10 +338,6 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             return problem
         }
 
-        /** An amount in cents as a person reads it: $1,000.00. */
-        fun dollars(cents: Long): String =
-            NumberFormat.getCurrencyInstance(Locale.US).format(BigDecimal.valueOf(cents, 2))
-
         fun problem(code: ProblemCode, detail: String): ProblemDetail {
             val problem = ProblemDetail.forStatusAndDetail(code.status, detail)
             problem.setProperty("code", code.name)
@@ -332,6 +345,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         }
     }
 }
+
+/** An amount in cents as a person reads it: $1,000.00. */
+internal fun dollars(cents: Long): String =
+    NumberFormat.getCurrencyInstance(Locale.US).format(BigDecimal.valueOf(cents, 2))
 
 /** The errors Spring finds come with no subject: it is the one of the resource the request was for. */
 private fun subjectOf(request: WebRequest): Subject {

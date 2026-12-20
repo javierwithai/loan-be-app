@@ -35,7 +35,7 @@ To see a loan: its number. To list loans: the user's number.
 * The schedule is saved as it was quoted and is never recalculated. A later change to the plan does not touch loans
   already created.
 * A loan has a status: active. (The others, paid off and refunded, are in `specs/TODO.md`.)
-* An installment has a state: paid, not paid, or none. A new loan's installments have none: the state has no meaning
+* An installment has a state: paid, not paid, or none. A new loan's installments have none: not paid yet and not due,
   until the simulation decides it.
 
 ## Rules

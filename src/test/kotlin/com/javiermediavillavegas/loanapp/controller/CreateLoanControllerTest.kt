@@ -4,6 +4,7 @@ import com.javiermediavillavegas.loanapp.controller.adapter.LoanAdapter
 import com.javiermediavillavegas.loanapp.controller.validator.CreateLoanRequestValidator
 import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
+import com.javiermediavillavegas.loanapp.domain.exception.CreditDeclinedException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
@@ -16,6 +17,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedExcept
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.ANAS_LOAN
 import com.javiermediavillavegas.loanapp.domain.model.ANAS_VALUES
+import com.javiermediavillavegas.loanapp.domain.model.CreditDeclineReason
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreateLoan
 import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
@@ -255,6 +257,24 @@ class CreateLoanControllerTest {
 
         assertThat(post()).hasStatus(422).bodyJson().isStrictlyEqualTo(
             problem(422, "Unprocessable Content", "The purchase is too small to split with this plan.", "AMOUNT_TOO_SMALL_FOR_PLAN"),
+        )
+    }
+
+    @Test
+    fun answers422WithEveryReasonWhenTheCreditDecisionDeclinesTheLoan() {
+        val reasons = listOf(CreditDeclineReason.HasOverdueInstallment, CreditDeclineReason.TooManyActiveLoans(3))
+        whenever(createLoan.create(input)).doThrow(CreditDeclinedException(20, reasons))
+
+        assertThat(post()).hasStatus(422).bodyJson().isStrictlyEqualTo(
+            """
+            { "title": "Unprocessable Content", "status": 422, "code": "CREDIT_DECLINED",
+              "detail": "The loan was not approved. You have an installment that is overdue. You already have 3 active loans, the most allowed.",
+              "reasons": [
+                { "code": "HAS_OVERDUE_INSTALLMENT", "message": "You have an installment that is overdue." },
+                { "code": "TOO_MANY_ACTIVE_LOANS", "params": { "maxActiveLoans": 3 },
+                  "message": "You already have 3 active loans, the most allowed." }
+              ] }
+            """.trimIndent(),
         )
     }
 }

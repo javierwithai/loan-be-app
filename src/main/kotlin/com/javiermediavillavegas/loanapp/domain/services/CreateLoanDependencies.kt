@@ -1,6 +1,7 @@
 package com.javiermediavillavegas.loanapp.domain.services
 
 import com.javiermediavillavegas.loanapp.domain.authorization.UserAuthorization
+import com.javiermediavillavegas.loanapp.domain.services.inports.DecideCredit
 import com.javiermediavillavegas.loanapp.domain.services.inports.QuoteLoan
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindMerchant
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindUser
@@ -21,6 +22,7 @@ data class CreateLoanDependencies(
     val findUser: FindUser,
     val findMerchant: FindMerchant,
     val quoteLoan: QuoteLoan,
+    val decideCredit: DecideCredit,
     val saveLoan: SaveLoan,
     val clock: Clock,
 )

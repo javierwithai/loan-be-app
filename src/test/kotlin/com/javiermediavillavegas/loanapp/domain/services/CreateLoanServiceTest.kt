@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.domain.services
 
 import com.javiermediavillavegas.loanapp.LogCapture
 import com.javiermediavillavegas.loanapp.domain.authorization.UserAuthorization
+import com.javiermediavillavegas.loanapp.domain.exception.CreditDeclinedException
 import com.javiermediavillavegas.loanapp.domain.exception.DomainViolation
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
@@ -15,10 +16,14 @@ import com.javiermediavillavegas.loanapp.domain.model.ANAS_LOAN
 import com.javiermediavillavegas.loanapp.domain.model.ANAS_NEW_LOAN
 import com.javiermediavillavegas.loanapp.domain.model.ANAS_QUOTE
 import com.javiermediavillavegas.loanapp.domain.model.ANAS_VALUES
+import com.javiermediavillavegas.loanapp.domain.model.CreditDeclineReason
+import com.javiermediavillavegas.loanapp.domain.model.CreditDecision
+import com.javiermediavillavegas.loanapp.domain.model.CreditDecisionValues
 import com.javiermediavillavegas.loanapp.domain.model.Merchant
 import com.javiermediavillavegas.loanapp.domain.model.NOW
 import com.javiermediavillavegas.loanapp.domain.model.User
 import com.javiermediavillavegas.loanapp.domain.services.inports.CreateLoan
+import com.javiermediavillavegas.loanapp.domain.services.inports.DecideCredit
 import com.javiermediavillavegas.loanapp.domain.services.inports.QuoteLoan
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindMerchant
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindUser
@@ -57,6 +62,7 @@ class CreateLoanServiceTest {
     private val findUser = mock<FindUser>()
     private val findMerchant = mock<FindMerchant>()
     private val quoteLoan = mock<QuoteLoan>()
+    private val decideCredit = mock<DecideCredit>()
     private val saveLoan = mock<SaveLoan>()
     private val service = CreateLoanService(
         CreateLoanDependencies(
@@ -66,11 +72,15 @@ class CreateLoanServiceTest {
             findUser,
             findMerchant,
             quoteLoan,
+            decideCredit,
             saveLoan,
             Clock.fixed(NOW, ZoneOffset.UTC),
         ),
     )
     private val log = LogCapture(CreateLoanService::class.java)
+
+    private val decideInput = DecideCredit.Input(20, 20, CreditDecisionValues(10000))
+    private val APPROVED = CreditDecision(userId = 20, amount = 10000, reasons = emptyList())
 
     private val input = CreateLoan.Input(
         requestingUserId = 20,
@@ -84,6 +94,7 @@ class CreateLoanServiceTest {
         whenever(findUser.find(FindUser.Input(20))).thenReturn(FindUser.Output(ana))
         whenever(findMerchant.find(FindMerchant.Input(1))).thenReturn(FindMerchant.Output(bookStore))
         whenever(quoteLoan.quote(QuoteLoan.Input("PAY_IN_4", 10000, today))).thenReturn(QuoteLoan.Output(ANAS_QUOTE))
+        whenever(decideCredit.decide(decideInput)).thenReturn(DecideCredit.Output(APPROVED))
         whenever(saveLoan.save(SaveLoan.Input(ANAS_NEW_LOAN))).thenReturn(SaveLoan.Output(ANAS_LOAN))
     }
 
@@ -241,5 +252,86 @@ class CreateLoanServiceTest {
         verifyNoInteractions(saveLoan)
         verify(idempotency, never()).markPerformed(any())
         assertThat(log.lines()).isEmpty()
+    }
+
+    // The credit decision (LOAN_APP-10): the last check, asked every time.
+
+    private val declined = CreditDecision(
+        userId = 20,
+        amount = 10000,
+        reasons = listOf(CreditDeclineReason.HasOverdueInstallment, CreditDeclineReason.TooManyActiveLoans(3)),
+    )
+
+    @Test
+    fun asksForTheDecisionAfterTheQuoteAndBeforeSaving() {
+        service.create(input)
+
+        inOrder(quoteLoan, decideCredit, saveLoan, idempotency) {
+            verify(quoteLoan).quote(QuoteLoan.Input("PAY_IN_4", 10000, today))
+            verify(decideCredit).decide(DecideCredit.Input(20, 20, CreditDecisionValues(10000)))
+            verify(saveLoan).save(SaveLoan.Input(ANAS_NEW_LOAN))
+            verify(idempotency).markPerformed("k-1")
+        }
+    }
+
+    @Test
+    fun refusesALoanTheDecisionDeclinesWithEveryReason() {
+        whenever(decideCredit.decide(decideInput)).thenReturn(DecideCredit.Output(declined))
+
+        assertThatThrownBy { service.create(input) }
+            .isInstanceOfSatisfying(CreditDeclinedException::class.java) {
+                assertThat(it.userId).isEqualTo(20)
+                assertThat(it.reasons)
+                    .containsExactly(CreditDeclineReason.HasOverdueInstallment, CreditDeclineReason.TooManyActiveLoans(3))
+            }
+    }
+
+    @Test
+    fun savesNothingAndDoesNotUseTheKeyOfADeclinedLoan() {
+        whenever(decideCredit.decide(decideInput)).thenReturn(DecideCredit.Output(declined))
+
+        assertThatThrownBy { service.create(input) }.isInstanceOf(CreditDeclinedException::class.java)
+
+        verifyNoInteractions(saveLoan)
+        verify(idempotency, never()).markPerformed(any())
+        assertThat(log.lines()).isEmpty()
+    }
+
+    @Test
+    fun doesNotAskForTheDecisionWhenTheUserIsNotRegistered() {
+        whenever(findUser.find(FindUser.Input(20))).thenReturn(FindUser.Output(null))
+
+        assertThatThrownBy { service.create(input) }.isInstanceOf(UserNotFoundException::class.java)
+
+        verifyNoInteractions(decideCredit)
+    }
+
+    @Test
+    fun doesNotAskForTheDecisionWhenTheMerchantDoesNotExist() {
+        whenever(findMerchant.find(FindMerchant.Input(1))).thenReturn(FindMerchant.Output(null))
+
+        assertThatThrownBy { service.create(input) }.isInstanceOf(MerchantNotFoundException::class.java)
+
+        verifyNoInteractions(decideCredit)
+    }
+
+    @Test
+    fun doesNotAskForTheDecisionWhenTheQuoteRefusesThePlan() {
+        whenever(quoteLoan.quote(QuoteLoan.Input("PAY_IN_4", 10000, today)))
+            .doThrow(PaymentPlanCodeNotFoundException("PAY_IN_4"))
+
+        assertThatThrownBy { service.create(input) }.isInstanceOf(PaymentPlanCodeNotFoundException::class.java)
+
+        verifyNoInteractions(decideCredit)
+    }
+
+    @Test
+    fun doesNotAskForTheDecisionWhenTheValuesAreNotValid() {
+        whenever(loanValidator.violations(ANAS_VALUES, today))
+            .thenReturn(listOf(DomainViolation("amount", ViolationRule.NOT_GREATER_THAN, mapOf("limit" to 0))))
+
+        assertThatThrownBy { service.create(input) }.isInstanceOf(ValidationFailedException::class.java)
+
+        verifyNoInteractions(decideCredit)
     }
 }

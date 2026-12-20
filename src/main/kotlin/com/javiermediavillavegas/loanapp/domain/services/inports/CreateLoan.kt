@@ -2,6 +2,7 @@ package com.javiermediavillavegas.loanapp.domain.services.inports
 
 import com.javiermediavillavegas.loanapp.domain.exception.AmountNotAllowedForPlanException
 import com.javiermediavillavegas.loanapp.domain.exception.AmountTooSmallForPlanException
+import com.javiermediavillavegas.loanapp.domain.exception.CreditDeclinedException
 import com.javiermediavillavegas.loanapp.domain.exception.ForbiddenException
 import com.javiermediavillavegas.loanapp.domain.exception.MerchantNotFoundException
 import com.javiermediavillavegas.loanapp.domain.exception.OperationAlreadyPerformedException
@@ -27,6 +28,7 @@ fun interface CreateLoan {
      * @throws PaymentPlanRetiredException if the plan is retired
      * @throws AmountNotAllowedForPlanException if the amount is outside the plan's limits
      * @throws AmountTooSmallForPlanException if an installment would pay 0 or less of the purchase
+     * @throws CreditDeclinedException if the credit decision declines the loan, with every reason
      */
     fun create(input: Input): Output
 

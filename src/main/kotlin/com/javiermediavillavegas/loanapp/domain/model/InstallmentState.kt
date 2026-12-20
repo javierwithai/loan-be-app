@@ -1,6 +1,6 @@
 package com.javiermediavillavegas.loanapp.domain.model
 
-/** Whether an installment was paid. An installment with no state is one for which that has no meaning yet. */
+/** Whether an installment was paid. An installment with no state is not paid yet and not due. */
 enum class InstallmentState {
     PAID,
     NOT_PAID,

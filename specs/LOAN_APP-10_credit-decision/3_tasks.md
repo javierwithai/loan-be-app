@@ -33,4 +33,4 @@ How each task is done (`docs/WAY_OF_WORKING.md`, ADDING NEW FUNCTIONALITY):
 ## Wording and docs
 [x]9. Wording only (structural, no behavior): the null state of an installment means "not paid yet and not due", in `InstallmentEntity`, `InstallmentState`, `LoanInstallment`, the description in `LoanResponse` and the LOAN_APP-9 spec and design. Before touching a comment or description that a test asserts, I ask. The comment of `V5__create_loan.sql` stays: Flyway's checksum of an applied migration includes its comments.
 [x]10. Update the docs: README (the new endpoint and who can call it), the roadmap (feature 4 and 7) and `specs/IMPORTANT_NOTES.md` if they differ from what was built. `docs/ARCHITECTURE.md` is not touched.
-[]11. Last task: no `TODO` naming `LOAN_APP-10` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.
+[x]11. Last task: no `TODO` naming `LOAN_APP-10` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

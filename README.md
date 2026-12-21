@@ -17,7 +17,7 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `GET /v1/payment-plans` | anyone; operator for `status=ALL` | Lists the active plans, or all of them with `?status=ALL`; `?amount=` keeps the plans that accept that purchase. |
 | `PATCH /v1/payment-plans/{planId}` | operator | Retires a plan (`{ "status": "RETIRED" }`). |
 | `GET /v1/quotes?amount=&plan=&startDate=` | anyone | The schedule of a purchase (`amount` in cents) paid with the plan that has that code; `startDate` (`yyyy-mm-dd`) is optional, default today. It stores nothing. |
-| `POST /v1/users` | the login application only | Registers a user: `id` (assigned by the login application), `firstName`, `lastName`, `age` (18 to 120) and `email`, all in the body. It needs no `Requesting-User-Id`. |
+| `POST /v1/users` | the login application only | Registers a user: an optional `id` (without it, the service assigns the next free one, always above 500: the ids up to 500 are kept for special users such as operators), `firstName`, `lastName`, `age` (18 to 120) and `email` in the body. It needs no `Requesting-User-Id`. |
 | `GET /v1/users/{userId}` | that user | Reads a user's data. Nobody else can, an operator included. |
 | `POST /v1/merchants` | operator | Registers a merchant (`{ "name": "Book Store" }`). It needs the `Idempotency-Key` header. |
 | `GET /v1/merchants/{merchantId}` | operator | Reads a merchant. |

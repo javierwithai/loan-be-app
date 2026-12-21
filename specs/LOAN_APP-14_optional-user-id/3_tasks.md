@@ -12,10 +12,10 @@ each group.
 [x]2. `V6__user_id_auto_increment.sql` and the user entity: a null id is generated (first one 501, always above the highest), a given id is saved as it is, and a duplicate still becomes its exception. Finish the layer.
 
 ## Controller
-[]3. `RegisterUserRequest.id` is optional; the response and `Location` carry the id assigned. Finish the layer.
+[x]3. `RegisterUserRequest.id` is optional; the response and `Location` carry the id assigned. Finish the layer.
 
 ## End-to-end
-[]4. End-to-end tests of examples 1 to 4 of `1_spec.md`, the concurrent one included.
+[x]4. End-to-end tests of examples 1 to 4 of `1_spec.md`, the concurrent one included.
 
 ## Docs
-[]5. Update `specs/IMPORTANT_NOTES.md`, `docs/ARCHITECTURE.md` and the README (see "Docs to change" in `2_design.md`), and check that no TODO naming this ticket is left.
+[x]5. Update `specs/IMPORTANT_NOTES.md`, `docs/ARCHITECTURE.md` and the README (see "Docs to change" in `2_design.md`), and check that no TODO naming this ticket is left.

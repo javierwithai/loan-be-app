@@ -5,7 +5,7 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 
 ## Users, customers and operators
 * We handle **users**: people with an account on the platform. The account, its password and its sign-in are in a
-  separate **login application**, which assigns each user's id. This service never gets a password.
+  separate **login application**. This service never gets a password.
 * A **customer** is, for the time being, a user who is not an operator. There is no model of its own.
 * An **operator** is a user of our own team. The login application must not give an ordinary user the id of an operator.
 * The ids of the operators are in the property `app.authorization.operator-ids` (`application.properties` lists operator 1,
@@ -18,10 +18,14 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
 * A user's own data is for that user alone. Being an operator gives no access to other users' data (`specs/TODO.md`).
 
 ## Registering a user
-* The login application registers a user here, with the id it assigned, once the user has an account
-  (`POST /v1/users`). It is the one operation with no authorization, because nobody is signed in yet.
+* The login application registers a user here once the user has an account (`POST /v1/users`). It is the one operation with no authorization, because nobody is signed in yet.
 * So **it must be reachable only by the login application**, through the network or the gateway: whoever can call it can
   register any id, an operator's included.
+* The id is optional. A user registered without one gets the next free id, always **above 500**: the ids up to 500 are kept
+  for special users such as the operators, who are registered with the id they are given. An id that is given is saved as
+  it is, whatever its value, and one above the counter moves the counter past it. The database assigns it (the id is
+  `AUTO_INCREMENT`, starting at 501), so two registrations at once never get the same id. A registration that fails may
+  leave a gap, and an id is never reused. Nothing checks that a given id is above or below 500.
 * A new user gets the default credit limit ($1,500.00, `app.users.default-credit-limit`). Changing it does not change
   the users already registered.
 

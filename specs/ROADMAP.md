@@ -116,7 +116,7 @@ will have a screen for it), so a new plan needs no release.
 The two kinds of parties. Kept small: only what the other features need. Built in `specs/LOAN_APP-7_customers-and-merchants`.
 
 **Requirements**
-1. We handle users. A user has: `id` (assigned by the login application, which keeps the password), `firstName`,
+1. We handle users. A user has: `id` (given by the login application, or assigned by this service above 500), `firstName`,
    `lastName`, `age` (18 to 120), `email` (unique, whatever its capitals), `creditLimit` (cents) and `createdAt`. For the
    time being, a customer is a user who is not an operator (`specs/IMPORTANT_NOTES.md`).
 2. `POST /v1/users` registers a user, with the id in the body and no user header: it is open, and must be reachable only

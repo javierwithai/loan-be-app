@@ -1,4 +1,4 @@
-Ticket state: IN_PROGRESS
+Ticket state: FINISHED
 
 # LOAN_APP-14: Optional user number
 

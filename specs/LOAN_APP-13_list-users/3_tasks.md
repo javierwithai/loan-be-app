@@ -11,4 +11,4 @@ ahead of time every step that needs their approval.
 
 ## Docs and close
 [x]5. Update the docs: README (the endpoint), `specs/IMPORTANT_NOTES.md` (operators see every user in the list) and the roadmap (feature 2).
-[]6. Last task: no `TODO` naming `LOAN_APP-13` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.
+[x]6. Last task: no `TODO` naming `LOAN_APP-13` is left, `./mvnw verify` passes, the SonarQube gate passes with no open issues, and the ticket state is set to FINISHED.

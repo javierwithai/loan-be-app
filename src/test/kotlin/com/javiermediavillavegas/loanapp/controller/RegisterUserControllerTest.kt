@@ -68,10 +68,32 @@ class RegisterUserControllerTest {
     }
 
     @Test
+    fun registersAUserWithoutAnIdAndAnswersWithTheIdThatWasAssigned() {
+        val withoutId = RegisterUser.Input(null, values)
+        whenever(registerUser.register(withoutId)).thenReturn(RegisterUser.Output(ana.copy(id = 501)))
+
+        val result = mvc.perform(post(validBody.replace("\"id\": 20, ", "")))
+
+        assertThat(result).hasStatus(201)
+        assertThat(result).headers().hasValue("Location", "/loan-app/v1/users/501")
+        assertThat(result).bodyJson().extractingPath("\$.id").isEqualTo(501)
+        verify(registerUser).register(withoutId)
+    }
+
+    @Test
+    fun registersAUserWhoseIdIsNull() {
+        val withoutId = RegisterUser.Input(null, values)
+        whenever(registerUser.register(withoutId)).thenReturn(RegisterUser.Output(ana.copy(id = 502)))
+
+        assertThat(post(validBody.replace("\"id\": 20", "\"id\": null"))).hasStatus(201)
+
+        verify(registerUser).register(withoutId)
+    }
+
+    @Test
     fun reportsEveryMissingFieldAtOnce() {
         assertThat(post("{}")).hasStatus(400).bodyJson().extractingPath("\$.errors").isEqualTo(
             listOf(
-                mapOf("field" to "id", "code" to "REQUIRED", "message" to "We could not tell who you are. Please sign in again."),
                 mapOf("field" to "firstName", "code" to "REQUIRED", "message" to "Enter a name."),
                 mapOf("field" to "lastName", "code" to "REQUIRED", "message" to "Enter a last name."),
                 mapOf("field" to "age", "code" to "REQUIRED", "message" to "Enter your age."),

@@ -6,9 +6,9 @@ import java.math.BigDecimal
 import org.springframework.stereotype.Component
 
 /**
- * Checks that a request to register a user can be read: every field is there and the age is a whole number, so that
- * 18.5 is refused instead of being read as 18. The rules about the values are the domain's (ARCHITECTURE.md,
- * CONTROLLERS).
+ * Checks that a request to register a user can be read: every field but the id is there and the age is a whole
+ * number, so that 18.5 is refused instead of being read as 18. The rules about the values are the domain's
+ * (ARCHITECTURE.md, CONTROLLERS).
  */
 @Component
 class RegisterUserRequestValidator {
@@ -16,7 +16,6 @@ class RegisterUserRequestValidator {
     /** @throws ValidationException listing every missing field, and the age if it has decimals */
     fun validate(request: RegisterUserRequest) {
         val fields = listOf(
-            "id" to request.id,
             "firstName" to request.firstName,
             "lastName" to request.lastName,
             "age" to request.age,

@@ -5,11 +5,16 @@ import java.math.BigDecimal
 
 /**
  * What the login application sends to register a user. Every field can be null here so that a missing one can be told
- * apart and reported; the validator then makes sure none is.
+ * apart and reported; the validator then makes sure none is, except the id, which is optional.
  */
 @Schema(description = "A user to register.")
 data class RegisterUserRequest(
-    @field:Schema(description = "The user's id, assigned by the login application.", example = "20")
+    @field:Schema(
+        description = "The id to register the user with. Optional: without it, the service assigns the next " +
+            "free one, always above 500.",
+        example = "20",
+        nullable = true,
+    )
     val id: Long?,
     @field:Schema(example = "Ana")
     val firstName: String?,

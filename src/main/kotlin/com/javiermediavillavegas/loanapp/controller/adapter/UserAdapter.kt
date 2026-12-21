@@ -13,13 +13,13 @@ import org.springframework.stereotype.Component
 class UserAdapter {
 
     /**
-     * The request must have been validated: none of its fields is null and the age is whole, which is why `!!` is safe
-     * here. An age beyond what a number of the domain can hold is cut to the nearest one that can: the domain refuses
-     * it anyway, with the sentence of an age out of range.
+     * The request must have been validated: none of its fields but the id is null and the age is whole, which is why
+     * `!!` is safe here. An age beyond what a number of the domain can hold is cut to the nearest one that can: the
+     * domain refuses it anyway, with the sentence of an age out of range.
      */
     fun toRegisterInput(request: RegisterUserRequest): RegisterUser.Input =
         RegisterUser.Input(
-            userId = request.id!!,
+            userId = request.id,
             values = UserValues(
                 firstName = request.firstName!!,
                 lastName = request.lastName!!,

@@ -40,6 +40,12 @@ class UserRepositoryTest {
         return repository.save(SaveUser.Input(newUser)).user
     }
 
+    private fun saveWithoutId(email: String = "ana@example.com"): User {
+        entityManager.clear()
+        val newUser = NewUser(null, "Ana", "García", 30, email, 150_000, createdAt)
+        return repository.save(SaveUser.Input(newUser)).user
+    }
+
     private fun find(id: Long): User? {
         entityManager.clear()
         return repository.find(FindUser.Input(id)).user
@@ -106,5 +112,61 @@ class UserRepositoryTest {
             .isInstanceOf(EmailAlreadyRegisteredException::class.java)
 
         assertThat(output.all).doesNotContain("secret.duplicate")
+    }
+
+    // The counter of the ids is not rolled back with the test, so these tests say what the id is relative to the ones
+    // before it, and the exact numbers are checked by the end-to-end test.
+
+    @Test
+    fun assignsAnIdAboveTheOnesKeptForSpecialUsersWhenThereAreNoUsers() {
+        val saved = saveWithoutId()
+
+        assertThat(saved.id).isGreaterThan(500)
+        assertThat(find(saved.id)).isEqualTo(saved.copy(createdAt = createdAt))
+    }
+
+    @Test
+    fun assignsAnIdAboveTheOnesKeptForSpecialUsersWhenTheOnlyUserHasAnIdBelowThem() {
+        save(user(20, "ana@example.com"))
+
+        val saved = saveWithoutId("bea@example.com")
+
+        assertThat(saved.id).isGreaterThan(500)
+    }
+
+    @Test
+    fun assignsTheIdAfterTheHighestOneGiven() {
+        save(user(5_000_000, "ana@example.com"))
+
+        val saved = saveWithoutId("bea@example.com")
+
+        assertThat(saved.id).isEqualTo(5_000_001)
+    }
+
+    @Test
+    fun assignsADifferentIdToEachUserWithoutOne() {
+        val first = saveWithoutId("ana@example.com")
+        val second = saveWithoutId("bea@example.com")
+
+        assertThat(second.id).isGreaterThan(first.id)
+    }
+
+    @Test
+    fun saysThatTheEmailIsTakenWhenTheIdIsAssigned() {
+        save(user(20, "ana@example.com"))
+
+        assertThatThrownBy { saveWithoutId("ANA@Example.com") }
+            .isInstanceOf(EmailAlreadyRegisteredException::class.java)
+    }
+
+    @Test
+    fun cutsTheDateToWholeSecondsWhenTheIdIsAssigned() {
+        val newUser = NewUser(null, "Ana", "García", 30, "ana@example.com", 150_000, Instant.parse("2026-12-17T10:15:30.999Z"))
+        entityManager.clear()
+
+        val saved = repository.save(SaveUser.Input(newUser)).user
+
+        assertThat(saved.createdAt).isEqualTo(createdAt)
+        assertThat(find(saved.id)?.createdAt).isEqualTo(createdAt)
     }
 }

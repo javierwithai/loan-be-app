@@ -54,4 +54,18 @@ class UserEntityAdapterTest {
 
         assertThat(entity.createdAt).isEqualTo(createdAt)
     }
+
+    @Test
+    fun turnsANewUserAndTheIdTheDatabaseAssignedIntoAUser() {
+        val user = adapter.toModel(newAna.copy(id = null), 501)
+
+        assertThat(user).isEqualTo(ana.copy(id = 501))
+    }
+
+    @Test
+    fun cutsTheDateOfANewUserToWholeSeconds() {
+        val user = adapter.truncated(newAna.copy(createdAt = Instant.parse("2026-12-17T10:15:30.999Z")))
+
+        assertThat(user.createdAt).isEqualTo(createdAt)
+    }
 }

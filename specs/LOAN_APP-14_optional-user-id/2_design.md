@@ -40,9 +40,10 @@ insert (a duplicate email) uses up a number: requirement 5.
   * `ALTER TABLE user MODIFY id BIGINT NOT NULL AUTO_INCREMENT`, then `ALTER TABLE user AUTO_INCREMENT = 501`.
   * `V3` is not edited (a migration already applied).
   * If a database already holds a user above 500, MySQL keeps the counter past it: it never lowers it below `max(id)+1`.
-* The entity: `Persistable.isNew` is true always, as now. With a null id Hibernate inserts and reads back the generated
-  id (`GenerationType.IDENTITY`); with a given id it must still insert, never merge. Whether one entity can do both is
-  checked first, in the first task. If it cannot, `SaveUser` uses two insert paths.
+* One entity cannot do both: with `GenerationType.IDENTITY` Hibernate refuses to persist an entity that already has an id.
+  So a user with an id keeps the entity path (insert, never merge), and a user without one is inserted with a native
+  query in `UserJpaRepository` that leaves the id out, followed by `SELECT LAST_INSERT_ID()` in the same transaction.
+  The V6 migration switches the foreign key checks off while it changes `user.id` (`loan.user_id` refers to it).
 * A duplicate primary key or email becomes its domain exception, as now.
 
 ## Docs to change when it is implemented

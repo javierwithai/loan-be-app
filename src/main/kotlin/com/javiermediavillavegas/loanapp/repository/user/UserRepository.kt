@@ -2,6 +2,8 @@ package com.javiermediavillavegas.loanapp.repository.user
 
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
+import com.javiermediavillavegas.loanapp.domain.model.User
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindUser
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveUser
 import com.javiermediavillavegas.loanapp.repository.user.adapter.UserEntityAdapter
@@ -17,14 +19,29 @@ class UserRepository(
 ) : SaveUser, FindUser {
 
     override fun save(input: SaveUser.Input): SaveUser.Output {
-        // TODO(2026-12-22, Javier) LOAN_APP-14: implemented in Repositories (a user with no id gets one assigned).
-        val userId = input.user.id ?: throw UnsupportedOperationException("Assigning the id is not implemented yet")
-        val saved = try {
-            jpaRepository.saveAndFlush(adapter.toEntity(input.user, userId))
+        val newUser = input.user
+        val userId = newUser.id
+        val saved = if (userId == null) saveAssigningTheId(newUser) else saveWithTheId(newUser, userId)
+        return SaveUser.Output(saved)
+    }
+
+    private fun saveWithTheId(newUser: NewUser, userId: Long): User =
+        try {
+            adapter.toModel(jpaRepository.saveAndFlush(adapter.toEntity(newUser, userId)))
         } catch (exception: DataIntegrityViolationException) {
             throw refusal(exception, userId)
         }
-        return SaveUser.Output(adapter.toModel(saved))
+
+    private fun saveAssigningTheId(newUser: NewUser): User {
+        val user = adapter.truncated(newUser)
+        try {
+            jpaRepository.insertWithoutId(
+                user.firstName, user.lastName, user.age, user.email, user.creditLimit, user.createdAt,
+            )
+        } catch (exception: DataIntegrityViolationException) {
+            throw emailRefusal(exception)
+        }
+        return adapter.toModel(user, jpaRepository.lastInsertedId())
     }
 
     override fun find(input: FindUser.Input): FindUser.Output =
@@ -35,18 +52,23 @@ class UserRepository(
      * MySQL checks the primary key first, so a user whose id and email are both taken is told about the id. Anything
      * else is returned as it is.
      */
-    private fun refusal(exception: DataIntegrityViolationException, userId: Long): RuntimeException {
-        val duplicate = generateSequence<Throwable>(exception) { it.cause }
+    private fun refusal(exception: DataIntegrityViolationException, userId: Long): RuntimeException =
+        if (duplicateKey(exception).endsWith(ID_KEY)) {
+            UserAlreadyRegisteredException(userId)
+        } else {
+            emailRefusal(exception)
+        }
+
+    /** A user with no id given cannot duplicate an id, so only the email is told apart. */
+    private fun emailRefusal(exception: DataIntegrityViolationException): RuntimeException =
+        if (duplicateKey(exception).endsWith(EMAIL_KEY)) EmailAlreadyRegisteredException() else exception
+
+    private fun duplicateKey(exception: DataIntegrityViolationException): String =
+        generateSequence<Throwable>(exception) { it.cause }
             .filterIsInstance<SQLIntegrityConstraintViolationException>()
             .firstOrNull { it.errorCode == DUPLICATE_KEY }
             ?.message
             .orEmpty()
-        return when {
-            duplicate.endsWith(ID_KEY) -> UserAlreadyRegisteredException(userId)
-            duplicate.endsWith(EMAIL_KEY) -> EmailAlreadyRegisteredException()
-            else -> exception
-        }
-    }
 
     private companion object {
         const val DUPLICATE_KEY = 1062

@@ -151,5 +151,5 @@ finding fails the build. Run them at the end of every layer, together with Sonar
   commit and run the script. Semgrep exclusions go in `.semgrepignore`, each with the reason.
 
 ## Profiles
-* `local` (default): the developer's machine, with the MySQL from `compose.yaml` (database, user and password: `app`).
+* `local` (default): the developer's machine, with the MySQL from `compose.yaml` (database: `loanapp`; user and password: `app`).
 * `prod`: API docs and Swagger UI are disabled. The datasource must be provided by the environment.

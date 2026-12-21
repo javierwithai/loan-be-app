@@ -29,8 +29,8 @@ class UserRepository(
     override fun find(input: FindUser.Input): FindUser.Output =
         FindUser.Output(jpaRepository.findById(input.userId).orElse(null)?.let(adapter::toModel))
 
-    // TODO(2026-12-21, Javier) LOAN_APP-13: implemented in Repositories
-    override fun findAll(input: FindUsers.Input): FindUsers.Output = throw UnsupportedOperationException()
+    override fun findAll(input: FindUsers.Input): FindUsers.Output =
+        FindUsers.Output(jpaRepository.findAllByOrderByCreatedAtDescUserIdDesc().map(adapter::toModel))
 
     /**
      * What the domain calls the error: a duplicate key is told apart by the key's name, which ends MySQL's message.

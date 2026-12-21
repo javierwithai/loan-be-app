@@ -81,6 +81,18 @@ including the context path (default `http://localhost:8080/loan-app`).
 It is a script, and not a migration, because the tests run with the `local` profile too and must start with an empty
 table.
 
+## Users and a merchant for production
+A new production database has no users and no merchants. To register an operator (id 1), a customer (id 1000) and one
+merchant, run from a place the service lets in (`POST /v1/users` has no authorization):
+```
+./scripts/load-prod-users.sh <host>
+```
+`<host>` is the IP or the name of the machine where the service runs, like `localhost`. The script calls
+`http://<host>:8080/loan-app` and stops if it gets no host. The merchant is registered as operator 1, the
+one `application.properties` lists; being an operator does not come from the script. If production sets
+`APP_AUTHORIZATION_OPERATOR_IDS`, that list must include 1. What already exists is skipped, so it can be run again. It is a script, and not a migration, for the same reason
+as the plans.
+
 ## Test
 | What to run | Command |
 |-------------|---------|

@@ -3,6 +3,7 @@ package com.javiermediavillavegas.loanapp.repository.user
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindUser
+import com.javiermediavillavegas.loanapp.domain.services.outports.FindUsers
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveUser
 import com.javiermediavillavegas.loanapp.repository.user.adapter.UserEntityAdapter
 import java.sql.SQLIntegrityConstraintViolationException
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Repository
 class UserRepository(
     private val jpaRepository: UserJpaRepository,
     private val adapter: UserEntityAdapter,
-) : SaveUser, FindUser {
+) : SaveUser, FindUser, FindUsers {
 
     override fun save(input: SaveUser.Input): SaveUser.Output {
         val saved = try {
@@ -27,6 +28,9 @@ class UserRepository(
 
     override fun find(input: FindUser.Input): FindUser.Output =
         FindUser.Output(jpaRepository.findById(input.userId).orElse(null)?.let(adapter::toModel))
+
+    // TODO(2026-12-21, Javier) LOAN_APP-13: implemented in Repositories
+    override fun findAll(input: FindUsers.Input): FindUsers.Output = throw UnsupportedOperationException()
 
     /**
      * What the domain calls the error: a duplicate key is told apart by the key's name, which ends MySQL's message.

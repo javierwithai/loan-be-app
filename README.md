@@ -26,8 +26,8 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `GET /v1/users/{userId}/loans/{loanId}` | that user | Reads one of the user's loans. A loan of another user is "not found", as one that does not exist. |
 | `GET /v1/users/{userId}/credit-decisions?amount=` | that user | Whether the user could take a loan for that purchase (`amount` in cents): `APPROVED` or `DECLINED` with every rule that failed. A decline is a 200 answer. It stores nothing and creates no loan. |
 
-An operator is a user whose id is in `app.authorization.operator-ids`: the `local` profile lists user 1, and in production
-the environment provides the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
+An operator is a user whose id is in `app.authorization.operator-ids`: `application.properties` lists user 1, in every
+profile, and the environment can replace the list (`APP_AUTHORIZATION_OPERATOR_IDS`).
 
 `POST /v1/users` has no authorization: **it must be reachable only by the login application** (through the network or
 the gateway). A new user gets the credit limit in `app.users.default-credit-limit` (in cents, $1,500.00 by default). Who
@@ -80,6 +80,18 @@ including the context path (default `http://localhost:8080/loan-app`).
 
 It is a script, and not a migration, because the tests run with the `local` profile too and must start with an empty
 table.
+
+## Users and a merchant for production
+A new production database has no users and no merchants. To register an operator (id 1), a customer (id 1000) and one
+merchant, run from a place the service lets in (`POST /v1/users` has no authorization):
+```
+./scripts/load-prod-users.sh <host>
+```
+`<host>` is the IP or the name of the machine where the service runs, like `localhost`. The script calls
+`http://<host>:8080/loan-app` and stops if it gets no host. The merchant is registered as operator 1, the
+one `application.properties` lists; being an operator does not come from the script. If production sets
+`APP_AUTHORIZATION_OPERATOR_IDS`, that list must include 1. What already exists is skipped, so it can be run again. It is a script, and not a migration, for the same reason
+as the plans.
 
 ## Test
 | What to run | Command |

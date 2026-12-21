@@ -8,8 +8,8 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
   separate **login application**, which assigns each user's id. This service never gets a password.
 * A **customer** is, for the time being, a user who is not an operator. There is no model of its own.
 * An **operator** is a user of our own team. The login application must not give an ordinary user the id of an operator.
-* The ids of the operators are in the property `app.authorization.operator-ids` (the `local` profile lists operator 1;
-  in production the environment provides it, and without it nobody is an operator). An operator is not a different kind
+* The ids of the operators are in the property `app.authorization.operator-ids` (`application.properties` lists operator 1,
+  in every profile; the environment can replace the list, `APP_AUTHORIZATION_OPERATOR_IDS`). An operator is not a different kind
   of caller: the same `Requesting-User-Id` header says who they are. The services of the operations that are for
   operators check it first, with `OperatorAuthorization` (`domain/authorization`): for a user who is not an operator, or
   for no user, they answer 403.

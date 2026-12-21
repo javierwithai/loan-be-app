@@ -15,7 +15,8 @@ technical docs in `docs/`. When one changes, it is changed here, in the same cha
   for no user, they answer 403.
 * The operations that manage the service's own data (the payment plans, the merchants) are for operators only. Reading
   the active payment plans and asking for a quote are open to anyone.
-* A user's own data is for that user alone. Being an operator gives no access to other users' data (`specs/TODO.md`).
+* A user's own data is for that user alone. Being an operator gives no access to other users' data (`specs/TODO.md`),
+  with one exception: an operator can list all the users, with the data of each (`GET /v1/users`, LOAN_APP-13).
 
 ## Registering a user
 * The login application registers a user here, with the id it assigned, once the user has an account

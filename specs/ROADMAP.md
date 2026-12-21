@@ -122,7 +122,8 @@ The two kinds of parties. Kept small: only what the other features need. Built i
 2. `POST /v1/users` registers a user, with the id in the body and no user header: it is open, and must be reachable only
    by the login application. The credit limit is a default from the properties ($1,500.00). Returns 201 with `Location`.
 3. `GET /v1/users/{userId}` returns it. Only that user can read it, an operator included (an operator seeing other users'
-   data is in `specs/TODO.md`).
+   data is in `specs/TODO.md`). `GET /v1/users` lists them all, newest first, for operators only
+   (`specs/LOAN_APP-13_list-users`).
 4. A merchant has: `id`, `name`, `createdAt`. Merchants are not users and cannot register themselves.
    `POST /v1/merchants` creates one (an operator does it, see 16) and `GET /v1/merchants/{merchantId}` reads it (an
    operator too).

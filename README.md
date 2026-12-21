@@ -18,6 +18,7 @@ authenticates users and sends the id of the user who makes the request in the `R
 | `PATCH /v1/payment-plans/{planId}` | operator | Retires a plan (`{ "status": "RETIRED" }`). |
 | `GET /v1/quotes?amount=&plan=&startDate=` | anyone | The schedule of a purchase (`amount` in cents) paid with the plan that has that code; `startDate` (`yyyy-mm-dd`) is optional, default today. It stores nothing. |
 | `POST /v1/users` | the login application only | Registers a user: `id` (assigned by the login application), `firstName`, `lastName`, `age` (18 to 120) and `email`, all in the body. It needs no `Requesting-User-Id`. |
+| `GET /v1/users` | operator | Lists every registered user, newest first, without pages or filters. |
 | `GET /v1/users/{userId}` | that user | Reads a user's data. Nobody else can, an operator included. |
 | `POST /v1/merchants` | operator | Registers a merchant (`{ "name": "Book Store" }`). It needs the `Idempotency-Key` header. |
 | `GET /v1/merchants/{merchantId}` | operator | Reads a merchant. |

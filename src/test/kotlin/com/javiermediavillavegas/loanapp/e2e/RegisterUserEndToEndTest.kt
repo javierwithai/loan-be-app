@@ -135,12 +135,86 @@ class RegisterUserEndToEndTest {
             .doesNotContain("Zacarias")
     }
 
-    private fun registerAtTheSameTime(first: TestUser, second: TestUser): List<PaymentPlanApiClient.Reply> {
+    @Test
+    fun aUserWithoutAnIdGetsTheFirstOneAbove500AndThenReadsTheirOwnData() {
+        val created = api.registerWithoutId(ANA)
+
+        assertThat(created.status).isEqualTo(201)
+        assertThat(created.json.path("id").asLong()).isEqualTo(501)
+        assertThat(created.location).isEqualTo("$contextPath/v1/users/501")
+        assertThat(api.readUser(501, requestingUserId = 501).json).isEqualTo(created.json)
+    }
+
+    @Test
+    fun usersWithoutAnIdGetTheNextIdEachTime() {
+        val ids = listOf(ANA, BEA, EVA).map { api.registerWithoutId(it).json.path("id").asLong() }
+
+        assertThat(ids).containsExactly(501L, 502L, 503L)
+    }
+
+    @Test
+    fun aUserWithoutAnIdSkipsTheIdsBelow500EvenWhenOneOfThemIsTheOnlyUser() {
+        api.register(ANA.copy(id = 20))
+
+        val reply = api.registerWithoutId(BEA)
+
+        assertThat(reply.json.path("id").asLong()).isEqualTo(501)
+    }
+
+    @Test
+    fun aUserWithoutAnIdGetsTheIdAfterTheHighestOneGiven() {
+        api.register(ANA.copy(id = 900))
+
+        val reply = api.registerWithoutId(BEA)
+
+        assertThat(reply.json.path("id").asLong()).isEqualTo(901)
+    }
+
+    @Test
+    fun aGivenIdBelow500IsSavedAsItIsAndDoesNotMoveTheCounter() {
+        val given = api.register(ANA.copy(id = 7))
+        val assigned = api.registerWithoutId(BEA)
+
+        assertThat(given.json.path("id").asLong()).isEqualTo(7)
+        assertThat(assigned.json.path("id").asLong()).isEqualTo(501)
+    }
+
+    @Test
+    fun aGivenIdThatWasAssignedBeforeIsRefused() {
+        api.registerWithoutId(ANA)
+
+        val reply = api.register(BEA.copy(id = 501))
+
+        assertThat(reply.status).isEqualTo(409)
+        assertThat(reply.problemCode()).isEqualTo("USER_ALREADY_REGISTERED")
+    }
+
+    @Test
+    fun aUserWithoutAnIdWhoseEmailIsTakenIsRefusedAndSkipsNothingForTheNextOneToNotice() {
+        api.register(ANA.copy(id = 20))
+
+        val reply = api.registerWithoutId(EVA.copy(email = ANA.email))
+
+        assertThat(reply.status).isEqualTo(409)
+        assertThat(reply.problemCode()).isEqualTo("EMAIL_ALREADY_REGISTERED")
+    }
+
+    @Test
+    fun twoUsersWithoutAnIdRegisteredAtTheSameTimeGetDifferentIds() {
+        val replies = registerAtTheSameTime(ANA, BEA, withId = false)
+
+        assertThat(replies.map { it.status }).containsOnly(201)
+        assertThat(replies.map { it.json.path("id").asLong() }).containsExactlyInAnyOrder(501L, 502L)
+    }
+
+    private fun register(user: TestUser, withId: Boolean) = if (withId) api.register(user) else api.registerWithoutId(user)
+
+    private fun registerAtTheSameTime(first: TestUser, second: TestUser, withId: Boolean = true): List<PaymentPlanApiClient.Reply> {
         val barrier = CyclicBarrier(2)
         val executor = Executors.newFixedThreadPool(2)
         return try {
             listOf(first, second)
-                .map { user -> executor.submit<PaymentPlanApiClient.Reply> { barrier.await(); api.register(user) } }
+                .map { user -> executor.submit<PaymentPlanApiClient.Reply> { barrier.await(); register(user, withId) } }
                 .map { it.get() }
         } finally {
             executor.shutdown()

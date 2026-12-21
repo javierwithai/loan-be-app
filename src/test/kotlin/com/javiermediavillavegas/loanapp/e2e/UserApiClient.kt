@@ -13,6 +13,9 @@ class UserApiClient(port: Int, private val contextPath: String) {
     /** The login application registers a user: no user header, the id is in the body. */
     fun register(user: TestUser) = http.send(HttpMethod.POST, "/v1/users", user.json())
 
+    /** The login application registers a user and leaves the id to the service: the body has none ([TestUser.id] is not sent). */
+    fun registerWithoutId(user: TestUser) = http.send(HttpMethod.POST, "/v1/users", user.jsonWithoutId())
+
     /** Reads a user as [requestingUserId] (`null` sends no header). */
     fun readUser(userId: Long, requestingUserId: Long?) =
         http.send(HttpMethod.GET, "/v1/users/$userId", userId = requestingUserId?.toString())

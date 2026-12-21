@@ -1,5 +1,6 @@
 package com.javiermediavillavegas.loanapp.repository.user.adapter
 
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
 import com.javiermediavillavegas.loanapp.domain.model.User
 import com.javiermediavillavegas.loanapp.repository.user.entity.UserEntity
 import java.time.temporal.ChronoUnit
@@ -21,9 +22,9 @@ class UserEntityAdapter {
         )
 
     /** The date is cut to whole seconds (not rounded up), as the column keeps them. */
-    fun toEntity(user: User): UserEntity =
+    fun toEntity(user: NewUser, id: Long): UserEntity =
         UserEntity().apply {
-            userId = user.id
+            userId = id
             firstName = user.firstName
             lastName = user.lastName
             age = user.age

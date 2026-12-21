@@ -17,10 +17,12 @@ class UserRepository(
 ) : SaveUser, FindUser {
 
     override fun save(input: SaveUser.Input): SaveUser.Output {
+        // TODO(2026-12-22, Javier) LOAN_APP-14: implemented in Repositories (a user with no id gets one assigned).
+        val userId = input.user.id ?: throw UnsupportedOperationException("Assigning the id is not implemented yet")
         val saved = try {
-            jpaRepository.saveAndFlush(adapter.toEntity(input.user))
+            jpaRepository.saveAndFlush(adapter.toEntity(input.user, userId))
         } catch (exception: DataIntegrityViolationException) {
-            throw refusal(exception, input.user.id)
+            throw refusal(exception, userId)
         }
         return SaveUser.Output(adapter.toModel(saved))
     }

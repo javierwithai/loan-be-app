@@ -3,6 +3,7 @@ package com.javiermediavillavegas.loanapp.repository.user
 import com.javiermediavillavegas.loanapp.DatabaseTest
 import com.javiermediavillavegas.loanapp.domain.exception.EmailAlreadyRegisteredException
 import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredException
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
 import com.javiermediavillavegas.loanapp.domain.model.User
 import com.javiermediavillavegas.loanapp.domain.services.outports.FindUser
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveUser
@@ -35,7 +36,8 @@ class UserRepositoryTest {
     /** Each save is a request of its own: nothing of the earlier ones stays in memory. */
     private fun save(user: User): User {
         entityManager.clear()
-        return repository.save(SaveUser.Input(user)).user
+        val newUser = with(user) { NewUser(id, firstName, lastName, age, email, creditLimit, createdAt) }
+        return repository.save(SaveUser.Input(newUser)).user
     }
 
     private fun find(id: Long): User? {

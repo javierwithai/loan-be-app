@@ -6,7 +6,7 @@ implementation, layers finished with the normal tests, JaCoCo at 100%, SonarQube
 each group.
 
 ## Domain
-[IN PROGRESS]1. Make the user id optional in `RegisterUser`, `SaveUser` and `RegisterUserService`: the id goes through as it came.
+[x]1. Make the user id optional in `RegisterUser`, `SaveUser` and `RegisterUserService`: the id goes through as it came.
 
 ## Repository
 []2. `V6__user_id_auto_increment.sql` and the user entity: a null id is generated (first one 501, always above the highest), a given id is saved as it is, and a duplicate still becomes its exception. Finish the layer.

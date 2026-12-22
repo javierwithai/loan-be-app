@@ -1,6 +1,6 @@
 package com.javiermediavillavegas.loanapp.repository.user
 
-import com.javiermediavillavegas.loanapp.domain.model.User
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveUser
 import com.javiermediavillavegas.loanapp.repository.user.adapter.UserEntityAdapter
 import com.javiermediavillavegas.loanapp.repository.user.entity.UserEntity
@@ -21,11 +21,21 @@ class UserRepositoryOtherViolationTest {
     private val repository = UserRepository(jpaRepository, UserEntityAdapter())
 
     @Test
+    fun doesNotTakeAMissingValueForADuplicateWhenTheIdIsAssigned() {
+        val cause = SQLIntegrityConstraintViolationException("Column 'age' cannot be null", "23000", 1048)
+        val failure = DataIntegrityViolationException("Refused", cause)
+        whenever(jpaRepository.insertWithoutId(any(), any(), any(), any(), any(), any())).doThrow(failure)
+        val user = NewUser(null, "Ana", "García", 30, "ana@example.com", 150_000, Instant.parse("2026-12-17T10:15:30Z"))
+
+        assertThatThrownBy { repository.save(SaveUser.Input(user)) }.isSameAs(failure)
+    }
+
+    @Test
     fun doesNotTakeAMissingValueForADuplicate() {
         val cause = SQLIntegrityConstraintViolationException("Column 'age' cannot be null", "23000", 1048)
         val failure = DataIntegrityViolationException("Refused", cause)
         whenever(jpaRepository.saveAndFlush(any<UserEntity>())).doThrow(failure)
-        val user = User(20, "Ana", "García", 30, "ana@example.com", 150_000, Instant.parse("2026-12-17T10:15:30Z"))
+        val user = NewUser(20, "Ana", "García", 30, "ana@example.com", 150_000, Instant.parse("2026-12-17T10:15:30Z"))
 
         assertThatThrownBy { repository.save(SaveUser.Input(user)) }.isSameAs(failure)
     }

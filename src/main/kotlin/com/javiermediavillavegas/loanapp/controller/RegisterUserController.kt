@@ -32,15 +32,18 @@ class RegisterUserController(
     @PostMapping
     @Operation(
         summary = "Register a user",
-        description = "Called by the login application, which keeps the password and assigns the user's id, once for " +
-            "each new user. It needs no user header, as the user is not signed in yet: it must be reachable only by " +
-            "the login application. A user who is not an operator is a customer. The credit limit is the default one.",
+        description = "Called by the login application, which keeps the password, once for each new user. The id " +
+            "is optional: if it is given, the user is registered with it; if not, the service assigns the next free " +
+            "one, always above 500 (the ids up to 500 are kept for special users). It needs no user header, as the " +
+            "user is not signed in yet: it must be reachable only by the login application. A user who is not an " +
+            "operator is a customer. The credit limit is the default one.",
     )
     @ApiResponse(responseCode = "201", description = "The user was registered. `Location` points to it.")
     @ApiResponse(
         responseCode = "400",
         description = "A field is missing or has a wrong type, the age has decimals, or a value breaks a rule (the " +
-            "`errors` list has every problem of its kind).$ERRORS_DESCRIPTION",
+            "`errors` list has every problem of its kind; the id may be left out, but if it is there it is a " +
+            "number).$ERRORS_DESCRIPTION",
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     @ApiResponse(

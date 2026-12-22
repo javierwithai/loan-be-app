@@ -1,7 +1,7 @@
 package com.javiermediavillavegas.loanapp.domain.services
 
 import com.javiermediavillavegas.loanapp.domain.model.DefaultCreditLimit
-import com.javiermediavillavegas.loanapp.domain.model.User
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
 import com.javiermediavillavegas.loanapp.domain.services.inports.RegisterUser
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveUser
 import com.javiermediavillavegas.loanapp.domain.validators.UserValidator
@@ -24,7 +24,7 @@ class RegisterUserService(
     override fun register(input: RegisterUser.Input): RegisterUser.Output {
         val values = input.values
         userValidator.validate(values)
-        val user = User(
+        val user = NewUser(
             id = input.userId,
             firstName = values.firstName,
             lastName = values.lastName,

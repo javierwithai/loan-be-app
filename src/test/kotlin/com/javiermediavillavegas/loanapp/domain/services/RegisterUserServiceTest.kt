@@ -8,6 +8,7 @@ import com.javiermediavillavegas.loanapp.domain.exception.UserAlreadyRegisteredE
 import com.javiermediavillavegas.loanapp.domain.exception.ValidationFailedException
 import com.javiermediavillavegas.loanapp.domain.exception.ViolationRule
 import com.javiermediavillavegas.loanapp.domain.model.DefaultCreditLimit
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
 import com.javiermediavillavegas.loanapp.domain.model.User
 import com.javiermediavillavegas.loanapp.domain.model.UserValues
 import com.javiermediavillavegas.loanapp.domain.services.inports.RegisterUser
@@ -37,6 +38,7 @@ class RegisterUserServiceTest {
     private val now = Instant.parse("2026-12-17T10:15:30Z")
     private val values = UserValues("Ana", "García", 30, "ana@example.com")
     private val ana = User(20, "Ana", "García", 30, "ana@example.com", 200_000, now)
+    private val newAna = NewUser(20, "Ana", "García", 30, "ana@example.com", 200_000, now)
 
     private val saveUser = mock<SaveUser>()
     private val userValidator = mock<UserValidator>()
@@ -52,7 +54,7 @@ class RegisterUserServiceTest {
 
     @BeforeEach
     fun savingWorks() {
-        whenever(saveUser.save(SaveUser.Input(ana))).thenReturn(SaveUser.Output(ana))
+        whenever(saveUser.save(SaveUser.Input(newAna))).thenReturn(SaveUser.Output(ana))
     }
 
     @AfterEach
@@ -66,7 +68,7 @@ class RegisterUserServiceTest {
 
         inOrder(userValidator, saveUser) {
             verify(userValidator).validate(values)
-            verify(saveUser).save(SaveUser.Input(ana))
+            verify(saveUser).save(SaveUser.Input(newAna))
         }
     }
 
@@ -103,6 +105,27 @@ class RegisterUserServiceTest {
         assertThatThrownBy { service.register(input) }.isInstanceOf(UserAlreadyRegisteredException::class.java)
 
         assertThat(log.lines()).isEmpty()
+    }
+
+    @Test
+    fun savesAUserWithoutAnIdWhenNoneIsGiven() {
+        val newBea = NewUser(null, "Ana", "García", 30, "ana@example.com", 200_000, now)
+        val bea = ana.copy(id = 501)
+        whenever(saveUser.save(SaveUser.Input(newBea))).thenReturn(SaveUser.Output(bea))
+
+        val output = service.register(RegisterUser.Input(userId = null, values = values))
+
+        assertThat(output.user).isEqualTo(bea)
+    }
+
+    @Test
+    fun logsTheIdTheRepositoryAssignedWhenNoneWasGiven() {
+        val newBea = NewUser(null, "Ana", "García", 30, "ana@example.com", 200_000, now)
+        whenever(saveUser.save(SaveUser.Input(newBea))).thenReturn(SaveUser.Output(ana.copy(id = 501)))
+
+        service.register(RegisterUser.Input(userId = null, values = values))
+
+        assertThat(log.lines()).containsExactly("INFO User 501 registered")
     }
 
     @Test

@@ -14,6 +14,10 @@ data class TestUser(
 ) {
     fun json() =
         """{ "id": $id, "firstName": "$firstName", "lastName": "$lastName", "age": $age, "email": "$email" }"""
+
+    /** The same user with no id, so that the service assigns one. */
+    fun jsonWithoutId() =
+        """{ "firstName": "$firstName", "lastName": "$lastName", "age": $age, "email": "$email" }"""
 }
 
 /** A merchant as an operator registers it. */

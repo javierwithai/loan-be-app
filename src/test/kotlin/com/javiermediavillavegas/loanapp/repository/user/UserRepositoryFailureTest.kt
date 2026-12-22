@@ -1,6 +1,6 @@
 package com.javiermediavillavegas.loanapp.repository.user
 
-import com.javiermediavillavegas.loanapp.domain.model.User
+import com.javiermediavillavegas.loanapp.domain.model.NewUser
 import com.javiermediavillavegas.loanapp.domain.services.outports.SaveUser
 import com.javiermediavillavegas.loanapp.repository.user.adapter.UserEntityAdapter
 import com.javiermediavillavegas.loanapp.repository.user.entity.UserEntity
@@ -23,7 +23,7 @@ class UserRepositoryFailureTest {
     fun doesNotHideAnotherIntegrityError() {
         val failure = DataIntegrityViolationException("Column 'age' cannot be null")
         whenever(jpaRepository.saveAndFlush(any<UserEntity>())).doThrow(failure)
-        val user = User(20, "Ana", "García", 30, "ana@example.com", 150_000, Instant.parse("2026-12-17T10:15:30Z"))
+        val user = NewUser(20, "Ana", "García", 30, "ana@example.com", 150_000, Instant.parse("2026-12-17T10:15:30Z"))
 
         assertThatThrownBy { repository.save(SaveUser.Input(user)) }.isSameAs(failure)
     }

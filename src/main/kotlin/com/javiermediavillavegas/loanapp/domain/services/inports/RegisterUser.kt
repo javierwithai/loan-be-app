@@ -18,8 +18,8 @@ fun interface RegisterUser {
      */
     fun register(input: Input): Output
 
-    /** @param userId assigned by the login application */
-    data class Input(val userId: Long, val values: UserValues)
+    /** @param userId the id to register the user with, or null to have the service assign the next free one */
+    data class Input(val userId: Long?, val values: UserValues)
 
     data class Output(val user: User)
 }

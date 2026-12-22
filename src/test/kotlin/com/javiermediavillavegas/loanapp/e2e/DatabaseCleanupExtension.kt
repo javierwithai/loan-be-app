@@ -21,6 +21,8 @@ class DatabaseCleanupExtension : BeforeEachCallback {
                 statement.execute("SET FOREIGN_KEY_CHECKS = 0")
                 try {
                     tables.forEach { table -> statement.execute("TRUNCATE TABLE `$table`") }
+                    // TRUNCATE sends the counter of the user ids back to 1, and the migration (V6) starts it at 501.
+                    statement.execute("ALTER TABLE `user` AUTO_INCREMENT = $FIRST_ASSIGNED_USER_ID")
                 } finally {
                     statement.execute("SET FOREIGN_KEY_CHECKS = 1")
                 }
@@ -48,5 +50,6 @@ class DatabaseCleanupExtension : BeforeEachCallback {
 
     private companion object {
         const val SCHEMA_HISTORY = "flyway_schema_history"
+        const val FIRST_ASSIGNED_USER_ID = 501
     }
 }

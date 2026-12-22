@@ -1,12 +1,13 @@
 #!/bin/sh
 # Loads the four example payment plans of specs/ROADMAP.md (feature 1) into a running service, through its API, as an
 # operator. A plan that already exists is skipped, so it can be run again.
-#   ./scripts/load-example-plans.sh [base-url]
-# base-url defaults to http://localhost:8080/loan-app (the local profile, README.md). USER_ID defaults to 1, the
-# operator the local profile lists (app.authorization.operator-ids).
+#   ./scripts/load-example-plans.sh [host]
+# host is the IP or the name of the machine where the service runs, like 203.0.113.10, and defaults to localhost (the
+# local profile, README.md). The script calls http://<host>:8080/loan-app (the default port, and PROJECT_CONTEXT_PATH in
+# .env). USER_ID defaults to 1, the operator the local profile lists (app.authorization.operator-ids).
 set -eu
 
-BASE_URL="${1:-http://localhost:8080/loan-app}"
+BASE_URL="http://${1:-localhost}:8080/loan-app"
 USER_ID="${USER_ID:-1}"
 REPLY="$(mktemp)"
 trap 'rm -f "$REPLY"' EXIT
